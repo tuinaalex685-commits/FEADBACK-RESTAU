@@ -1,0 +1,40 @@
+# TablePulse : décisions produit et arbitrages
+
+Chaque entrée porte un identifiant stable. On ne supprime jamais une décision : quand elle est remplacée, elle passe au statut « Remplacée par … ».
+Statuts : ✅ Décidée (fondateur) · 🟡 Proposition en attente de validation · 🔁 Remplacée
+
+## A. Décisions déjà prises par le fondateur (brief initial du 2026-12-28)
+
+| ID | Décision |
+|---|---|
+| D-01 | TablePulse n'est **ni** un logiciel de caisse, **ni** une plateforme de commande, **ni** une marketplace qui classe les restaurants |
+| D-02 | Le QR est remis au moment du service et sert **uniquement** au retour d'expérience, jamais à commander |
+| D-03 | Le QR est lié à une expérience dont les plats ont été saisis ou confirmés par le personnel. Le client ne peut pas choisir librement un plat du menu |
+| D-04 | Les notes sont indépendantes (plat, service, accueil/ambiance, globale, intention de recommander) et ne sont **jamais fusionnées** |
+| D-05 | Un avis public exige un compte et une expérience vérifiée. Le signalement privé peut se faire sans compte |
+| D-06 | Le restaurant ne peut pas supprimer arbitrairement un avis négatif. Une politique de modération encadre les retraits |
+| D-07 | Story Time V1 : **photos uniquement**, avec modération |
+| D-08 | Fidélité et valeur commerciale sont deux notions distinctes. Les dépenses ne sont **jamais déduites** des avis ou des QR |
+| D-09 | Les récompenses sont décidées par le restaurant. Aucune distribution automatique sans règle validée par lui |
+| D-10 | Un indicateur n'est affiché que si sa source de données existe |
+| D-11 | Pas d'IA obligatoire en V1 |
+| D-12 | PWA installable. Hors ligne seulement pour un client qui a déjà installé l'app. Pas de Wi-Fi local en V1 |
+| D-13 | Un seul codebase multi-tenant, données isolées |
+| D-14 | Première livraison : **maquette fonctionnelle haut de gamme** avec des données de démonstration signalées comme telles |
+| D-15 | Hors maquette : paiement, intégration caisse, IA, commande, vidéo, récompenses automatisées |
+| D-16 | Pas de développement de la maquette avant la validation du plan d'implémentation |
+
+## B. Propositions en attente de validation
+
+| ID | Proposition | Pourquoi |
+|---|---|---|
+| D-P1 | **Pas de *review gating*** : « Avis public » et « Signalement privé » sont toujours proposés de la même façon, quelle que soit la note donnée | Google interdit cette pratique, elle pose un risque légal et elle détruirait la crédibilité des avis « vérifiés » (voir BENCHMARK §3) |
+| D-P2 | La maquette est le **vrai squelette Next.js** du produit, avec des données simulées derrière une interface d'accès aux données. On branchera Supabase plus tard sans réécrire les écrans | Évite une maquette jetable, pour un coût de départ à peine plus élevé |
+| D-P3 | URLs **par chemin** dans la maquette (`/r/{slug}`). Les sous-domaines et domaines personnalisés viendront plus tard, via le middleware | Plus simple à développer, à tester et à indexer. La résolution du restaurant est isolée dans un module unique, ce qui rend l'évolution possible |
+| D-P4 | **Deux restaurants fictifs** aux identités visuelles différentes dans la démo | Montre concrètement le multi-tenant et la personnalisation de chaque site |
+| D-P5 | Inclure dans la maquette une **démonstration du hors ligne** (vrai service worker et file IndexedDB sur le parcours d'avis) | C'est le point technique le plus risqué et un argument différenciant. Mieux vaut le valider tôt |
+| D-P6 | Jetons QR : aléatoires d'au moins 128 bits, stockés hachés, avec expiration, **un seul avis** par expérience, **aucune donnée de facture affichée** | Corrige la faiblesse observée chez Rosuii (lien transféré qui expose la facture) |
+| D-P7 | Un commentaire sans note ne modifie jamais la note d'un plat | Fiabilité des statistiques (idée reprise de Rosuii) |
+| D-P8 | Canal WhatsApp (bouton de contact du restaurant, réponse aux réclamations) | Signal local fort (O'Restau, usages au Burkina). **Hors maquette** au-delà d'un simple lien `wa.me` |
+| D-P9 | Interface **en français uniquement** en V1, avec des textes regroupés pour pouvoir traduire plus tard | Langue du marché de départ |
+| D-P10 | Garde-fous par **hooks natifs du projet** (bloquer `vercel --prod` et la lecture ou l'écriture de `.env*`) plutôt que Hookify | Hookify ne fonctionne pas sur ce poste (`python3`). Les hooks natifs n'ont pas de dépendance |
