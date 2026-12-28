@@ -36,6 +36,8 @@ Statuts : ✅ Décidée (fondateur) · 🟡 Proposition en attente de validation
 | D-22 | Superpowers **non installé**. Utiliser les skills identifiés (conception, front, back, sécurité, recherche, tests) |
 | D-23 | Lien partageable de démonstration nécessaire **plus tard** (pas au lot 0). Première livraison exploitable en local |
 | D-24 | **Priorité lot 5** : saisie terrain d'une expérience en quelques secondes par le serveur (sélection rapide des plats servis, quantités simples, validation rapide, QR généré/associé, vérification fiable). Rappel : ni commande ni caisse — on intervient après le service |
+| D-25 | **Remise du QR** (28/12, précisée le même jour) : par défaut, le serveur **montre le QR sur l'écran de son téléphone** et le client le scanne à table, sans matériel. **Option : imprimer le ticket** (QR + plats servis, sans prix) quand le restaurant le souhaite et possède une imprimante (thermique 58/80 mm ou classique). Les deux modes produisent le même ticket |
+| D-26 | **Validité du QR : 5 heures** après la saisie (28/12). Passé ce délai, le jeton est expiré et l'avis n'est plus possible |
 
 ## B. Propositions (historique)
 

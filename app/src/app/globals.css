@@ -1,1 +1,146 @@
 @import "tailwindcss";
+
+/* ───────────────────────────────────────────────────────────────
+   TablePulse : tokens du design system (lot 1)
+   Farine / Papier / Encre + un seul accent : Mangue.
+   ─────────────────────────────────────────────────────────────── */
+@theme {
+  --color-farine: #efebe5;   /* fond */
+  --color-papier: #f8f6f2;   /* surfaces, tickets */
+  --color-encre: #141414;    /* texte, tuiles sélectionnées, barre basse */
+  --color-encre-douce: #2a2826;
+  --color-taupe: #5f584f;    /* texte secondaire (5,9:1 sur farine) */
+  --color-filet: #d9d2c7;    /* séparateurs décoratifs uniquement */
+  --color-mangue: #f5b301;   /* l'accent, jamais en texte sur fond clair */
+  --color-mangue-pale: #fbe7a8;
+  --color-mangue-texte: #7a4f00; /* mangue lisible sur fond clair (6:1) */
+  --color-bissap: #b4233c;   /* erreur, signalement */
+  --color-bissap-pale: #f6dde1;
+  --color-feuille: #2f6b4f;  /* succès, vérifié */
+  --color-feuille-pale: #dcebe2;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-accent: var(--font-brygada), Georgia, serif;
+  --font-data: var(--font-martian), ui-monospace, monospace;
+
+  --radius-tuile: 14px;
+  --radius-bloc: 32px;
+
+  --ease-sortie: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-rouleau: rouleau 900ms var(--ease-sortie) infinite;
+  --animate-impression: impression 900ms var(--ease-sortie) both;
+  --animate-toast: toast 260ms var(--ease-sortie) both;
+
+  @keyframes rouleau {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(200%); }
+  }
+  /* Le ticket sort de l'imprimante : révélé de haut en bas. */
+  @keyframes impression {
+    from { clip-path: inset(-80px -80px 100% -80px); transform: translateY(-18px); }
+    to { clip-path: inset(-80px -80px -80px -80px); transform: translateY(0); }
+  }
+  @keyframes toast {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+
+  --shadow-ticket: 0 1px 1px rgb(20 20 20 / 0.06), 0 12px 28px -12px rgb(20 20 20 / 0.28);
+  --shadow-flottant: 0 2px 4px rgb(20 20 20 / 0.12), 0 18px 40px -16px rgb(20 20 20 / 0.45);
+}
+
+@layer base {
+  html {
+    background: var(--color-farine);
+    color: var(--color-encre);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-variation-settings: "wdth" 100;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 800;
+    font-variation-settings: "wdth" 78;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background: var(--color-mangue);
+    color: var(--color-encre);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-encre);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1.5px;
+  }
+
+  input, textarea { caret-color: var(--color-encre); }
+
+  html { scrollbar-color: var(--color-taupe) var(--color-farine); }
+}
+
+/* Le mot-clé du titre : serif italique, surligné au feutre mangue. */
+@utility mot-cle {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 600;
+  font-variation-settings: normal;
+  letter-spacing: -0.01em;
+  padding-inline: 0.08em;
+  background-image: linear-gradient(
+    176deg,
+    transparent 0 42%,
+    var(--color-mangue) 42% 90%,
+    transparent 90%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Bord perforé du ticket : demi-cercles découpés dans le papier. */
+@utility perfore {
+  --trou: 7px;
+  mask:
+    radial-gradient(circle var(--trou) at 50% 0, #0000 98%, #000) top / calc(var(--trou) * 3) 51% repeat-x,
+    radial-gradient(circle var(--trou) at 50% 100%, #0000 98%, #000) bottom / calc(var(--trou) * 3) 51% repeat-x;
+}
+
+@utility chiffres {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Impression : seul le ticket sort, en noir sur blanc, largeur ticket thermique 80 mm. */
+@media print {
+  @page { size: 80mm auto; margin: 4mm; }
+  html, body { background: #fff !important; }
+  body > *:not([data-zone-impression]) { display: none !important; }
+  [data-zone-impression] { display: block !important; width: 72mm; }
+  [data-zone-impression] figure { max-width: none; filter: none; }
+  [data-zone-impression] .perfore { mask: none; background: #fff; padding: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
