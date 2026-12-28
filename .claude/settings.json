@@ -13,7 +13,19 @@
       "Edit(**/.env.local)",
       "Edit(**/.env.*.local)",
       "Edit(**/.env.production)",
-      "Edit(**/.env.development)"
+      "Edit(**/.env.development)",
+      "Read(**/.env.staging)",
+      "Read(**/.env.test)",
+      "Edit(**/.env.staging)",
+      "Edit(**/.env.test)",
+      "Bash(vercel deploy:*)",
+      "Bash(vercel --prod:*)",
+      "Bash(vercel promote:*)",
+      "Bash(npx vercel deploy:*)",
+      "Bash(npx vercel --prod:*)",
+      "Bash(supabase db push:*)",
+      "Bash(supabase link:*)",
+      "Bash(supabase functions deploy:*)"
     ]
   },
   "hooks": {

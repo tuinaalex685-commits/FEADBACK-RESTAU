@@ -31,44 +31,68 @@ const globToRegex = (g) =>
       '$',
   )
 
-const globHitsEnv = (g) => {
-  const base = normalizeBase(g)
-  if (!/[*?[]/.test(base)) return isEnvName(base)
-  try {
-    const re = globToRegex(base)
-    return ENV_NAMES.some((n) => re.test(n))
-  } catch {
-    return true
-  }
+// a{b,c}d → [abd, acd] (récursif, borné pour éviter l'explosion combinatoire)
+const expandBraces = (s, depth = 0) => {
+  const m = s.match(/\{([^{}]*)\}/)
+  if (!m || depth > 6) return [s]
+  return m[1].split(',').flatMap((alt) => expandBraces(s.replace(m[0], alt), depth + 1))
 }
 
-const touchesEnv = (value) => {
+const ENV_CANDIDATES = [...ENV_NAMES, '.env.staging', '.env.a', '.env.prod.local']
+
+// strictLeadingDot : en shell, * et ? ne capturent pas un point initial (pas de dotglob).
+const globHitsEnv = (g, strictLeadingDot = false) =>
+  expandBraces(String(g)).some((variant) => {
+    const base = normalizeBase(variant)
+    if (!/[*?[]/.test(base)) return isEnvName(base)
+    if (strictLeadingDot && !base.startsWith('.')) return false
+    try {
+      const re = globToRegex(base)
+      return ENV_CANDIDATES.some((n) => re.test(n))
+    } catch {
+      return true
+    }
+  })
+
+// Retire guillemets et échappements : ".e""nv" et .e\nv redeviennent .env.
+const unquoteShell = (s) => s.replace(/\\(.)/g, '$1').replace(/["']/g, '')
+
+const touchesEnv = (value, shell = false) => {
   if (!value) return false
-  const v = String(value)
-  if (/(^|[^\w.-])\.env(?![\w-])(?!\.example(?![\w.-]))/i.test(v)) return true
-  return v.split(/[\s'"`=,;|&<>()]+/).some((tok) => /[*?[]/.test(tok) && globHitsEnv(tok))
+  const variants = [String(value)]
+  if (shell) variants.push(unquoteShell(String(value)))
+  return variants.some(
+    (v) =>
+      /(^|[^\w.-])\.env(?![\w-])(?!\.example(?![\w.-]))/i.test(v) ||
+      v.split(shell ? /[\s=;|&<>()`$]+/ : /[\s=,;|&<>()`$]+/).some((tok) => /[*?[{]/.test(tok) && globHitsEnv(tok, shell)),
+  )
 }
 
-const VERCEL_ALLOWED = /^(--version|-v|help|--help|whoami|ls|list|inspect|logs)\b/
-const SUPABASE_ALLOWED = /^(--version|-v|help|--help|init|start|stop|status|test|migration\s+new|gen\s+types\b.*--local)\b/
+const VERCEL_ALLOWED = /^(--version|-v|help|--help|whoami|ls|list|inspect|logs)(\s|$)/
+const SUPABASE_ALLOWED = /^(--version|-v|help|--help|init|start|stop|status|test|migration\s+new|gen\s+types\b.*--local)(\s|$)/
+const CLI_WORD = /(^|[\s;&|(){}`$=])["']?(?:[^\s"';&|(){}`]*[\\/])?(vercel|vc|supabase)(@[\w.^~-]+)?(\.cmd|\.exe)?["']?(?=[\s;&|(){}`]|$)/gi
+// Second filet, indépendant du découpage : motifs dangereux n'importe où dans la ligne.
+const ANYWHERE_DENY = [
+  /\b(vercel|vc)\b[^\n]*(--prod\b|\bdeploy\b|\bpromote\b|\brollback\b|\balias\b|\benv\s+(add|rm|pull)\b)/i,
+  /\bsupabase\b[^\n]*\b(db\s+(push|reset\s+--linked)|link|projects\s+create|functions\s+deploy|secrets\s+set)\b/i,
+]
 
 const checkShell = (cmd) => {
   const joined = cmd.replace(/\\\r?\n/g, ' ').replace(/`\r?\n/g, ' ')
-  if (touchesEnv(joined)) block('accès aux fichiers .env interdit : les secrets ne passent jamais par Claude.')
-  for (const segment of joined.split(/&&|\|\||[;|\n]/)) {
-    const words = segment
-      .trim()
-      .replace(/^(\w+=\S*\s+)+/, '')
-      .replace(/^(npx(\s+-y|\s+--yes)?|pnpm\s+dlx|bunx|yarn\s+dlx|&)\s+/, '')
-      .replace(/^["']?[^\s"']*[\\/]/, '')
-    const m = words.match(/^["']?(vercel|vc|supabase)(\.cmd|\.exe)?["']?(\s+([\s\S]*))?$/i)
-    if (!m) continue
-    const tool = m[1].toLowerCase()
-    const rest = (m[4] ?? '').trim()
-    if (tool === 'supabase') {
-      if (!SUPABASE_ALLOWED.test(rest)) block(`commande Supabase « ${rest || '(vide)'} » non autorisée : aucune base distante avant la Phase 2 validée.`)
-    } else if (!VERCEL_ALLOWED.test(rest)) {
-      block(`commande Vercel « ${rest || '(vide)'} » non autorisée : aucun déploiement sans accord du fondateur.`)
+  if (touchesEnv(joined, true)) block('accès aux fichiers .env interdit : les secrets ne passent jamais par Claude.')
+  const plain = unquoteShell(joined)
+  for (const re of ANYWHERE_DENY) {
+    if (re.test(joined) || re.test(plain)) block('commande de déploiement ou de base distante interdite sans accord du fondateur.')
+  }
+  // Fail closed : chaque invocation en position de commande doit être dans la liste blanche.
+  for (const source of new Set([joined, plain])) {
+    for (const m of source.matchAll(CLI_WORD)) {
+      const tool = m[2].toLowerCase()
+      const after = source.slice(m.index + m[0].length).split(/&&|\|\||[;|&\n(){}`]|\$\(/)[0].trim()
+      const remoteTarget = /--(linked|db-url|project-ref|project-id|workdir)\b/i.test(after)
+      const ok =
+        tool === 'supabase' ? SUPABASE_ALLOWED.test(after) && !remoteTarget : VERCEL_ALLOWED.test(after)
+      if (!ok) block(`commande ${tool} « ${after || '(vide)'} » non autorisée : liste blanche uniquement (CLAUDE.md §3).`)
     }
   }
 }
