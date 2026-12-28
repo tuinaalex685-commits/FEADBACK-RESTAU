@@ -1,8 +1,0 @@
-// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
-
-exports[`cohérence des données de démonstration > est déterministe : mêmes volumes à chaque chargement 1`] = `
-{
-  "avis": 188,
-  "exp": 573,
-}
-`;

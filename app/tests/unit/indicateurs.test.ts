@@ -26,7 +26,10 @@ const ilYa = (j: number) => new Date(Date.parse(AUJ) - j * 86_400_000).toISOStri
 function avis(p: Partial<Avis> & { plats?: [string, Note | null][] }): Avis {
   return {
     id: Math.random().toString(36),
-    restaurantId: "r",
+    pseudo: null,
+    photos: [],
+    retrait: null,
+    reponse: null,
     experienceId: "e",
     clientId: "c",
     notesPlats: (p.plats ?? []).map(([platId, note]) => ({ platId, note, criteres: {}, commentaire: null })),
@@ -43,7 +46,7 @@ function avis(p: Partial<Avis> & { plats?: [string, Note | null][] }): Avis {
 }
 
 function exp(clientId: string | null, joursAvant: number, depense: number | null = null): Experience {
-  return { id: Math.random().toString(36), restaurantId: "r", table: "1", serveurId: "m", servieLe: ilYa(joursAvant), lignes: [], depense, clientId };
+  return { id: Math.random().toString(36), numero: 1, table: "1", couverts: 1, annulee: false, serveurId: "m", servieLe: ilYa(joursAvant), lignes: [], depense, clientIds: clientId ? [clientId] : [] };
 }
 
 describe("notes : jamais fusionnées (D-04)", () => {
@@ -102,7 +105,7 @@ describe("classement des plats", () => {
 
 describe("photos et j'aime de Story Time", () => {
   const st = (platId: string | null, likes: number, moderation: PublicationStory["moderation"] = "publie"): PublicationStory => ({
-    id: Math.random().toString(36), restaurantId: "r", clientId: "c", experienceId: "e", avisId: null, platId, photo: "/x.jpg", legende: "", creeLe: ilYa(2), moderation,
+    id: Math.random().toString(36), clientId: "c", experienceId: "e", platId, photos: ["/x.jpg"], retrait: null, legende: "", creeLe: ilYa(2), moderation,
     likes: Array.from({ length: likes }, (_, i) => `c${i}`),
   });
   it("compte les photos publiées par plat et ignore celles en modération", () => {
@@ -118,7 +121,7 @@ describe("photos et j'aime de Story Time", () => {
 describe("plats les plus aimés du site public : engagement, pas notes", () => {
   const coeurs = (n: number) => Array.from({ length: n }, (_, i) => `c${i}`);
   const st = (platId: string, likes: number): PublicationStory => ({
-    id: Math.random().toString(36), restaurantId: "r", clientId: "c", experienceId: "e", avisId: null, platId, photo: "/x.jpg", legende: "", creeLe: ilYa(2), moderation: "publie", likes: coeurs(likes),
+    id: Math.random().toString(36), clientId: "c", experienceId: "e", platId, photos: ["/x.jpg"], retrait: null, legende: "", creeLe: ilYa(2), moderation: "publie", likes: coeurs(likes),
   });
   it("additionne cœurs des commentaires, cœurs des photos et nombre de commentaires", () => {
     const r = popularitePlats(
@@ -170,7 +173,7 @@ describe("la règle de fidélité vient du restaurant (D-20)", () => {
 
 describe("récompenses", () => {
   it("compte les attributions et les utilisations", () => {
-    const at = (statut: Attribution["statut"]): Attribution => ({ id: "x", restaurantId: "r", clientId: "c", recompenseId: "rc", motif: "", attribueLe: ilYa(3), utiliseLe: null, statut });
+    const at = (statut: Attribution["statut"]): Attribution => ({ id: "x", clientId: "c", recompenseId: "rc", code: "A100", motif: "", attribueLe: ilYa(3), utiliseLe: null, statut });
     expect(recompenses([at("attribuee"), at("utilisee"), at("utilisee")])).toMatchObject({ valeur: { attribuees: 3, utilisees: 2 } });
   });
 });

@@ -1,20 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Brygada_1918, Martian_Mono } from "next/font/google";
+import { Archivo, Martian_Mono } from "next/font/google";
+import { installation } from "@/installation";
 import "./globals.css";
 
-// Archivo : titres serrés (wdth 75) et corps (wdth 100), une seule police variable.
+// Archivo : titres et corps, une seule police variable.
 const archivo = Archivo({
   subsets: ["latin"],
   axes: ["wdth"],
   variable: "--font-archivo",
-  display: "swap",
-});
-
-// Brygada 1918 italique : le seul mot-clé d'un titre, rien d'autre.
-const brygada = Brygada_1918({
-  subsets: ["latin"],
-  style: ["italic"],
-  variable: "--font-brygada",
   display: "swap",
 });
 
@@ -26,24 +19,23 @@ const martian = Martian_Mono({
   display: "swap",
 });
 
+const { restaurant } = installation;
 export const metadata: Metadata = {
-  title: {
-    default: "TablePulse",
-    template: "%s · TablePulse",
-  },
-  description:
-    "TablePulse : avis vérifiés, communauté et fidélisation pour les restaurants.",
+  title: { default: `${restaurant.nom}, ${restaurant.ville}`, template: `%s, ${restaurant.nom}` },
+  description: `${restaurant.accroche} Avis vérifiés, photos des clients et repas à découvrir.`,
+  // Contenus d'exemple : le site n'entre pas dans les moteurs de recherche avant l'ouverture réelle.
+  robots: installation.demo ? { index: false, follow: false } : undefined,
 };
 
 export const viewport: Viewport = {
-  themeColor: "#EFEBE5",
+  themeColor: "#1557ff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${archivo.variable} ${brygada.variable} ${martian.variable}`}
+      className={`${archivo.variable} ${martian.variable}`}
     >
       <body>{children}</body>
     </html>

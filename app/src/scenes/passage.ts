@@ -58,7 +58,7 @@ function construire({ renderer, scene, camera, objets, niveau, hote }: Contexte)
   nuit.environmentIntensity = 0.95;
   eclairer(nuit, false);
   const chargeur = new THREE.TextureLoader();
-  const noms = ["poulet-braise", "pintade-dolo", "riz-sauce-arachide", "gonre-viande", "gnon-haricot", "galettes-de-mil", "ragout-canari", "to-de-mais", "riz-sauce-feuille-poisson"];
+  const noms = ["31412505", "33523254", "28732879", "8556342", "4046762", "6210508", "37394262", "24589438", "27177285"];
   const geoCadre = new RoundedBoxGeometry(1.5, 1.84, 0.09, 4, 0.045);
   const geoPhoto = new THREE.PlaneGeometry(1.32, 1.32);
   const mCadre = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
@@ -68,7 +68,7 @@ function construire({ renderer, scene, camera, objets, niveau, hote }: Contexte)
   noms.forEach((nom, i) => {
     let pret = () => {};
     chargements.push(new Promise((ok) => (pret = ok)));
-    const tex = chargeur.load(`/_next/image?url=${encodeURIComponent(`/demo/plats/${nom}.jpg`)}&w=640&q=70`, (t) => {
+    const tex = chargeur.load(`/_next/image?url=${encodeURIComponent(`/demo/gens/${nom}.jpg`)}&w=640&q=70`, (t) => {
       const im = t.image as HTMLImageElement, r = im.width / im.height;
       if (r > 1) { t.repeat.set(1 / r, 1); t.offset.set((1 - 1 / r) / 2, 0); } else { t.repeat.set(1, r); t.offset.set(0, (1 - r) / 2); }
       pret();
@@ -203,10 +203,11 @@ void main(){
       (scene.fog as THREE.Fog).far = recul + 18;
       // Téléphone : la galerie se resserre en largeur et s'étire en hauteur, le centre reste libre pour le titre.
       const etroit = Math.min(1, r + 0.02);
-      photos.forEach((p) => {
+      photos.forEach((p, i) => {
         p.g.position.x = p.x * etroit;
         const f = flottants.find((q) => q.o === p.g)!;
-        f.y = p.y * (r < 0.8 ? 1.3 : 1);
+        // Plus la photo est loin, plus il faut l'écarter pour qu'elle ne passe pas derrière le titre.
+        f.y = Math.sign(p.y) * Math.max(Math.abs(p.y) * (r < 0.8 ? 1.3 : 1), r < 0.8 ? 1.7 + i * 0.13 : 1.35 + i * 0.2);
       });
       if (!tl?.isActive() && ici === "commentaires") cam.z = recul;
       const d = renderer.getDrawingBufferSize(new THREE.Vector2());
