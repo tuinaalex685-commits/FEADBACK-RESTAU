@@ -141,7 +141,7 @@ Hypothèses retenues : appareil principal = **Android d'entrée de gamme en 4G**
 - Next.js 16.5.3, React 19.3.1, **TypeScript 5.9.3** (version par défaut de Next, ce qui règle la question de TS 7), Tailwind 4.3.3, ESLint 10, dans `app/` (`src/`, App Router, alias `@/*`).
 - Vitest 5.1.2 + Testing Library + jsdom (alias résolus nativement par Vite, sans plugin supplémentaire).
 - Playwright 1.66.1 + axe-core sur 3 projets : `desktop-chrome`, `mobile-android` (Pixel 7), `mobile-iphone` (WebKit, iPhone 14). Fuseau Africa/Ouagadougou, langue fr-FR, tests lancés contre le **build de production**.
-- Garde-fous natifs `.claude/hooks/guard.mjs` : bloquent le déploiement Vercel, le `push`/`link` Supabase et l'accès aux `.env*`. **11 cas testés sur 11 OK.**
+- Garde-fous natifs `.claude/hooks/guard.mjs` (liste blanche) + `permissions.deny` : tout Vercel et tout Supabase distant (shell et connecteurs MCP en écriture) bloqués sauf lectures, accès aux `.env*` bloqué (majuscules, globs, Grep/Glob compris). **38 cas testés sur 38 OK**, après correction des contournements relevés par la revue de sécurité automatique.
 - Corrections : `lang="fr"`, titre « TablePulse » à la place de « Create Next App ».
 - **Résultats** : lint ✅, typecheck ✅, test unitaire 1/1 ✅, build ✅, `npm audit` 0 vulnérabilité ✅, E2E 6/6 ✅, puis **18/18 sur 3 répétitions** (stabilité).
 - Note : `next dev` réécrit `app/AGENTS.md`, que l'on conserve dans Git. Ce fichier rappelle de lire `node_modules/next/dist/docs/` avant de coder, car Next 16 diffère de ce qu'on connaît (par exemple, `middleware` est renommé `proxy`).

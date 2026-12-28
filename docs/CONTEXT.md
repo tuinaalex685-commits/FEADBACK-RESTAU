@@ -28,4 +28,4 @@ Dernière mise à jour : 2026-12-28, fin du lot 0
 - Next 16 : `middleware` devient `proxy`. Lire `app/node_modules/next/dist/docs/` avant d'utiliser une API Next.
 
 ## Tests exécutés (fin du lot 0)
-lint ✅ · typecheck ✅ · Vitest 1/1 ✅ · build ✅ · npm audit 0 vulnérabilité ✅ · Playwright 6/6 ✅ puis 18/18 sur 3 répétitions ✅ · garde-fous 11/11 ✅
+lint ✅ · typecheck ✅ · Vitest 1/1 ✅ · build ✅ · npm audit 0 vulnérabilité ✅ · Playwright 6/6 ✅ puis 18/18 sur 3 répétitions ✅ · garde-fous 38/38 ✅
