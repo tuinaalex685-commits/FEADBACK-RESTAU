@@ -89,12 +89,17 @@ function studio(renderer: THREE.WebGLRenderer) {
   return rt;
 }
 
+/** Rend la main au navigateur pour une image : le travail lourd s'étale au lieu de geler la page. */
+export const respirer = () => new Promise<void>((ok) => requestAnimationFrame(() => setTimeout(ok)));
+
 export async function monterScene<Api extends object>(hote: HTMLElement, niveau: Exclude<Niveau, "aucun">, construire: (c: Contexte) => SceneVivante<Api>, options: { fov?: number; enPause?: boolean } = {}): Promise<SceneMontee<Api>> {
   const objets = await chargerObjets();
   const haut = niveau === "haut";
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
   // Sans compression des tons : le jaune, le bleu et l'orange gardent exactement la teinte de la marque.
   renderer.toneMapping = THREE.NoToneMapping;
+  // Relire les journaux des shaders force le navigateur à attendre la carte graphique : 350 ms de gel, utile seulement en développement.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.shadowMap.enabled = haut;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   let densite = Math.min(devicePixelRatio, haut ? 1.5 : 1.35);
@@ -122,7 +127,9 @@ export async function monterScene<Api extends object>(hote: HTMLElement, niveau:
   taille();
   const ro = new ResizeObserver(taille);
   ro.observe(hote);
-  await Promise.all([renderer.compileAsync(scene, camera), s.preparer?.()]);
+  await respirer();
+  await renderer.compileAsync(scene, camera);
+  await s.preparer?.();
 
   let id = 0, avant = 0, t = 0, visible = true, vivant = true, lentes = 0, mesurees = 0;
   const rendre = s.rendre ?? (() => renderer.render(scene, camera));

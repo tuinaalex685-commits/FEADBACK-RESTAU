@@ -1,3 +1,4 @@
+import { CODE_EQUIPE } from "@/demo/code";
 import { beforeEach, describe, expect, it } from "vitest";
 import { etatInitial } from "@/demo/generer";
 import { GENS } from "@/demo/gens";
@@ -48,7 +49,7 @@ describe("contenu", () => {
 
 /** Un serveur crée un ticket pour deux personnes ; renvoie le jeton du QR. */
 async function ticket(couverts = 2) {
-  await actions.connecterMembre(lireEtat().membres.find((m) => m.role === "serveur")!.id);
+  await actions.connecterMembre(lireEtat().membres.find((m) => m.role === "serveur")!.id, CODE_EQUIPE);
   const r = await actions.creerVisite({ table: "7", couverts, lignes: [{ platId: "poulet-braise", quantite: 1 }, { platId: "bissap", quantite: 2 }], depense: null });
   if (!r.ok) throw new Error(r.erreur);
   const e = lireEtat();

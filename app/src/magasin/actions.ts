@@ -1,5 +1,6 @@
 "use client";
 
+import { CODE_EQUIPE } from "@/demo/code";
 import { peut, peutGererRole, type Droit } from "@/domain/droits";
 import type { Avis, Client, Fcfa, Id, LigneExperience, Membre, Note, NotePlat, Plat, Recompense, Restaurant, RoleMembre, StatutSignalement } from "@/domain/types";
 import { decoderJeton, estExpire } from "./jeton";
@@ -136,6 +137,10 @@ export async function supprimerCompte() {
   );
 }
 
+export async function ouvrirCadeau(attributionId: Id) {
+  return enregistrer((e) => ({ ...e, cadeauxOuverts: [...(e.cadeauxOuverts ?? []), attributionId] }), undefined);
+}
+
 export async function supprimerMonAvis(id: Id) {
   const e0 = lireEtat();
   const a = e0.avis.find((x) => x.id === id);
@@ -158,6 +163,7 @@ export async function publierStory(p: { photos: string[]; legende: string; exper
   if (!clientId) return non("Connectez-vous pour publier.");
   if (!p.photos.length || p.photos.length > 3) return non("Ajoutez entre 1 et 3 photos.");
   if (p.legende.trim().length < 3) return non("Ajoutez une légende.");
+  if (!lireEtat().experiences.some((x) => x.id === p.experienceId && x.clientIds.includes(clientId) && !x.annulee)) return non("Choisissez l’une de vos visites.");
   const id = nouvelId("st");
   return enregistrer((e) => ({ ...e, story: [{ id, clientId, ...p, legende: p.legende.trim().slice(0, 280), creeLe: iso(), moderation: "en_attente", retrait: null, likes: [] }, ...e.story] }), id);
 }
@@ -224,9 +230,16 @@ export async function envoyerSignalement(jeton: string, p: { sujet: string; mess
 
 /* ── Équipe ───────────────────────────────────────────────────── */
 
-export async function connecterMembre(membreId: Id) {
+const essais = { n: 0, bloqueJusqua: 0 };
+export async function connecterMembre(membreId: Id, code: string) {
   const m = lireEtat().membres.find((x) => x.id === membreId);
   if (!m?.actif) return non("Ce compte est désactivé.");
+  if (Date.now() < essais.bloqueJusqua) return non("Trop d’essais. Attendez une minute, puis réessayez.");
+  if (code !== CODE_EQUIPE) {
+    if (++essais.n >= 5) Object.assign(essais, { n: 0, bloqueJusqua: Date.now() + 60_000 });
+    return non("Ce code n’est pas le bon. Réessayez, ou demandez-le au responsable.");
+  }
+  essais.n = 0;
   return enregistrer((e) => ({ ...e, session: { ...e.session, membreId } }), undefined);
 }
 export async function deconnecterMembre() {

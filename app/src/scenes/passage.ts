@@ -1,7 +1,7 @@
 import gsap from "gsap";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { COULEURS, eclairer, geoGoutte, hasard, liquide, maillage, monterScene, Nuee, verni, type Contexte } from "./moteur";
+import { COULEURS, eclairer, geoGoutte, hasard, liquide, maillage, monterScene, Nuee, respirer, verni, type Contexte } from "./moteur";
 import type { Niveau } from "./capacite";
 
 export type Monde = "commentaires" | "story";
@@ -219,7 +219,10 @@ void main(){
     // Story Time est compilé d'avance pour l'écran ET pour l'assiette : rien à préparer au moment de traverser.
     async preparer() {
       await Promise.all(chargements);
-      textures.forEach((x) => renderer.initTexture(x));
+      for (const x of textures) {
+        renderer.initTexture(x);
+        await respirer();
+      }
       await renderer.compileAsync(nuit, camera);
     },
     detruire() {

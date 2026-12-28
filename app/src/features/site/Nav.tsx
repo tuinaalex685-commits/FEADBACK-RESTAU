@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useEtat, useMaintenant } from "@/magasin/magasin";
 import { cn } from "@/ui/cn";
-import { IconAssiette, IconBulle, IconCroix, IconFleche, IconItineraire, IconLoupe, IconMenu, IconPhoto, IconTicket } from "@/ui/icons";
+import { IconAssiette, IconBulle, IconCroix, IconFleche, IconItineraire, IconLoupe, IconMenu, IconPhoto, IconProfil, IconTicket } from "@/ui/icons";
 import { etatOuverture, initiales, lienItineraire, lienWhatsApp } from "./format";
 import { RUBRIQUES } from "./rubriques";
 
@@ -15,7 +15,7 @@ const ICONES = [IconBulle, IconPhoto, IconAssiette, IconItineraire];
 const prechargerPassage = () => void import("@/scenes/passage");
 
 export function Nav() {
-  const { restaurant } = useEtat();
+  const { restaurant, session } = useEtat();
   const chemin = usePathname();
   const router = useRouter();
   const reduit = !!useReducedMotion();
@@ -62,6 +62,7 @@ export function Nav() {
           <NavBureau actif={actif} reduit={reduit} />
           <div className="flex shrink-0 items-center gap-1">
             <Link href="/repas?chercher" aria-label="Chercher un repas" className="grid size-11 place-items-center rounded-full transition-colors hover:bg-azur"><IconLoupe size={21} strokeWidth={2.1} /></Link>
+            <Link href="/compte" aria-label={session.clientId ? "Mon compte" : "Se connecter"} aria-current={chemin.startsWith("/compte") ? "page" : undefined} className={cn("grid size-11 place-items-center rounded-full transition-colors hover:bg-azur", (session.clientId || chemin.startsWith("/compte")) && "bg-jaune hover:bg-jaune")}><IconProfil size={22} strokeWidth={2.1} /></Link>
             <Link href="/avis" className="hidden h-12 items-center rounded-full bg-bleu px-5 font-extrabold text-white no-underline transition-transform active:scale-95 lg:inline-flex">Donner mon avis</Link>
             <button ref={boutonMenu} type="button" onClick={() => setMenu(true)} aria-expanded={menu} aria-haspopup="dialog" aria-label="Ouvrir le menu" className="grid size-11 cursor-pointer place-items-center rounded-full bg-nuit text-white active:scale-95 lg:hidden"><IconMenu size={20} strokeWidth={2.1} /></button>
           </div>
@@ -165,6 +166,7 @@ function Menu({ actif, reduit, onFermer }: { actif: number; reduit: boolean; onF
         ))}
       </ul>
       <div className="grid gap-3 px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <Link href="/compte" onClick={onFermer} className="grid min-h-13 place-items-center rounded-full bg-nuit text-lg font-extrabold text-white no-underline">Mon compte et mes points</Link>
         <Link href="/avis" onClick={onFermer} className="grid min-h-14 place-items-center rounded-full bg-jaune text-lg font-extrabold text-nuit no-underline">Donner mon avis</Link>
         <div className="grid grid-cols-2 gap-3 text-center font-bold">
           <a href={lienWhatsApp(restaurant)} target="_blank" rel="noopener noreferrer" className="grid min-h-13 place-items-center rounded-full bg-white text-nuit no-underline">WhatsApp</a>

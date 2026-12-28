@@ -1,0 +1,30 @@
+// Photographie le parcours QR : identification, ticket, avis, merci avec le splash, canari.
+// node scripts/regarder-parcours.mjs <dossier> [ordi|tel]
+import { chromium, devices } from "@playwright/test";
+const [dossier, appareil = "tel"] = process.argv.slice(2);
+const nav = await chromium.launch({ channel: "chromium", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const page = await (await nav.newContext({ ...(appareil === "tel" ? devices["Pixel 7"] : { viewport: { width: 1440, height: 810 } }), deviceScaleFactor: 1, baseURL: process.env.ADRESSE ?? "http://localhost:3100" })).newPage();
+page.on("console", (m) => m.type() === "error" && console.log("console :", m.text().slice(0, 300)));
+page.on("pageerror", (e) => console.log("ERREUR", e.message));
+let i = 0;
+const photo = (nom, fullPage = false) => page.screenshot({ path: `${dossier}/${appareil}-${String(++i).padStart(2, "0")}-${nom}.jpg`, type: "jpeg", quality: 75, fullPage });
+const clic = (nom) => page.getByRole("button", { name: nom }).first().click();
+await page.goto("/equipe"); await photo("qui");
+await page.getByRole("listitem").filter({ hasText: "Serveur" }).first().getByRole("button").click();
+await photo("code");
+await page.getByLabel("Votre code").fill("2468"); await clic("Entrer");
+await page.getByLabel("Table").fill("12"); await clic("Plus : Poulet bicyclette braisé"); await clic("Plus : Jus de bissap"); await photo("nouveau");
+await clic(/Créer le ticket/); await page.waitForTimeout(300); await photo("ticket", true);
+const lien = await page.getByRole("link", { name: "Ouvrir la page du client" }).getAttribute("href");
+await page.goto(lien); await page.waitForTimeout(500); await photo("scan");
+await clic(/Signaler/); await photo("signaler", true); await clic("Retour");
+await clic(/Donner mon avis/); await page.getByText("Excellent").first().click(); await photo("plats", true);
+await clic("Continuer"); await photo("maison", true); await clic("Continuer");
+await page.getByLabel("Votre commentaire").fill("Bien grillé, la peau craque. On revient."); await photo("raconter", true);
+await page.locator('[data-scene="vivante"]').waitFor({ state: "attached", timeout: 20_000 });
+await clic("Publier mon avis"); await page.waitForTimeout(650); await photo("splash-1"); await page.waitForTimeout(500); await photo("splash-2");
+await page.waitForTimeout(3000); await photo("merci", true);
+await page.getByLabel("Nom affiché").fill("Awa K."); await page.getByLabel("Numéro de téléphone").fill("70112234"); await clic("Garder mes points");
+await page.locator('[data-scene="vivante"]').waitFor({ timeout: 20_000 }); await photo("canari");
+await clic("Ouvrir le canari"); await page.waitForTimeout(6500); await photo("points");
+await nav.close();

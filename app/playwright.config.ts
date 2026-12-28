@@ -5,7 +5,9 @@ const baseURL = `http://127.0.0.1:${PORT}`
 
 export default defineConfig({
   testDir: './tests/e2e',
-  fullyParallel: true,
+  // Un seul navigateur à la fois : l'ordinateur de travail a peu de mémoire.
+  workers: 1,
+  timeout: 40_000,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
@@ -15,6 +17,8 @@ export default defineConfig({
     timezoneId: 'Africa/Ouagadougou',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    // Sans animation, les scènes 3D laissent place à leur image fixe : les parcours se testent vite. La 3D a ses scripts de mesure.
+    contextOptions: { reducedMotion: 'reduce' },
   },
   projects: [
     { name: 'desktop-chrome', use: { ...devices['Desktop Chrome'] } },

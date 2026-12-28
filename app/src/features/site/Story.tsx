@@ -8,7 +8,7 @@ import { niveau3D } from "@/scenes/capacite";
 import type { ApiPassage } from "@/scenes/passage";
 import { Scene3D } from "@/scenes/Scene3D";
 import { cn } from "@/ui/cn";
-import { cadre, Photo } from "./base";
+import { bouton, cadre, Photo } from "./base";
 import { Coeur } from "./Coeur";
 import { ilYa, pluriel } from "./format";
 import { moments } from "./lecture";
@@ -24,6 +24,10 @@ export function Story() {
   return (
     <div className="bg-nuit text-white">
       <Entree nombre={liste.length} />
+      <div className={cn(cadre, "flex flex-wrap items-center justify-between gap-4 pt-10")}>
+        <p className="max-w-[34ch] text-xl font-semibold">Vous y étiez aussi ? Ajoutez votre photo.</p>
+        <Link href="/compte/photo" className={cn(bouton, "bg-jaune text-nuit")}>Publier une photo</Link>
+      </div>
       <section aria-label="Photos des clients" className={cn(cadre, "pt-10 pb-20")}>
         <div className="gap-4 sm:columns-2 lg:columns-3 lg:gap-5">
           {liste.map((m, i) => (

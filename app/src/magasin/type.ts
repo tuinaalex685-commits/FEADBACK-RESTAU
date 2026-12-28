@@ -20,5 +20,7 @@ export type Etat = {
   session: { clientId: Id | null; membreId: Id | null };
   /** Avis envoyés depuis cet appareil : permet de les relier à un compte créé ensuite. */
   mesAvis: Id[];
+  /** Cadeaux dont le client a déjà ouvert le canari. */
+  cadeauxOuverts?: Id[];
   prochainNumero: number;
 };
