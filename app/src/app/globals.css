@@ -50,6 +50,14 @@
   --shadow-flottant: 0 2px 4px rgb(20 20 20 / 0.12), 0 18px 40px -16px rgb(20 20 20 / 0.45);
 }
 
+/* Couleurs du restaurant affiché (site public) : posées par le layout /r/[slug], mangue par défaut. */
+@theme inline {
+  --color-resto: var(--r-accent, #f5b301);
+  --color-resto-texte: var(--r-accent-texte, #7a4f00);
+  --color-sur-resto: var(--r-sur-accent, #141414);
+  --color-surligne: var(--r-surligne, #f5b301);
+}
+
 @layer base {
   html {
     background: var(--color-farine);
@@ -76,7 +84,7 @@
   p { text-wrap: pretty; }
 
   ::selection {
-    background: var(--color-mangue);
+    background: var(--r-surligne, var(--color-mangue));
     color: var(--color-encre);
   }
 
@@ -107,7 +115,7 @@
   background-image: linear-gradient(
     176deg,
     transparent 0 42%,
-    var(--color-mangue) 42% 90%,
+    var(--r-surligne, var(--color-mangue)) 42% 90%,
     transparent 90%
   );
   -webkit-box-decoration-break: clone;
@@ -183,6 +191,20 @@
   to { transform: translateY(8%) scale(1.16); }
 }
 
+/* Barre de progression de lecture : pilotée par le défilement de la page, sans JavaScript. */
+@utility progression-lecture {
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  @supports (animation-timeline: scroll()) {
+    animation: progression-lecture linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes progression-lecture {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @utility chiffres {
   font-variant-numeric: tabular-nums;
 }
@@ -197,7 +219,52 @@
   [data-zone-impression] .perfore { mask: none; background: #fff; padding: 0; }
 }
 
+/* ── Transitions entre pages (React <ViewTransition>) ─────────────
+   La photo d'un plat se transforme en image de sa fiche ; l'en-tête reste immobile ;
+   le contenu change avec une montée courte et un flou léger. */
+::view-transition-group(.morph) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-flou;
+}
+@keyframes via-flou {
+  35% { filter: blur(4px); }
+}
+::view-transition-group(en-tete-resto) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(en-tete-resto) { display: none; }
+::view-transition-new(en-tete-resto) { animation: none; }
+
+::view-transition-old(.page-sortie) {
+  animation: 180ms cubic-bezier(0.4, 0, 1, 1) both page-sortie;
+}
+::view-transition-new(.page-entree) {
+  animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both page-entree;
+}
+@keyframes page-sortie {
+  to { opacity: 0; filter: blur(3px); transform: translateY(-10px); }
+}
+@keyframes page-entree {
+  from { opacity: 0; filter: blur(5px); transform: translateY(18px); }
+}
+
+/* Flottement lent des illustrations 3D. */
+@utility flotte {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: flotte 7s ease-in-out infinite;
+  }
+}
+@keyframes flotte {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(-1.2deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

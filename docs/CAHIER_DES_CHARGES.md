@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-28
 ## Phasage global
 
 ### Phase 0 — Préparation *(en cours)*
-- [x] Dossier `TablePulse` créé (`C:\Users\Panasonic CF-53\Projets\TablePulse`)
+- [x] Dossier `TablePulse` créé (dossier `Projets/TablePulse` de la machine du fondateur)
 - [x] Git initialisé
 - [x] Audit des outils/plugins/skills/MCP effectué → [TOOLS_AUDIT.md](../research/technical-research/TOOLS_AUDIT.md)
 - [x] Outils gratuits pertinents vérifiés disponibles

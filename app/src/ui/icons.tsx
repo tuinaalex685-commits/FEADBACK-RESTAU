@@ -82,3 +82,26 @@ export const IconEtoile = ({ plein, ...p }: IconProps & { plein?: boolean }) => 
     <path d="m12 3.8 2.45 5.05 5.55.78-4.03 3.9.97 5.52L12 16.43l-4.94 2.62.97-5.52L4 9.63l5.55-.78z" />
   </Base>
 );
+
+export const IconLoupe = (p: IconProps) => (
+  <Base {...p}><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4.5 4.5" /></Base>
+);
+export const IconMenu = (p: IconProps) => (
+  <Base {...p}><path d="M4 8h16M4 16h10" /></Base>
+);
+export const IconItineraire = (p: IconProps) => (
+  <Base {...p}><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21Z" /><circle cx="12" cy="10.5" r="2.2" /></Base>
+);
+export const IconProfil = (p: IconProps) => (
+  <Base {...p}><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5" /></Base>
+);
+export const IconPhoto = (p: IconProps) => (
+  <Base {...p}><rect x="3.5" y="6" width="17" height="13" rx="3" /><path d="M8.5 6 10 3.8h4L15.5 6" /><circle cx="12" cy="12.5" r="3.2" /></Base>
+);
+/** Bulle de discussion avec combiné : signale WhatsApp sans reproduire son logo. */
+export const IconWhatsApp = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4.5 19.5 5.6 16A8 8 0 1 1 8.4 18.6Z" />
+    <path d="M9.4 9.2c.2 2.2 2.6 4.6 4.9 5 .6.1 1.1-.4 1.3-.9l.2-.6-1.6-.8-.7.7c-.8-.3-1.7-1.2-2-2l.7-.7-.8-1.6-.6.2c-.5.2-1 .7-.9 1.2Z" />
+  </Base>
+);

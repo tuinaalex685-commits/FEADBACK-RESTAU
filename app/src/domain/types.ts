@@ -28,7 +28,17 @@ export type Restaurant = {
   /** Règle de fidélité propre au restaurant (D-20) : jamais codée en dur. */
   fidelite: RegleFidelite;
   /** Identité visuelle du site public (D-P4) : chaque restaurant a la sienne. */
-  theme: { accent: string; accentTexte: string; fond: string; encre: string };
+  theme: {
+    accent: string;
+    /** Accent lisible en texte sur fond clair (AA). */
+    accentTexte: string;
+    /** Couleur du texte posé sur l'accent (AA). */
+    surAccent: string;
+    /** Surlignage des mots-clés : assez clair pour garder le texte encre lisible. */
+    surligne: string;
+    fond: string;
+    encre: string;
+  };
 };
 
 /** D-20 : points par visite vérifiée uniquement, jamais liés à la note ou au ton d'un avis. */

@@ -4,6 +4,7 @@ D = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 out = os.path.join(D, argv[0]) if argv else os.path.join(D, "hero.png")
 avec_assiette = "noplate" not in argv
+accent = next((a.split("=")[1] for a in argv if a.startswith("accent=")), "F5B301")
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -49,7 +50,7 @@ if avec_assiette:
     for p in me.polygons: p.use_smooth = True
     a.modifiers.new("sub","SUBSURF").levels = 2
     creme = mat("email", srgb("1C1A18"), 0.22, coat=0.8)
-    mangue = mat("bord", srgb("F5B301"), 0.25, coat=0.5)
+    mangue = mat("bord", srgb(accent), 0.25, coat=0.5)
     me.materials.append(creme); me.materials.append(mangue)
     for p in me.polygons:
         r = Vector(p.center).xy.length

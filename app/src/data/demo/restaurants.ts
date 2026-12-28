@@ -24,7 +24,7 @@ export const restaurantsDemo: Restaurant[] = [
     whatsapp: "+22600000001",
     horaires: semaine("11:00", "23:00", 1),
     fidelite: { pointsParVisite: 10, visitesRegulier: 5, fenetreJours: 90 },
-    theme: { accent: "#F5B301", accentTexte: "#7A4F00", fond: "#EFEBE5", encre: "#141414" },
+    theme: { accent: "#F5B301", accentTexte: "#7A4F00", surAccent: "#141414", surligne: "#F5B301", fond: "#EFEBE5", encre: "#141414" },
   },
   {
     id: "r-terrasse",
@@ -40,7 +40,7 @@ export const restaurantsDemo: Restaurant[] = [
     whatsapp: "+22600000002",
     horaires: semaine("10:30", "22:00", 0),
     fidelite: { pointsParVisite: 10, visitesRegulier: 5, fenetreJours: 90 },
-    theme: { accent: "#2F6B4F", accentTexte: "#2F6B4F", fond: "#F3EFE6", encre: "#1B1A17" },
+    theme: { accent: "#2F6B4F", accentTexte: "#2F6B4F", surAccent: "#F8F6F2", surligne: "#BFDCCB", fond: "#F3EFE6", encre: "#1B1A17" },
   },
 ];
 
