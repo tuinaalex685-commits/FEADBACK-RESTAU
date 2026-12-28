@@ -12,6 +12,7 @@ import { CarrouselPlats } from "@/ui/CarrouselPlats";
 import { Ticket, TicketVerso } from "@/ui/Ticket";
 import { Ticket3D } from "@/ui/Ticket3D";
 import { Toast } from "@/ui/Toast";
+import { LecteurParcours } from "@/remotion/LecteurParcours";
 import { DemoAvis, DemoSaisie, DemoTiroir } from "./Demos";
 
 export const metadata: Metadata = {
@@ -95,6 +96,22 @@ export default function Styleguide() {
           </div>
         </div>
       </div>
+
+      {/* Le parcours : scène Blender animée par Remotion, chargée à la demande */}
+      <section aria-labelledby="parcours-titre" className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
+        <div className="grid items-center gap-10 rounded-bloc bg-papier px-6 py-12 sm:px-12 lg:grid-cols-[0.8fr_1fr]">
+          <div>
+            <h2 id="parcours-titre" className="revele max-w-[14ch] text-[clamp(2.1rem,4.6vw,3.4rem)]">
+              De l&apos;assiette à l&apos;avis, en trois gestes.
+            </h2>
+            <p className="revele mt-5 max-w-[44ch] text-taupe">
+              Le serveur coche les plats, remet le QR, et le client note ce qu&apos;il a mangé.
+              Le ticket ne sert qu&apos;à ça : il ne porte aucun prix et expire au bout de 5 heures.
+            </p>
+          </div>
+          <LecteurParcours className="mx-auto max-w-[30rem]" />
+        </div>
+      </section>
 
       {/* Les plats : pleine largeur, carrousel 3D sur vraies photos */}
       <section aria-labelledby="plats-titre" className="overflow-hidden bg-encre py-20 text-papier">

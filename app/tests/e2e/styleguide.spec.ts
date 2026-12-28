@@ -34,6 +34,17 @@ test.describe("Design system /styleguide", () => {
     await expect(page.locator("[data-zone-impression]")).toContainText("Pintade au dolo");
   });
 
+  test("l'animation du parcours se charge sans erreur et décrit son contenu", async ({ page }) => {
+    const erreurs: string[] = [];
+    page.on("pageerror", (e) => erreurs.push(e.message));
+    const scene = page.getByRole("img", { name: /un ticket flotte au-dessus d'une assiette/ });
+    await scene.scrollIntoViewIfNeeded();
+    await expect(scene).toBeVisible();
+    // Le lecteur Remotion remplace l'image fixe une fois chargé.
+    await expect(scene.locator("img[src*='ticket.webp']")).toBeAttached();
+    expect(erreurs).toEqual([]);
+  });
+
   test("la saisie serveur garde le bouton d'impression et l'affichage du QR", async ({ page }) => {
     const saisie = page.locator("#saisie");
     await expect(saisie.getByRole("button", { name: "Imprimer le ticket" })).toBeEnabled();
