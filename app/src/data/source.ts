@@ -13,6 +13,8 @@ import type {
   TransactionPoints,
 } from "@/domain/types";
 
+export type ProfilPublic = { nom: string; avatar: string | null };
+
 /**
  * Seule porte d'accès aux données pour les écrans (règle d'architecture du plan) :
  * aucun écran n'importe les données fictives directement. Chaque méthode prend le slug
@@ -40,4 +42,6 @@ export interface DataSource {
   clients(slug: string): Promise<Client[]>;
   /** Nom public d'un client, tel qu'il l'a choisi (jamais téléphone ni e-mail, D-05). */
   nomPublic(clientId: string): Promise<string | null>;
+  /** Ce que le site public montre d'un client : son nom et son icône, rien d'autre (pas de page de profil). */
+  profilPublic(clientId: string): Promise<ProfilPublic | null>;
 }

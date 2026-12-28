@@ -9,6 +9,7 @@ import { cn } from "@/ui/cn";
 import { IconCroix, IconFleche, IconItineraire, IconLoupe, IconMenu, IconProfil, IconWhatsApp } from "@/ui/icons";
 import { bloquerDefilement } from "./DefilementDoux";
 import { RecherchePlats, type PlatRecherche } from "./RecherchePlats";
+import { EVENEMENT_RECHERCHE } from "./Compartiments";
 import { hrefRubrique, imageRubrique, RUBRIQUES } from "./rubriques";
 
 export type InfosNav = {
@@ -88,8 +89,13 @@ export function NavRestaurant({ infos, plats }: { infos: InfosNav; plats: PlatRe
       }
       if (e.key === "Escape" && menu) fermerMenu();
     };
+    const demande = () => setRecherche(true);
     window.addEventListener("keydown", touche);
-    return () => window.removeEventListener("keydown", touche);
+    window.addEventListener(EVENEMENT_RECHERCHE, demande);
+    return () => {
+      window.removeEventListener("keydown", touche);
+      window.removeEventListener(EVENEMENT_RECHERCHE, demande);
+    };
   }, [menu, fermerMenu]);
 
   const whatsapp = `https://wa.me/${infos.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${infos.nom}, `)}`;

@@ -10,6 +10,8 @@ import {
   platsPlusAimes,
   platsPlusCritiques,
   platsPlusPhotographies,
+  popularitePlats,
+  texteCommentaire,
   recompenses,
   SEUILS,
   tauxRecommandation,
@@ -35,6 +37,7 @@ function avis(p: Partial<Avis> & { plats?: [string, Note | null][] }): Avis {
     commentaire: null,
     creeLe: ilYa(1),
     moderation: "publie",
+    likes: [],
     ...p,
   };
 }
@@ -109,6 +112,32 @@ describe("photos et j'aime de Story Time", () => {
   it("les plus aimés sont indisponibles si aucune photo n'a de j'aime", () => {
     expect(platsPlusAimes([st("poulet", 0)]).disponible).toBe(false);
     expect(platsPlusAimes([st("poulet", 3), st("riz", 5)])).toMatchObject({ valeur: [{ platId: "riz", likes: 5 }, { platId: "poulet", likes: 3 }] });
+  });
+});
+
+describe("plats les plus aimés du site public : engagement, pas notes", () => {
+  const coeurs = (n: number) => Array.from({ length: n }, (_, i) => `c${i}`);
+  const st = (platId: string, likes: number): PublicationStory => ({
+    id: Math.random().toString(36), restaurantId: "r", clientId: "c", experienceId: "e", avisId: null, platId, photo: "/x.jpg", legende: "", creeLe: ilYa(2), moderation: "publie", likes: coeurs(likes),
+  });
+  it("additionne cœurs des commentaires, cœurs des photos et nombre de commentaires", () => {
+    const r = popularitePlats(
+      [avis({ plats: [["poulet", 5]], commentaire: "Très bon", likes: coeurs(4) }), avis({ plats: [["riz", 1]], commentaire: "Bof", likes: coeurs(1) })],
+      [st("riz", 2)],
+    );
+    expect(r).toMatchObject({ valeur: [{ platId: "poulet", coeurs: 4, commentaires: 1, score: 5 }, { platId: "riz", coeurs: 3, commentaires: 1, score: 4 }] });
+  });
+  it("une note seule, sans commentaire ni cœur, ne rend pas un plat « aimé »", () => {
+    expect(popularitePlats([avis({ plats: [["poulet", 5]] })], []).disponible).toBe(false);
+  });
+  it("ignore les avis en modération", () => {
+    expect(popularitePlats([avis({ plats: [["poulet", 5]], commentaire: "Top", likes: coeurs(9), moderation: "en_attente" })], []).disponible).toBe(false);
+  });
+  it("le texte affiché reprend le commentaire général, sinon celui laissé sur un plat", () => {
+    const a = avis({ plats: [["poulet", 4]] });
+    a.notesPlats[0].commentaire = "Bien grillé";
+    expect(texteCommentaire(a)).toBe("Bien grillé");
+    expect(texteCommentaire({ ...a, commentaire: "Super soirée" })).toBe("Super soirée");
   });
 });
 

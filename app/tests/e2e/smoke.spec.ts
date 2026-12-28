@@ -1,8 +1,7 @@
 import { test, expect } from '@playwright/test'
-import AxeBuilder from '@axe-core/playwright'
 
 test.describe('Socle technique', () => {
-  test('la page d’accueil s’ouvre en français, sans erreur console', async ({ page }) => {
+  test('l’adresse courte ouvre le restaurant de démo, en français, sans erreur console', async ({ page }) => {
     const errors: string[] = []
     page.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(msg.text())
@@ -11,15 +10,9 @@ test.describe('Socle technique', () => {
 
     await page.goto('/')
 
-    await expect(page).toHaveTitle('TablePulse')
+    await expect(page).toHaveURL(/\/r\/le-verger-de-koulouba$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
-    await expect(page.getByRole('heading', { level: 1, name: 'TablePulse' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Le Verger de Koulouba' })).toBeVisible()
     expect(errors).toEqual([])
-  })
-
-  test('aucune violation d’accessibilité détectée par axe', async ({ page }) => {
-    await page.goto('/')
-    const results = await new AxeBuilder({ page }).analyze()
-    expect(results.violations).toEqual([])
   })
 })

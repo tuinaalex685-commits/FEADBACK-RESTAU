@@ -8,10 +8,9 @@ export type Rubrique = {
 };
 
 export const RUBRIQUES: Rubrique[] = [
-  { segment: null, libelle: "Accueil", phrase: "La maison, la cour et ce qu'on y sert.", illustration: "assiette" },
-  { segment: "menu", libelle: "Menu", phrase: "Chaque plat, avec la note de ceux qui l'ont mangé.", illustration: "canari" },
+  { segment: null, libelle: "Accueil", phrase: "Ce que disent les clients, à chaud, après leur repas.", illustration: "assiette" },
   { segment: "story", libelle: "Story Time", phrase: "Les photos des clients, prises sur place.", illustration: "polaroids" },
-  { segment: "avis", libelle: "Avis", phrase: "Des avis laissés après un vrai repas, et rien d'autre.", illustration: "medaille" },
+  { segment: "plats", libelle: "Plats aimés", phrase: "Les plats qui récoltent le plus de cœurs et de commentaires.", illustration: "medaille" },
   { segment: "infos", libelle: "Infos", phrase: "Horaires, adresse, et comment nous écrire.", illustration: "epingle" },
 ];
 

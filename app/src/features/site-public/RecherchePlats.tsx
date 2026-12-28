@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/ui/cn";
-import { IconAssiette, IconEtoile, IconLoupe } from "@/ui/icons";
+import { IconAssiette, IconLoupe } from "@/ui/icons";
 import { bloquerDefilement } from "./DefilementDoux";
 
 export type PlatRecherche = {
@@ -14,7 +14,8 @@ export type PlatRecherche = {
   description: string;
   prix: string;
   photo: string | null;
-  note: string | null;
+  /** Ce que les clients en disent, en une ligne : « 12 commentaires ». */
+  resume: string | null;
 };
 
 const sansAccents = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -59,7 +60,7 @@ export function RecherchePlats({ slug, plats, ouvert, onFermer }: { slug: string
 
   const aller = (p: PlatRecherche) => {
     onFermer();
-    router.push(`/r/${slug}/menu/${p.slug}`);
+    router.push(`/r/${slug}/plats/${p.slug}`);
   };
 
   const touche = (e: React.KeyboardEvent) => {
@@ -75,8 +76,15 @@ export function RecherchePlats({ slug, plats, ouvert, onFermer }: { slug: string
     }
   };
 
+  // Garde l'option choisie visible en faisant défiler LA LISTE seulement. scrollIntoView ferait aussi
+  // défiler l'écran du téléphone : la fenêtre remontait et le doigt ratait le plat touché.
   useEffect(() => {
-    document.getElementById(`${idListe}-${choix}`)?.scrollIntoView({ block: "nearest" });
+    const liste = document.getElementById(idListe);
+    const option = document.getElementById(`${idListe}-${choix}`);
+    if (!liste || !option) return;
+    if (option.offsetTop < liste.scrollTop) liste.scrollTop = option.offsetTop;
+    else if (option.offsetTop + option.offsetHeight > liste.scrollTop + liste.clientHeight)
+      liste.scrollTop = option.offsetTop + option.offsetHeight - liste.clientHeight;
   }, [choix, idListe]);
 
   return (
@@ -90,7 +98,7 @@ export function RecherchePlats({ slug, plats, ouvert, onFermer }: { slug: string
         onFermer();
       }}
       onClick={(e) => e.target === dialogue.current && dialogue.current?.close()}
-      className="m-0 mx-auto mt-[8vh] w-[min(40rem,calc(100%-1.5rem))] max-w-none overflow-hidden rounded-[26px] bg-papier p-0 text-encre shadow-flottant backdrop:bg-encre/45 backdrop:backdrop-blur-sm open:animate-toast"
+      className="m-0 mx-auto mt-[8vh] w-[calc(100vw_-_1.5rem)] max-w-[40rem] overflow-hidden rounded-[26px] bg-papier p-0 text-encre shadow-flottant backdrop:bg-encre/45 backdrop:backdrop-blur-sm open:animate-toast"
     >
       <div className="flex items-center gap-3 border-b border-filet px-5">
         <IconLoupe size={20} className="text-taupe" />
@@ -113,7 +121,7 @@ export function RecherchePlats({ slug, plats, ouvert, onFermer }: { slug: string
         <kbd className="rounded-md px-1.5 py-0.5 font-data text-[0.7rem] text-taupe ring-1 ring-filet">Échap</kbd>
       </div>
 
-      <ul id={idListe} role="listbox" aria-label="Plats trouvés" className="max-h-[min(60vh,28rem)] overflow-y-auto p-2">
+      <ul id={idListe} role="listbox" aria-label="Plats trouvés" className="relative max-h-[min(60vh,28rem)] overflow-y-auto p-2">
         {resultats.map((p, i) => (
           <li
             key={p.slug}
@@ -133,12 +141,7 @@ export function RecherchePlats({ slug, plats, ouvert, onFermer }: { slug: string
             </span>
             <span className="text-right text-[0.85rem]">
               <span className="block font-data chiffres">{p.prix}</span>
-              {p.note && (
-                <span className={cn("inline-flex items-center gap-1", i === choix ? "text-papier/80" : "text-taupe")}>
-                  <IconEtoile plein size={13} />
-                  {p.note}
-                </span>
-              )}
+              {p.resume && <span className={cn("block", i === choix ? "text-papier/80" : "text-taupe")}>{p.resume}</span>}
             </span>
           </li>
         ))}

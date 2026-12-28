@@ -122,6 +122,38 @@ export function platsPlusAimes(story: PublicationStory[], limite = 3, p?: Period
   return { disponible: true, valeur, definition };
 }
 
+export type PopularitePlat = { platId: Id; score: number; coeurs: number; commentaires: number };
+
+/** Texte d'un avis tel qu'il s'affiche en commentaire : le mot général, sinon le mot laissé sur un plat. */
+export const texteCommentaire = (a: Avis) => a.commentaire ?? a.notesPlats.find((n) => n.commentaire)?.commentaire ?? null;
+
+/**
+ * Plats les plus aimés du site public (demande du fondateur, 28/12) : on ne regarde PAS les notes,
+ * seulement l'engagement des clients vérifiés. Score = cœurs des commentaires qui citent le plat
+ * + cœurs de ses photos Story Time + nombre de commentaires écrits sur lui.
+ */
+export function popularitePlats(avis: Avis[], story: PublicationStory[], p?: Periode): Indicateur<PopularitePlat[]> {
+  const definition =
+    "Plats classés par l'engagement des clients servis : cœurs reçus par les commentaires qui citent le plat, cœurs de ses photos Story Time, et nombre de commentaires écrits sur lui.";
+  const acc = new Map<Id, { coeurs: number; commentaires: number }>();
+  const ligne = (id: Id) => acc.get(id) ?? acc.set(id, { coeurs: 0, commentaires: 0 }).get(id)!;
+  for (const a of publies(avis, p)) {
+    const aUnTexte = texteCommentaire(a) !== null;
+    for (const n of a.notesPlats) {
+      const l = ligne(n.platId);
+      l.coeurs += a.likes.length;
+      if (aUnTexte || n.commentaire) l.commentaires += 1;
+    }
+  }
+  for (const s of storyPubliees(story, p)) ligne(s.platId!).coeurs += s.likes.length;
+  const valeur = [...acc]
+    .map(([platId, v]) => ({ platId, ...v, score: v.coeurs + v.commentaires }))
+    .filter((v) => v.score > 0)
+    .sort((a, b) => b.score - a.score || b.commentaires - a.commentaires);
+  if (valeur.length === 0) return { disponible: false, raison: "Aucun commentaire ni « j'aime » sur la période.", definition };
+  return { disponible: true, valeur, definition };
+}
+
 /** Visite vérifiée = expérience saisie par le personnel puis rattachée à un client via son QR. */
 export const estVisiteVerifiee = (e: Experience) => e.clientId !== null;
 

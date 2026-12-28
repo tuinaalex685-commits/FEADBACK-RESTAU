@@ -47,8 +47,20 @@ const INITIALES = ["K.", "T.", "O.", "S.", "Z.", "C.", "D.", "B.", "N.", "Y."];
 export const clientsDemo: Client[] = Array.from({ length: 40 }, (_, i) => ({
   id: `cl-${num(i + 1, 2)}`,
   nomAffichage: `${PRENOMS[i % PRENOMS.length]} ${INITIALES[(i * 7) % INITIALES.length]}`,
+  avatar: null,
   creeLe: new Date(DEBUT - entre(0, 120) * JOUR).toISOString(),
 }));
+
+/**
+ * J'aime des commentaires : tirés avec un générateur À PART (graine propre à chaque avis),
+ * pour ne pas décaler la séquence principale et garder le reste de la démo identique.
+ */
+function likesAvis(avisId: string, auteurId: string, chaleur: number): string[] {
+  let h = 2166136261;
+  for (const c of avisId) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const local = graine(h >>> 0);
+  return clientsDemo.filter((c) => c.id !== auteurId && local() < chaleur).map((c) => c.id);
+}
 
 export const membresDemo: Membre[] = restaurantsDemo.flatMap((r, ri) => [
   { id: `m-${ri}-1`, restaurantId: r.id, nom: ri ? "Bintou S." : "Lassané O.", role: "proprietaire" as const },
@@ -166,7 +178,10 @@ for (const r of restaurantsDemo) {
             commentaire: vrai(0.6) ? (globale >= 4 ? choisir(COMMENTAIRES_BONS) : choisir(COMMENTAIRES_MOYENS)) : null,
             creeLe: new Date(t0 + entre(20, 240) * 60_000).toISOString(),
             moderation: recent && vrai(0.5) ? "en_attente" : vrai(0.01) ? "retire" : "publie",
+            likes: [],
           };
+          // Un commentaire chaleureux attire plus de cœurs qu'un commentaire mitigé.
+          avis.likes = likesAvis(avis.id, clientId, globale >= 4 ? 0.22 : 0.08);
           avisDemo.push(avis);
 
           // Photo jointe à l'avis (source a de D-28).

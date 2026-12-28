@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { donnees } from "@/data";
-import { notesParPlat } from "@/domain/indicateurs";
+import { popularitePlats } from "@/domain/indicateurs";
 import { DefilementDoux } from "@/features/site-public/DefilementDoux";
-import { cleTheme, etatOuverture, heure, lienItineraire, nomJour, note, prix } from "@/features/site-public/format";
+import { cleTheme, etatOuverture, heure, lienItineraire, nomJour, prix } from "@/features/site-public/format";
 import { NavRestaurant } from "@/features/site-public/NavRestaurant";
 import { BandeauDemo } from "@/ui/Etats";
 
@@ -27,8 +27,14 @@ export default async function LayoutRestaurant({ children, params }: { children:
   const r = await donnees.restaurant(slug);
   if (!r) notFound();
 
-  const [plats, categories, avis] = await Promise.all([donnees.plats(slug), donnees.categories(slug), donnees.avis(slug, { publicSeulement: true })]);
-  const notes = new Map(notesParPlat(avis).map((n) => [n.platId, n]));
+  const [plats, categories, avis, story] = await Promise.all([
+    donnees.plats(slug),
+    donnees.categories(slug),
+    donnees.avis(slug, { publicSeulement: true }),
+    donnees.story(slug, { publicSeulement: true }),
+  ]);
+  const pop = popularitePlats(avis, story);
+  const stats = new Map(pop.disponible ? pop.valeur.map((v) => [v.platId, v]) : []);
   const platsRecherche = plats
     .filter((p) => p.disponible)
     .map((p) => ({
@@ -38,7 +44,7 @@ export default async function LayoutRestaurant({ children, params }: { children:
       description: p.description,
       prix: prix(p.prix),
       photo: p.photo,
-      note: notes.get(p.id) ? note(notes.get(p.id)!.moyenne) : null,
+      resume: stats.get(p.id)?.commentaires ? `${stats.get(p.id)!.commentaires} commentaire${stats.get(p.id)!.commentaires > 1 ? "s" : ""}` : "Pas encore commenté",
     }));
 
   const theme = {

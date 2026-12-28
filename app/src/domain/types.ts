@@ -65,7 +65,13 @@ export type RoleMembre = "proprietaire" | "responsable" | "serveur" | "collabora
 export type Membre = { id: Id; restaurantId: Id; nom: string; role: RoleMembre };
 
 /** Compte client : il appartient au client, pas à un restaurant (un client fréquente plusieurs restaurants). */
-export type Client = { id: Id; nomAffichage: string; creeLe: DateIso };
+export type Client = {
+  id: Id;
+  nomAffichage: string;
+  /** Photo de profil choisie par le client ; null : on affiche ses initiales. On ne peut pas ouvrir son profil (D-05). */
+  avatar: string | null;
+  creeLe: DateIso;
+};
 
 export type LigneExperience = { platId: Id; quantite: number };
 
@@ -114,6 +120,8 @@ export type Avis = {
   commentaire: string | null;
   creeLe: DateIso;
   moderation: StatutModeration;
+  /** Comptes qui ont aimé ce commentaire sur le site public (cœur, façon réseau social). */
+  likes: Id[];
 };
 
 export type StatutSignalement = "nouveau" | "en_cours" | "traite";

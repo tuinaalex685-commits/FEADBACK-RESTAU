@@ -51,4 +51,8 @@ export const sourceDemo: DataSource = {
     return copie(clientsDemo.filter((c) => ids.has(c.id)));
   },
   nomPublic: async (clientId) => clientsDemo.find((c) => c.id === clientId)?.nomAffichage ?? null,
+  profilPublic: async (clientId) => {
+    const c = clientsDemo.find((x) => x.id === clientId);
+    return c ? { nom: c.nomAffichage, avatar: c.avatar } : null;
+  },
 };

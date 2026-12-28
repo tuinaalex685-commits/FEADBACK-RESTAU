@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition, type ReactNode } from "react";
-import type { Avis, Critere, Plat } from "@/domain/types";
-import type { NoteDePlat } from "@/domain/indicateurs";
+import type { ProfilPublic } from "@/data/source";
+import type { Plat } from "@/domain/types";
 import { cn } from "@/ui/cn";
-import { IconAssiette, IconCoche, IconEtoile } from "@/ui/icons";
-import { note, prix } from "./format";
+import { IconAssiette, IconBulle, IconCoche, IconCoeur } from "@/ui/icons";
+import { BoutonCoeur } from "./BoutonCoeur";
+import type { CommentaireFil, PhotoFil, PlatAime } from "./fil";
 
 /** Contenu d'une page : entre et sort avec la transition douce, l'en-tête ne bouge pas. */
 export function ContenuPage({ children, className }: { children: ReactNode; className?: string }) {
@@ -36,97 +37,117 @@ export function PhotoPlat({ plat, sizes, className, priority }: { plat: Plat; si
   );
 }
 
-/** Note issue des seuls avis vérifiés. Sans note, on le dit plutôt que d'afficher zéro (D-10). */
-export function NoteVerifiee({ n, className, clair }: { n: NoteDePlat | undefined; className?: string; clair?: boolean }) {
-  if (!n) return <span className={cn("text-[0.85rem]", clair ? "text-papier/70" : "text-taupe", className)}>Pas encore noté</span>;
+/** Couleurs des icônes sans photo : tirées du nom, toujours la même pour la même personne (texte papier AA). */
+const TEINTES = ["#2f6b4f", "#7a4f00", "#b4233c", "#3b4f7a", "#6b3f6e", "#5f584f", "#1f5c5c", "#8a3b12"];
+function teinte(nom: string) {
+  let h = 0;
+  for (const c of nom) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return TEINTES[Math.abs(h) % TEINTES.length];
+}
+const initiales = (nom: string) =>
+  nom
+    .split(/\s+/)
+    .map((m) => m[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+/** Icône de profil. Volontairement pas un lien : on ne peut pas ouvrir le profil d'un client. */
+export function Avatar({ profil, taille = 40, className }: { profil: ProfilPublic; taille?: number; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[0.9rem]", className)}>
-      <IconEtoile plein size={16} className="text-resto" />
-      <span className="font-semibold chiffres">{note(n.moyenne)}</span>
-      <span className={clair ? "text-papier/70" : "text-taupe"}>
-        ({n.nombre} avis vérifié{n.nombre > 1 ? "s" : ""})
-      </span>
+    <span
+      aria-hidden
+      style={{ width: taille, height: taille, backgroundColor: profil.avatar ? undefined : teinte(profil.nom), fontSize: taille * 0.38 }}
+      className={cn("relative grid shrink-0 place-items-center overflow-hidden rounded-full font-bold text-papier", className)}
+    >
+      {profil.avatar ? <Image src={profil.avatar} alt="" fill sizes={`${taille}px`} className="object-cover" /> : initiales(profil.nom)}
     </span>
   );
 }
 
-export function BadgeVisiteVerifiee({ className }: { className?: string }) {
+/** Commentaire façon TikTok : icône, nom, texte, plats cités ; le cœur à droite avec son compteur. */
+export function Commentaire({ c, slug, sansPlats }: { c: CommentaireFil; slug: string; sansPlats?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full bg-feuille-pale px-2.5 py-1 text-[0.78rem] font-semibold text-feuille", className)}>
-      <IconCoche size={14} />
-      Visite vérifiée
-    </span>
-  );
-}
-
-export const LIBELLES_CRITERES: Record<Critere, string> = {
-  gout: "Goût",
-  presentation: "Présentation",
-  quantite: "Quantité",
-  temperature: "Température",
-  fraicheur: "Fraîcheur",
-  rapportQualitePrix: "Rapport qualité-prix",
-};
-
-function Etoiles({ n, label }: { n: number; label: string }) {
-  return (
-    <span role="img" aria-label={label} className="inline-flex gap-0.5 text-resto">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <IconEtoile key={i} plein={i <= n} size={15} className={i <= n ? "" : "text-filet"} />
-      ))}
-    </span>
-  );
-}
-
-/** Un avis public. Les notes restent séparées (D-04) : plats, service et accueil ne sont jamais fusionnés. */
-export function CarteAvis({ avis, auteur, quand, plats, slug }: { avis: Avis; auteur: string; quand: string; plats: Plat[]; slug: string }) {
-  const notesDePlats = avis.notesPlats.map((n) => ({ n, plat: plats.find((p) => p.id === n.platId) })).filter((x) => x.plat);
-  return (
-    <article className="flex flex-col gap-4 border-t border-encre/15 pt-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-semibold">
-          {auteur}
-          <span className="ml-2 font-normal text-taupe">{quand}</span>
+    <article className="flex gap-3 py-4">
+      <Avatar profil={c.auteur} />
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-x-2 text-[0.88rem]">
+          <span className="font-semibold text-encre">{c.auteur.nom}</span>
+          <span className="inline-flex items-center gap-1 text-[0.78rem] font-medium text-feuille">
+            <IconCoche size={13} />
+            client servi ici
+          </span>
         </p>
-        <BadgeVisiteVerifiee />
-      </header>
-      {avis.commentaire && <p className="max-w-[62ch] text-[1.05rem] leading-relaxed">« {avis.commentaire} »</p>}
-      {notesDePlats.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {notesDePlats.map(({ n, plat }) => (
-            <li key={n.platId} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.95rem]">
-              <Link href={`/r/${slug}/menu/${plat!.slug}`} className="font-medium underline decoration-filet underline-offset-4 hover:decoration-resto">
-                {plat!.nom}
+        <p className="mt-1 text-[1rem] leading-snug">{c.texte}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[0.82rem] text-taupe">
+          <span>{c.quand}</span>
+          {!sansPlats &&
+            c.plats.slice(0, 3).map((p) => (
+              <Link key={p.slug} href={`/r/${slug}/plats/${p.slug}`} className="inline-flex min-h-8 items-center rounded-full bg-papier px-2.5 font-medium text-encre ring-1 ring-filet transition-colors hover:ring-encre">
+                {p.nom}
               </Link>
-              {n.note !== null ? <Etoiles n={n.note} label={`${n.note} sur 5`} /> : <span className="text-taupe">commentaire sans note</span>}
-              {n.commentaire && <span className="w-full text-taupe">{n.commentaire}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-      {(avis.noteService !== null || avis.noteAccueil !== null) && (
-        <p className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] text-taupe">
-          {avis.noteService !== null && <span>Service {avis.noteService}/5</span>}
-          {avis.noteAccueil !== null && <span>Accueil {avis.noteAccueil}/5</span>}
-          {avis.recommande === true && <span className="text-feuille">Recommande la maison</span>}
-        </p>
-      )}
+            ))}
+        </div>
+      </div>
+      <BoutonCoeur id={c.id} total={c.likes} libelle={`le commentaire de ${c.auteur.nom}`} vertical />
     </article>
   );
 }
 
-export function CartePlat({ slug, plat, n, categorie }: { slug: string; plat: Plat; n: NoteDePlat | undefined; categorie?: string }) {
+/** Photo Story Time : le profil en haut, comme une publication ; le cœur en bas. */
+export function CarteStory({ s, slug, sizes, haute }: { s: PhotoFil; slug: string; sizes: string; haute?: boolean }) {
   return (
-    <Link href={`/r/${slug}/menu/${plat.slug}`} className="group block rounded-[24px] focus-visible:outline-offset-4">
-      <PhotoPlat plat={plat} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw" className="aspect-[4/3] rounded-[24px]" />
-      <div className="mt-4 flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          {categorie && <p className="text-[0.85rem] text-taupe">{categorie}</p>}
-          <h3 className="text-[1.45rem] decoration-resto decoration-2 underline-offset-4 group-hover:underline">{plat.nom}</h3>
-        </div>
-        <p className="shrink-0 pt-1 font-data text-[0.9rem] chiffres">{prix(plat.prix)}</p>
+    <figure className="overflow-hidden rounded-[22px] bg-papier ring-1 ring-filet/60">
+      <div className="flex items-center gap-2.5 px-3 py-2.5">
+        <Avatar profil={s.auteur} taille={32} />
+        <p className="min-w-0 flex-1 leading-tight">
+          <span className="block truncate text-[0.88rem] font-semibold">{s.auteur.nom}</span>
+          <span className="block text-[0.76rem] text-taupe">{s.quand}</span>
+        </p>
       </div>
-      <NoteVerifiee n={n} className="mt-2" />
+      <div className={cn("relative", haute ? "aspect-[4/5]" : "aspect-square")}>
+        <Image src={s.photo} alt={s.legende} fill sizes={sizes} quality={70} className="object-cover" />
+      </div>
+      <figcaption className="flex items-start gap-2 px-3 py-2">
+        <div className="min-w-0 flex-1 pt-2">
+          <p className="text-[0.9rem] leading-snug">{s.legende}</p>
+          {s.plat && (
+            <Link href={`/r/${slug}/plats/${s.plat.slug}`} className="mt-1 inline-flex min-h-8 items-center text-[0.84rem] font-semibold underline decoration-resto decoration-2 underline-offset-4">
+              {s.plat.nom}
+            </Link>
+          )}
+        </div>
+        <BoutonCoeur id={s.id} total={s.likes} libelle={`la photo de ${s.auteur.nom}`} />
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Carte d'un plat aimé : photo, nom, cœurs et commentaires. Le rang est une vraie suite, d'où le numéro. */
+export function CartePlatAime({ p, slug, rang, niveau = 3 }: { p: PlatAime; slug: string; rang?: number; niveau?: 2 | 3 }) {
+  // Le niveau du titre suit la page : h2 directement sous le h1 de « Plats aimés », h3 sous une section ailleurs.
+  const Titre = niveau === 2 ? "h2" : "h3";
+  return (
+    <Link href={`/r/${slug}/plats/${p.plat.slug}`} className="group block">
+      <div className="relative">
+        <PhotoPlat plat={p.plat} sizes="(min-width: 1024px) 22vw, 60vw" className="aspect-[4/5] rounded-[22px]" />
+        {rang !== undefined && (
+          <span className="absolute left-3 top-3 grid h-9 min-w-9 place-items-center rounded-full bg-encre px-2 text-[0.95rem] font-extrabold text-papier chiffres">{rang}</span>
+        )}
+      </div>
+      <Titre className="mt-3 text-[1.15rem] font-bold leading-tight decoration-resto decoration-2 underline-offset-4 group-hover:underline">{p.plat.nom}</Titre>
+      <p className="mt-1 flex items-center gap-4 text-[0.86rem] text-taupe">
+        <span className="inline-flex items-center gap-1.5">
+          <IconCoeur plein size={16} className="text-coeur" />
+          <span className="chiffres">{p.coeurs}</span>
+          <span className="sr-only">j&apos;aime</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <IconBulle size={16} />
+          <span className="chiffres">{p.commentaires}</span>
+          <span className="sr-only">commentaires</span>
+        </span>
+      </p>
     </Link>
   );
 }

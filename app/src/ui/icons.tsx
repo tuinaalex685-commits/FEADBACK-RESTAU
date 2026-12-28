@@ -105,3 +105,10 @@ export const IconWhatsApp = (p: IconProps) => (
     <path d="M9.4 9.2c.2 2.2 2.6 4.6 4.9 5 .6.1 1.1-.4 1.3-.9l.2-.6-1.6-.8-.7.7c-.8-.3-1.7-1.2-2-2l.7-.7-.8-1.6-.6.2c-.5.2-1 .7-.9 1.2Z" />
   </Base>
 );
+
+/** Cœur des « j'aime » : plein et rouge quand on a aimé. */
+export const IconCoeur = ({ plein, ...p }: IconProps & { plein?: boolean }) => (
+  <Base {...p} fill={plein ? "currentColor" : "none"}>
+    <path d="M12 20.2s-7.6-4.6-7.6-10.1A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.7c0 5.5-7.6 10.1-7.6 10.1Z" />
+  </Base>
+);
