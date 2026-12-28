@@ -1,4 +1,4 @@
-import type { Attribution, Avis, DateIso, Experience, Fcfa, Id, Note, Plat, PublicationStory, RegleFidelite } from "./types";
+import type { Attribution, Avis, DateIso, Experience, Fcfa, Id, Note, PublicationStory, RegleFidelite } from "./types";
 
 /**
  * Indicateurs de la PRD §7.7. Règles :
@@ -122,6 +122,12 @@ export function platsPlusAimes(story: PublicationStory[], limite = 3, p?: Period
   return { disponible: true, valeur, definition };
 }
 
+/** Au niveau 4 ou 5 : « Bon » ou « Excellent ». C'est ce que le public lit sur la fiche d'un plat. */
+export function appreciationPlat(avis: Avis[], platId: Id): { bons: number; nombre: number } {
+  const notes = publies(avis).flatMap((a) => a.notesPlats.filter((n) => n.platId === platId && n.note !== null).map((n) => n.note!));
+  return { bons: notes.filter((n) => n >= 4).length, nombre: notes.length };
+}
+
 export type PopularitePlat = { platId: Id; score: number; coeurs: number; commentaires: number };
 
 /** Texte d'un avis tel qu'il s'affiche en commentaire : le mot général, sinon le mot laissé sur un plat. */
@@ -155,7 +161,7 @@ export function popularitePlats(avis: Avis[], story: PublicationStory[], p?: Per
 }
 
 /** Visite vérifiée = expérience saisie par le personnel puis rattachée à un client via son QR. */
-export const estVisiteVerifiee = (e: Experience) => e.clientId !== null;
+export const estVisiteVerifiee = (e: Experience) => !e.annulee && e.clientIds.length > 0;
 
 export function visitesVerifiees(experiences: Experience[], p?: Periode): Indicateur<number> {
   return {
@@ -169,7 +175,8 @@ export function visitesVerifiees(experiences: Experience[], p?: Periode): Indica
 export function clientsReguliers(experiences: Experience[], aujourdhui: DateIso, regle: RegleFidelite): Indicateur<Id[]> {
   const p = periodeGlissante(aujourdhui, regle.fenetreJours);
   const compte = new Map<Id, number>();
-  for (const e of experiences) if (e.clientId && dansPeriode(e.servieLe, p)) compte.set(e.clientId, (compte.get(e.clientId) ?? 0) + 1);
+  for (const e of experiences)
+    if (!e.annulee && dansPeriode(e.servieLe, p)) for (const id of e.clientIds) compte.set(id, (compte.get(id) ?? 0) + 1);
   return {
     disponible: true,
     valeur: [...compte].filter(([, n]) => n >= regle.visitesRegulier).map(([id]) => id),
@@ -181,11 +188,13 @@ export function clientsReguliers(experiences: Experience[], aujourdhui: DateIso,
 export function clientsForteValeur(experiences: Experience[], aujourdhui: DateIso): Indicateur<{ clientId: Id; depense: Fcfa }[]> {
   const definition = `Client dont les dépenses saisies par le personnel atteignent ${SEUILS.depenseForteValeur.toLocaleString("fr-FR")} FCFA sur les ${SEUILS.fenetreValeurJours} derniers jours.`;
   const p = periodeGlissante(aujourdhui, SEUILS.fenetreValeurJours);
-  const avecDepense = experiences.filter((e) => e.clientId && e.depense !== null && dansPeriode(e.servieLe, p));
+  const avecDepense = experiences.filter((e) => estVisiteVerifiee(e) && e.depense !== null && dansPeriode(e.servieLe, p));
   if (avecDepense.length === 0)
     return { disponible: false, raison: "Aucune dépense n'a été saisie par le personnel : la valeur des clients ne peut pas être calculée.", definition };
   const cumul = new Map<Id, Fcfa>();
-  for (const e of avecDepense) cumul.set(e.clientId!, (cumul.get(e.clientId!) ?? 0) + e.depense!);
+  // Une addition partagée est divisée entre les couverts : on ne prête pas toute la table à chaque client.
+  for (const e of avecDepense)
+    for (const id of e.clientIds) cumul.set(id, (cumul.get(id) ?? 0) + Math.round(e.depense! / Math.max(1, e.couverts)));
   const valeur = [...cumul]
     .filter(([, d]) => d >= SEUILS.depenseForteValeur)
     .map(([clientId, depense]) => ({ clientId, depense }))
@@ -202,5 +211,3 @@ export function recompenses(attributions: Attribution[], p?: Periode): Indicateu
   };
 }
 
-/** Utilitaire d'affichage : retrouve le plat d'un identifiant (null si inconnu de ce restaurant). */
-export const platParId = (plats: Plat[], id: Id) => plats.find((p) => p.id === id) ?? null;
