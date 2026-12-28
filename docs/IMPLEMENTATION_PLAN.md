@@ -49,6 +49,13 @@ TablePulse/
 
 Règle d'architecture : **les écrans n'importent jamais directement les données fictives**. Ils passent toujours par `DataSource`, et chaque appel prend le `restaurantSlug` en paramètre. Cela prépare l'isolation multi-tenant.
 
+### Ajustements validés le 28/12 (D-25 à D-31)
+- `/` devient la **vitrine TablePulse pour les restaurateurs** (avec un accès au restaurant de démo), et non plus un choix d'espace technique (D-31).
+- Site public : onglets en pastilles collées en haut, barre basse réservée aux actions (WhatsApp, Itinéraire, Mon espace), note vérifiée sur chaque plat du menu (D-27).
+- Story Time : galerie à deux sources, photos d'avis et photos seules d'une visite vérifiée, badge « Visite vérifiée » et modération (D-28).
+- Parcours QR isolé en 5 étapes. Le compte est demandé **à la fin**, au moment de publier, par téléphone avec un code simulé (D-29, D-30). Le QR peut être montré à l'écran ou imprimé (D-25), et il est valable 5 h (D-26).
+- **Lot 1b, socle de mouvement** (inséré après le lot 1) : animations au défilement en CSS natif, transitions entre pages avec `<ViewTransition>` (React 19.3), ticket en 3D CSS qu'on retourne, carrousel 3D des plats, photos réelles sous licence libre (`public/demo/plats/CREDITS.md`). Pas de WebGL.
+
 ## 2. Lots de travail (ordonnés, petits, vérifiables)
 
 Chaque lot suit le cycle de la Partie 10, se termine par un commit Git et une mise à jour de CONTEXT.md, puis une **démonstration au fondateur**.

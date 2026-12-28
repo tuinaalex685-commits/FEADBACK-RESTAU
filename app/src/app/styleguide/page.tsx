@@ -6,7 +6,11 @@ import { Champ } from "@/ui/Field";
 import { BandeauDemo, EtatErreur, EtatVide, Pastille, Squelette } from "@/ui/Etats";
 import { IconEtoile } from "@/ui/icons";
 import { Onglets } from "@/ui/Onglets";
-import { Ticket } from "@/ui/Ticket";
+import Image from "next/image";
+import { platsDemo } from "@/data/demo/plats";
+import { CarrouselPlats } from "@/ui/CarrouselPlats";
+import { Ticket, TicketVerso } from "@/ui/Ticket";
+import { Ticket3D } from "@/ui/Ticket3D";
 import { Toast } from "@/ui/Toast";
 import { DemoAvis, DemoSaisie, DemoTiroir } from "./Demos";
 
@@ -24,6 +28,22 @@ const couleurs = [
   { nom: "Bissap", hex: "#B4233C", role: "Erreur, signalement", classe: "bg-bissap text-papier" },
   { nom: "Feuille", hex: "#2F6B4F", role: "Vérifié", classe: "bg-feuille text-papier" },
 ];
+
+const ticketDemo = {
+  restaurant: "Le Verger de Koulouba",
+  numero: "N° 0412",
+  table: "12",
+  serveur: "Issa",
+  date: "Mar. 28/12",
+  heure: "13:42",
+  lignes: [
+    { plat: "Poulet bicyclette braisé", quantite: 2 },
+    { plat: "Pintade au dolo", quantite: 1 },
+    { plat: "Galettes de mil (massa)", quantite: 2 },
+  ],
+  lienQr: "https://tablepulse.demo/r/le-verger-de-koulouba/x/DEMO-7K2Q",
+  codeCourt: "DEMO 7K2Q",
+};
 
 function Section({ id, titre, intro, children }: { id: string; titre: string; intro?: string; children: ReactNode }) {
   return (
@@ -49,7 +69,8 @@ export default function Styleguide() {
         <p className="text-sm text-taupe">Design system, lot 1</p>
       </header>
 
-      <main className="mx-auto max-w-6xl px-5 sm:px-8">
+      <main>
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* Premier écran : la promesse et l'objet qui la prouve */}
         <div className="grid items-center gap-12 pb-24 pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:pt-20">
           <div>
@@ -66,33 +87,56 @@ export default function Styleguide() {
             </div>
           </div>
           <div className="flex justify-center lg:justify-end">
-            <Ticket
-              imprimer
-              className="rotate-[-2.5deg]"
-              restaurant="Le Verger de Koulouba"
-              numero="N° 0412"
-              table="12"
-              serveur="Issa"
-              date="Mar. 28/12"
-              heure="13:42"
-              lignes={[
-                { plat: "Poulet bicyclette braisé", quantite: 2 },
-                { plat: "Capitaine braisé, attiéké", quantite: 1 },
-                { plat: "Jus de bissap", quantite: 2 },
-              ]}
-              lienQr="https://tablepulse.demo/r/le-verger-de-koulouba/x/DEMO-7K2Q"
-              codeCourt="DEMO 7K2Q"
+            <Ticket3D
+              className="w-full max-w-[22rem]"
+              recto={<Ticket imprimer {...ticketDemo} />}
+              verso={<TicketVerso lienQr={ticketDemo.lienQr} codeCourt={ticketDemo.codeCourt} table={ticketDemo.table} />}
             />
           </div>
         </div>
+      </div>
+
+      {/* Les plats : pleine largeur, carrousel 3D sur vraies photos */}
+      <section aria-labelledby="plats-titre" className="overflow-hidden bg-encre py-20 text-papier">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <h2 id="plats-titre" className="revele max-w-[16ch] text-[clamp(2.2rem,5vw,3.8rem)]">
+            Une carte qu&apos;on a envie de <span className="mot-cle-plein">goûter</span>.
+          </h2>
+          <p className="revele mt-4 max-w-[52ch] text-papier/75">
+            Faites glisser. Chaque plat garde sa note, et cette note ne vient que d&apos;avis de clients qui l&apos;ont vraiment mangé.
+          </p>
+        </div>
+        <CarrouselPlats plats={platsDemo} className="mt-10 [&_figcaption_p]:text-papier/70 [&_figcaption_p:first-child]:text-papier" />
+      </section>
+
+      <div className="relative h-[70vh] min-h-[26rem] overflow-hidden">
+        <Image
+          src={platsDemo[1].photo}
+          alt=""
+          fill
+          sizes="100vw"
+          quality={70}
+          className="parallaxe object-cover"
+        />
+        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-6xl px-5 pb-10 sm:px-8">
+          <p className="revele inline-block max-w-[20ch] rounded-(--radius-bloc) bg-mangue p-6 text-[clamp(1.5rem,3.2vw,2.3rem)] font-extrabold leading-[1.05] tracking-tight text-encre [font-variation-settings:'wdth'_78] sm:p-8">
+            Pintade au dolo, mijotée dans son canari.
+          </p>
+          <p className="mt-3 text-[0.72rem] text-papier [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
+            Photo : {platsDemo[1].credit.auteur}, {platsDemo[1].credit.licence}
+          </p>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
 
         <Section id="couleurs" titre="Couleurs" intro="Un fond de farine, l'encre pour lire, et la mangue pour ce qui compte. Une seule couleur vive.">
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-2.5 lg:grid-cols-7">
             {couleurs.map((c) => (
               <li key={c.nom} className={`flex aspect-square flex-col sm:aspect-[3/4] justify-end rounded-(--radius-tuile) p-3 ${c.classe}`}>
                 <p className="font-bold">{c.nom}</p>
-                <p className="font-data text-[0.68rem] opacity-80 [font-variation-settings:'wdth'_80]">{c.hex}</p>
-                <p className="mt-1 text-[0.78rem] leading-tight opacity-85">{c.role}</p>
+                <p className="font-data text-[0.68rem] [font-variation-settings:'wdth'_80]">{c.hex}</p>
+                <p className="mt-1 text-[0.78rem] leading-tight">{c.role}</p>
               </li>
             ))}
           </ul>
@@ -151,7 +195,8 @@ export default function Styleguide() {
             <Pastille>Table 12</Pastille>
           </div>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <div className="space-y-3 rounded-(--radius-tuile) bg-papier p-5" aria-label="Chargement des avis">
+            <div role="status" className="space-y-3 rounded-(--radius-tuile) bg-papier p-5">
+              <span className="sr-only">Chargement des avis</span>
               <Squelette className="h-4 w-2/5" />
               <Squelette className="h-3.5 w-full" />
               <Squelette className="h-3.5 w-4/5" />
@@ -223,31 +268,18 @@ export default function Styleguide() {
             </table>
           </div>
         </Section>
+      </div>
       </main>
 
       {/* Exemplaire réservé à l'impression (D-25) : seul élément imprimé. */}
       <div data-zone-impression className="hidden">
-        <Ticket
-          restaurant="Le Verger de Koulouba"
-          numero="N° 0412"
-          table="12"
-          serveur="Issa"
-          date="Mar. 28/12"
-          heure="13:42"
-          lignes={[
-            { plat: "Poulet bicyclette braisé", quantite: 2 },
-            { plat: "Capitaine braisé, attiéké", quantite: 1 },
-            { plat: "Jus de bissap", quantite: 2 },
-          ]}
-          lienQr="https://tablepulse.demo/r/le-verger-de-koulouba/x/DEMO-7K2Q"
-          codeCourt="DEMO 7K2Q"
-        />
+        <Ticket {...ticketDemo} />
       </div>
 
       <footer className="bg-encre text-papier">
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-5 py-14 sm:px-8">
           <p className="max-w-[18ch] text-[2rem] font-extrabold leading-none tracking-tight [font-variation-settings:'wdth'_78]">
-            Validez la direction, on construit les <span className="mot-cle rounded-md bg-mangue bg-none text-encre">écrans</span>.
+            Validez la direction, on construit les <span className="mot-cle-plein">écrans</span>.
           </p>
           <p className="text-sm text-papier/70">Maquette TablePulse, données fictives.</p>
         </div>

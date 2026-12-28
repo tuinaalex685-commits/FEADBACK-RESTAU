@@ -114,12 +114,73 @@
   box-decoration-break: clone;
 }
 
+/* Variante pour fond sombre : pavé mangue plein, le texte reste lisible en entier. */
+@utility mot-cle-plein {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 600;
+  font-variation-settings: normal;
+  letter-spacing: -0.01em;
+  color: var(--color-encre);
+  background: var(--color-mangue);
+  padding: 0 0.12em 0.04em;
+  border-radius: 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* Bord perforé du ticket : demi-cercles découpés dans le papier. */
 @utility perfore {
   --trou: 7px;
   mask:
     radial-gradient(circle var(--trou) at 50% 0, #0000 98%, #000) top / calc(var(--trou) * 3) 51% repeat-x,
     radial-gradient(circle var(--trou) at 50% 100%, #0000 98%, #000) bottom / calc(var(--trou) * 3) 51% repeat-x;
+}
+
+/* ── Mouvement lié au défilement (CSS natif, 0 Ko de JS) ──────────
+   Sans prise en charge du navigateur : le contenu reste simplement visible. */
+@utility revele {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: revele linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 28%;
+    }
+  }
+}
+
+/* Carrousel 3D : chaque carte pivote selon sa position dans le défilement horizontal. */
+@utility carte-3d {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: carte-3d linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+/* Parallaxe lente d'une image dans son cadre. */
+@utility parallaxe {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: parallaxe linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes revele {
+  from { opacity: 0; transform: translateY(42px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes carte-3d {
+  0% { transform: perspective(900px) rotateY(38deg) scale(0.84); filter: brightness(0.7); }
+  50% { transform: perspective(900px) rotateY(0deg) scale(1); filter: none; }
+  100% { transform: perspective(900px) rotateY(-38deg) scale(0.84); filter: brightness(0.7); }
+}
+@keyframes parallaxe {
+  from { transform: translateY(-8%) scale(1.16); }
+  to { transform: translateY(8%) scale(1.16); }
 }
 
 @utility chiffres {

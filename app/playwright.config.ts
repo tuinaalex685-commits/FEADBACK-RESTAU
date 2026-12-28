@@ -19,7 +19,8 @@ export default defineConfig({
   projects: [
     { name: 'desktop-chrome', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile-android', use: { ...devices['Pixel 7'] } },
-    { name: 'mobile-iphone', use: { ...devices['iPhone 14'] } },
+    // WebKit plante sous Windows quand plusieurs instances tournent en parallèle : un seul worker.
+    { name: 'mobile-iphone', use: { ...devices['iPhone 14'] }, workers: 1 },
   ],
   webServer: {
     command: `npm run build && npm run start -- -p ${PORT}`,

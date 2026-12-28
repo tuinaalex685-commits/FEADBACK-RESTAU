@@ -20,7 +20,7 @@ type TicketProps = {
 };
 
 /** Construit un seul tracé SVG à partir de la matrice du QR (rendu serveur, 0 Ko de JS). */
-function tracerQr(texte: string) {
+export function tracerQr(texte: string) {
   const { data, size } = encode(texte, { ecc: "M", border: 0 });
   let d = "";
   data.forEach((ligne, y) =>
@@ -115,5 +115,32 @@ export function Ticket({
         </div>
       </div>
     </figure>
+  );
+}
+
+/**
+ * Verso du ticket : le QR en grand, pour un scan facile depuis l'écran du serveur (D-25).
+ */
+export function TicketVerso({ lienQr, codeCourt, table }: { lienQr: string; codeCourt: string; table: string }) {
+  const qr = tracerQr(lienQr);
+  return (
+    <div className="perfore flex h-full flex-col items-center justify-center gap-5 bg-papier px-6 py-9 text-encre">
+      <p className="text-center text-[1.35rem] font-extrabold leading-tight [font-variation-settings:'wdth'_80]">
+        Table {table} : scannez pour noter vos plats
+      </p>
+      <svg
+        viewBox={`-2 -2 ${qr.size + 4} ${qr.size + 4}`}
+        className="aspect-square w-full max-w-[15rem] rounded-lg bg-white"
+        shapeRendering="crispEdges"
+        role="img"
+        aria-label={`QR de la table ${table}`}
+      >
+        <path d={qr.d} fill="#141414" />
+      </svg>
+      <div className="text-center">
+        <p className="font-data text-lg tracking-wider [font-variation-settings:'wdth'_80]">{codeCourt}</p>
+        <p className="mt-1 text-sm text-taupe">Valable 5 heures</p>
+      </div>
+    </div>
   );
 }

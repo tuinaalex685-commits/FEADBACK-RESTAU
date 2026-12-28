@@ -25,12 +25,12 @@ export function Pastille({ ton = "neutre", children }: { ton?: Ton; children: Re
 /* ── Bandeau de démonstration : toujours visible, jamais discret ── */
 export function BandeauDemo() {
   return (
-    <div role="note" className="bg-encre text-papier">
+    <aside aria-label="Avertissement : démonstration" className="bg-encre text-papier">
       <p className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-2.5 text-[0.85rem] sm:px-8">
         <span className="rounded-full bg-mangue px-2.5 py-0.5 text-[0.75rem] font-bold text-encre">Démo</span>
         <span>Restaurants, plats, clients et avis sont fictifs. Aucune donnée réelle.</span>
       </p>
-    </div>
+    </aside>
   );
 }
 
