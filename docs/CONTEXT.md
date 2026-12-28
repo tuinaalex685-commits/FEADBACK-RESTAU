@@ -24,7 +24,7 @@ Dernière mise à jour : 2026-12-28, fin du lot 0
 ## Problèmes connus
 - `python3` n'existe pas réellement (alias du Store) : utiliser `python`.
 - Le navigateur Playwright MCP ne résout pas les domaines externes. Il fonctionne en `localhost`.
-- Le MCP GitHub ne se connecte pas et `gh` est absent : pas de dépôt distant.
+- Dépôt distant : `origin` = https://github.com/tuinaalex685-commits/FEADBACK-RESTAU (branche `main`, **public** au 2026-12-28). Push en HTTPS via Git Credential Manager. Le MCP GitHub ne se connecte pas et `gh` est absent.
 - Next 16 : `middleware` devient `proxy`. Lire `app/node_modules/next/dist/docs/` avant d'utiliser une API Next.
 
 ## Tests exécutés (fin du lot 0)
