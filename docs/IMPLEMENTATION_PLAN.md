@@ -152,3 +152,19 @@ Hypothèses retenues : appareil principal = **Android d'entrée de gamme en 4G**
 - Corrections : `lang="fr"`, titre « TablePulse » à la place de « Create Next App ».
 - **Résultats** : lint ✅, typecheck ✅, test unitaire 1/1 ✅, build ✅, `npm audit` 0 vulnérabilité ✅, E2E 6/6 ✅, puis **18/18 sur 3 répétitions** (stabilité).
 - Note : `next dev` réécrit `app/AGENTS.md`, que l'on conserve dans Git. Ce fichier rappelle de lire `node_modules/next/dist/docs/` avant de coder, car Next 16 diffère de ce qu'on connaît (par exemple, `middleware` est renommé `proxy`).
+
+### Point au 28/12/2026 (soir), branche `dev`
+Nouvel ordre demandé par le fondateur. Tout vit dans le navigateur (`src/magasin`), sans back-end.
+
+| Étape | Statut |
+|---|---|
+| 1. Accueil hybride, navigation, palette | ✅ |
+| 2. Commentaires, Story Time (photos de personnes), Repas | ✅ |
+| 3. Espace de l'équipe (identification, ticket, QR, impression), parcours client `/x/[jeton]` | ✅ |
+| 4. Comptes clients `/compte`, `/compte/photo`, `/membre/[id]` | ✅ |
+| 5. Espace du personnel complet (réponses, modération, signalements, statistiques, réglages) | À faire |
+| 6. Finitions | À faire |
+| 7. Audit de sécurité | À faire |
+| 8. Back-end (après validation) : vrai code par membre, SMS client, jeton aléatoire, données partagées | À faire |
+
+Vérifications : 30 tests unitaires, parcours complets sur ordinateur et téléphone avec axe (`tests/e2e`), passage 3D mesuré par `scripts/verifier-passage.mjs`.
