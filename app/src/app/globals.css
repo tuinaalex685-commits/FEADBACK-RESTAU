@@ -20,6 +20,12 @@
   --color-feuille: #2f6b4f;  /* succès, vérifié */
   --color-feuille-pale: #dcebe2;
 
+  /* Univers 3D : la palette dominante de TablePulse. */
+  --color-jaune: #ffc400;
+  --color-bleu: #1557ff;
+  --color-orange: #ff7a00;
+  --color-nuit: #0a1f66;     /* texte sur jaune, orange et blanc */
+
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-accent: var(--font-brygada), Georgia, serif;
   --font-data: var(--font-martian), ui-monospace, monospace;
@@ -136,6 +142,21 @@
   border-radius: 0.12em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+/* Grand titre d'affiche : Archivo au plus large et au plus gras. */
+@utility titre-pub {
+  font-weight: 900;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.04em;
+  word-spacing: 0.08em;
+  text-wrap: balance;
+}
+@utility gagne {
+  animation: gagne 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes gagne {
+  from { opacity: 0; transform: scale(0.5) rotate(-5deg); }
 }
 
 /* Bord perforé du ticket : demi-cercles découpés dans le papier. */
