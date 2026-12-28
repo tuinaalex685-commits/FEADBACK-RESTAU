@@ -58,7 +58,7 @@ Pour chaque outil, on a vérifié : le dépôt d'origine, l'auteur, la date de d
 | `typescript@6.0.3` | npm, Microsoft, Apache-2.0 | npm global | contient `tsserver` |
 | plugin `typescript-lsp` (Anthropic) | marketplace officielle. Ne contient qu'une configuration LSP : ni hook, ni code exécuté | **projet** (`.claude/settings.json`) | Test LSP `initialize` réussi : definition, references, hover, rename |
 
-**Problème rencontré et résolu** : `typescript@latest` est la **7.1.2, la réécriture native en Go, qui ne contient plus `tsserver`**. Avec elle, `typescript-language-server` échoue (« Could not find a valid TypeScript installation »). On a donc installé la **6.0.3**, dernière version JavaScript. → **Point d'attention pour le plan** : choisir TS 6.x dans le projet Next.js, ou vérifier la prise en charge de TS 7 par Next 16 au moment de l'initialisation.
+**Problème rencontré et résolu** : `typescript@latest` est la **7.1.2, la réécriture native en Go, qui ne contient plus `tsserver`**. Avec elle, `typescript-language-server` échoue (« Could not find a valid TypeScript installation »). On a donc installé la **6.0.3**, dernière version JavaScript. → **Résolu au lot 0** : `create-next-app` 16.5.3 installe **TypeScript 5.9.3** (`^5`), qui fournit `tsserver`. On garde la version par défaut du framework. Le TS 6.0.3 global ne sert qu'au serveur de langage quand il n'y a pas de TypeScript local.
 
 ## 4. Examinés et non installés
 

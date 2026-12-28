@@ -24,7 +24,22 @@ Statuts : ✅ Décidée (fondateur) · 🟡 Proposition en attente de validation
 | D-15 | Hors maquette : paiement, intégration caisse, IA, commande, vidéo, récompenses automatisées |
 | D-16 | Pas de développement de la maquette avant la validation du plan d'implémentation |
 
-## B. Propositions en attente de validation
+## A2. Décisions du fondateur du 2026-12-28 (validation du plan)
+
+| ID | Décision |
+|---|---|
+| D-17 | **D-P1 validée** : même traitement pour tous les clients quelle que soit la note, aucun filtrage des avis négatifs. Avis public = réputation visible ; signalement privé = remontée directe au responsable. La vérification de consommation garantit l'authenticité, **jamais le contenu** de l'avis |
+| D-18 | **D-P5 validée** : démonstration hors ligne conservée. Limite à afficher honnêtement : hors ligne **uniquement si la PWA a déjà été installée et chargée** ; ne jamais prétendre qu'un nouveau visiteur peut l'utiliser sans connexion |
+| D-19 | Écran « Personnel et autorisations » **inclus**. Rôles : Propriétaire/Administrateur, Responsable, Serveur, Autre collaborateur autorisé. Principe du moindre privilège |
+| D-20 | Fidélité V1 : **1 visite vérifiée = 10 points** ; **client régulier = ≥ 5 visites vérifiées sur 90 jours glissants** ; une visite par expérience vérifiée ; **aucun point lié à la note ou au ton de l'avis**. Règle **configurable par restaurant** (jamais codée en dur) |
+| D-21 | **D-P3 validée** : `/r/{slug}` pour la maquette ; architecture prête pour des sous-domaines plus tard ; pages publiques sans compte et pensées SEO |
+| D-22 | Superpowers **non installé**. Utiliser les skills identifiés (conception, front, back, sécurité, recherche, tests) |
+| D-23 | Lien partageable de démonstration nécessaire **plus tard** (pas au lot 0). Première livraison exploitable en local |
+| D-24 | **Priorité lot 5** : saisie terrain d'une expérience en quelques secondes par le serveur (sélection rapide des plats servis, quantités simples, validation rapide, QR généré/associé, vérification fiable). Rappel : ni commande ni caisse — on intervient après le service |
+
+## B. Propositions (historique)
+
+D-P1, D-P3 et D-P5 : validées (voir D-17, D-21, D-18). Les autres propositions sont acceptées implicitement avec le plan, sauf mention contraire du fondateur.
 
 | ID | Proposition | Pourquoi |
 |---|---|---|

@@ -1,28 +1,31 @@
 # TablePulse : état actuel du projet
 
 **À lire en premier à chaque reprise de session.**
-Dernière mise à jour : 2026-12-28, fin de la session 1 (Phase 0)
+Dernière mise à jour : 2026-12-28, fin du lot 0
 
 ## Où on en est
-- Phase 0 (préparation) **terminée**. Aucun code applicatif n'a été écrit, conformément au brief.
-- **On attend la validation du fondateur** sur [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) et sur les propositions D-P1 à D-P10 de [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md).
+- Plan validé par le fondateur (décisions D-17 à D-24 dans [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md) : fidélité 10 pts/visite, client régulier ≥ 5 visites sur 90 j, rôles du personnel, hors ligne conservé, priorité à la saisie terrain au lot 5).
+- **Lot 0 terminé et vérifié** : socle Next.js dans `app/`, tests unitaires et E2E, garde-fous. Détail et résultats dans [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) §7.
+- Aucun écran produit n'existe encore. La page `/` est une simple page de contrôle.
 
 ## Prochaine tâche exacte
-Après validation : **lot 0** (initialisation Next.js dans `app/`, Vitest, Playwright, hooks de garde-fou). Si le fondateur modifie le plan, mettre à jour IMPLEMENTATION_PLAN.md avant de commencer.
+**Lot 1 : direction artistique et design system.** Charger les skills `frontend-design`, `frontend-senior`, `anti-vibecode` et `impeccable`. Rédiger `docs/DESIGN.md` (identité TablePulse + thème par restaurant), définir les tokens, choisir les polices, créer les composants et la page `/_styleguide`. **Arrêt obligatoire pour faire valider la direction visuelle par le fondateur avant les écrans.**
+
+## Commandes (depuis `app/`)
+`npm run dev` · `npm run check` (lint, types, tests, audit) · `npm run test:e2e` (build de production sur le port 3100, puis 3 appareils)
 
 ## Fichiers importants
-- Règles : `CLAUDE.md`
+- Règles : `CLAUDE.md` · Garde-fous : `.claude/hooks/guard.mjs` (actifs seulement dans une session ouverte sur le dossier TablePulse)
 - Produit : `docs/product/PRD.md`, `docs/CAHIER_DES_CHARGES.md`, `docs/PRODUCT_DECISIONS.md`
 - Technique : `docs/technical/TRD.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/RISKS_AND_ASSUMPTIONS.md`
-- Recherches : `research/technical-research/TOOLS_AUDIT.md`, `research/technical-research/TECH_RESEARCH_INITIAL.md`, `research/competitive-research/BENCHMARK_INITIAL.md`
-
-## Environnement (détail dans TOOLS_AUDIT.md)
-Windows 11, Node 24.21, npm 11.19, Git 2.55, Claude Code 2.1.285. Le plugin `typescript-lsp` est actif en portée projet, avec TS **6.0.3** en global (TS 7 casse le serveur de langage).
+- App : `app/playwright.config.ts`, `app/vitest.config.mts`, `app/tests/e2e/`, `app/src/app/`
+- Recherches : `research/`
 
 ## Problèmes connus
 - `python3` n'existe pas réellement (alias du Store) : utiliser `python`.
 - Le navigateur Playwright MCP ne résout pas les domaines externes. Il fonctionne en `localhost`.
-- Le MCP GitHub ne se connecte pas et `gh` est absent : pas de dépôt distant pour l'instant.
+- Le MCP GitHub ne se connecte pas et `gh` est absent : pas de dépôt distant.
+- Next 16 : `middleware` devient `proxy`. Lire `app/node_modules/next/dist/docs/` avant d'utiliser une API Next.
 
-## Tests exécutés
-Smoke test du LSP (initialize OK), Playwright MCP sur une page locale (OK). Aucun test applicatif : il n'y a pas encore de code.
+## Tests exécutés (fin du lot 0)
+lint ✅ · typecheck ✅ · Vitest 1/1 ✅ · build ✅ · npm audit 0 vulnérabilité ✅ · Playwright 6/6 ✅ puis 18/18 sur 3 répétitions ✅ · garde-fous 11/11 ✅

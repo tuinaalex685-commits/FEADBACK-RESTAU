@@ -115,9 +115,33 @@ Chaque lot suit le cycle de la Partie 10, se termine par un commit Git et une mi
 ## 5. Risques propres à la maquette
 Voir [RISKS_AND_ASSUMPTIONS.md](RISKS_AND_ASSUMPTIONS.md) : R1, R8 et R6 en priorité.
 
-## 6. Avancement
+## 6. Objectifs de qualité mesurables (skill senior-frontend, profil `next-app-router`)
+
+Hypothèses retenues : appareil principal = **Android d'entrée de gamme en 4G** (hypothèse H4, à confirmer) ; pages publiques **dépendantes du SEO** ; tableau de bord et compte derrière connexion ; accessibilité **WCAG 2.2 AA**.
+
+| Mesure | Cible (mobile, 75e percentile) |
+|---|---|
+| LCP (pages publiques) | ≤ 2 000 ms |
+| INP | ≤ 200 ms |
+| CLS | ≤ 0,1 |
+| JavaScript par route | ≤ 150 Ko gzip (site public et parcours QR : viser ≤ 100 Ko) |
+| Lighthouse | Accessibilité ≥ 95, Performance ≥ 90 |
+
+## 7. Avancement
 
 | Lot | Statut |
 |---|---|
 | Phase 0 (préparation) | ✅ Terminée le 2026-12-28 |
-| Lots 0 à 8 | ⏸️ En attente de validation du plan |
+| Plan | ✅ Validé par le fondateur le 2026-12-28 (décisions D-17 à D-24) |
+| Lot 0 (socle technique) | ✅ Terminé le 2026-12-28 (voir le détail ci-dessous) |
+| Lot 1 (direction artistique) | ⏭️ Prochain |
+| Lots 2 à 8 | ⏸️ À venir |
+
+### Lot 0 : ce qui a été fait et vérifié
+- Next.js 16.5.3, React 19.3.1, **TypeScript 5.9.3** (version par défaut de Next, ce qui règle la question de TS 7), Tailwind 4.3.3, ESLint 10, dans `app/` (`src/`, App Router, alias `@/*`).
+- Vitest 5.1.2 + Testing Library + jsdom (alias résolus nativement par Vite, sans plugin supplémentaire).
+- Playwright 1.66.1 + axe-core sur 3 projets : `desktop-chrome`, `mobile-android` (Pixel 7), `mobile-iphone` (WebKit, iPhone 14). Fuseau Africa/Ouagadougou, langue fr-FR, tests lancés contre le **build de production**.
+- Garde-fous natifs `.claude/hooks/guard.mjs` : bloquent le déploiement Vercel, le `push`/`link` Supabase et l'accès aux `.env*`. **11 cas testés sur 11 OK.**
+- Corrections : `lang="fr"`, titre « TablePulse » à la place de « Create Next App ».
+- **Résultats** : lint ✅, typecheck ✅, test unitaire 1/1 ✅, build ✅, `npm audit` 0 vulnérabilité ✅, E2E 6/6 ✅, puis **18/18 sur 3 répétitions** (stabilité).
+- Note : `next dev` réécrit `app/AGENTS.md`, que l'on conserve dans Git. Ce fichier rappelle de lire `node_modules/next/dist/docs/` avant de coder, car Next 16 diffère de ce qu'on connaît (par exemple, `middleware` est renommé `proxy`).
