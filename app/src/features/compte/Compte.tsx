@@ -42,7 +42,7 @@ export function Compte() {
       <header className="bg-bleu text-white">
         <div className={cn(cadre, "pt-28 pb-10 lg:pt-36")}>
           <div className="flex items-center gap-4">
-            <Avatar nom={moi.nomAffichage} src={moi.avatar} taille="size-16" />
+            <Avatar nom={moi.nomAffichage} src={moi.avatar} taille="size-16 text-2xl" fond="bg-jaune text-nuit" />
             <h1 className="text-[2.2rem]">{moi.nomAffichage}</h1>
           </div>
           <p className="titre-pub mt-7 text-[clamp(4.5rem,24vw,11rem)] leading-[0.8] chiffres">{solde}<span className="ml-4 inline-block text-[0.32em] tracking-tight">{solde > 1 ? "points" : "point"}</span></p>

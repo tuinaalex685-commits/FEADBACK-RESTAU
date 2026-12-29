@@ -9,10 +9,10 @@ export const bouton =
 export const cadre = "mx-auto w-full max-w-6xl px-5 lg:px-8";
 
 const FONDS = ["bg-jaune text-nuit", "bg-bleu text-white", "bg-orange text-nuit", "bg-nuit text-white"];
-export function Avatar({ nom, src, taille = "size-11" }: { nom: string; src?: string | null; taille?: string }) {
+export function Avatar({ nom, src, taille = "size-11", fond }: { nom: string; src?: string | null; taille?: string; fond?: string }) {
   if (src) return <span className={cn("relative block shrink-0 overflow-hidden rounded-full", taille)}><Photo src={src} alt="" sizes="96px" /></span>;
   const n = [...nom].reduce((t, c) => t + c.charCodeAt(0), 0);
-  return <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full text-[0.95em] font-extrabold tracking-tight", taille, FONDS[n % 4])}>{initiales(nom)}</span>;
+  return <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full text-[0.95em] font-extrabold tracking-tight", taille, fond ?? FONDS[n % 4])}>{initiales(nom)}</span>;
 }
 
 /** Remplit son cadre (parent en position relative). Une photo prise par le client reste dans le navigateur, sans optimiseur. */
