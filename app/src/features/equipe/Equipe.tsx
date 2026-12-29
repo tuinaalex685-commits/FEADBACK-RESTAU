@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { NOM_ROLE, peut } from "@/domain/droits";
+import { type Droit, NOM_ROLE, peut } from "@/domain/droits";
+import type { Etat } from "@/magasin/type";
+import { AVerifier, Reponses, Signalements } from "./Travail";
 import type { Experience, Id, Membre } from "@/domain/types";
 import { bouton } from "@/features/site/base";
 import { Erreur, Ligne } from "@/features/site/Formulaire";
@@ -34,8 +36,51 @@ export function Equipe() {
           <button type="button" onClick={() => void deconnecterMembre()} className="min-h-11 cursor-pointer font-bold underline">Quitter</button>
         </div>
       </header>
-      {peut(membre.role, "service") ? <Service membre={membre} /> : <main className="mx-auto max-w-6xl px-5 py-12"><h1 className="text-4xl">Rien à faire ici</h1><p className="mt-3 text-lg">Votre rôle ne crée pas de tickets.</p></main>}
+      <Espace membre={membre} />
     </div>
+  );
+}
+
+type Rubrique = { id: string; nom: string; droit: Droit; compte?: (e: Etat) => number };
+const RUBRIQUES: Rubrique[] = [
+  { id: "service", nom: "Tickets", droit: "service" },
+  { id: "verifier", nom: "À vérifier", droit: "moderer", compte: (e) => e.story.filter((s) => s.moderation === "en_attente").length + e.avis.reduce((n, a) => n + a.photos.filter((p) => p.statut === "en_attente").length, 0) + e.signalementsContenu.filter((s) => s.statut === "a_traiter").length },
+  { id: "avis", nom: "Avis", droit: "repondre", compte: (e) => e.avis.filter((a) => a.moderation === "publie" && !a.reponse).length },
+  { id: "signalements", nom: "Signalements", droit: "signalements", compte: (e) => e.signalements.filter((s) => s.statut === "nouveau").length },
+];
+
+/** Chaque rôle ne voit que ses rubriques ; la première ouverte est celle qui attend le plus. */
+function Espace({ membre }: { membre: Membre }) {
+  const e = useEtat();
+  const mes = RUBRIQUES.filter((r) => peut(membre.role, r.droit));
+  const [ici, setIci] = useState(() => (mes.find((r) => r.id !== "service" && (r.compte?.(e) ?? 0) > 0) ?? mes[0])?.id);
+  if (!mes.length) return <main className="mx-auto max-w-6xl px-5 py-12"><h1 className="text-4xl">Rien à faire ici</h1><p className="mt-3 text-lg">Votre rôle n’a pas encore d’outil.</p></main>;
+  return (
+    <>
+      {mes.length > 1 && (
+        <nav aria-label="Rubriques" className="sticky top-0 z-10 bg-azur/95 backdrop-blur">
+          <ul className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none]">
+            {mes.map((r) => {
+              const n = r.compte?.(e) ?? 0;
+              return (
+                <li key={r.id} className="shrink-0">
+                  <button type="button" aria-current={ici === r.id ? "page" : undefined} onClick={() => { setIci(r.id); window.scrollTo(0, 0); }} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-white px-4 font-extrabold transition-colors aria-[current=page]:bg-nuit aria-[current=page]:text-white">
+                    {r.nom}{n > 0 && <span className="grid min-w-7 place-items-center rounded-full bg-jaune px-1.5 text-sm text-nuit chiffres" aria-label={`${n} en attente`}>{n}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
+      {ici === "service" ? <Service membre={membre} /> : (
+        <main className="mx-auto max-w-4xl px-5 py-8 lg:py-12">
+          {ici === "verifier" && <AVerifier />}
+          {ici === "avis" && <Reponses />}
+          {ici === "signalements" && <Signalements />}
+        </main>
+      )}
+    </>
   );
 }
 
@@ -72,7 +117,7 @@ function PriseDeService() {
             <h1 className="titre-pub mt-2 text-[clamp(2.8rem,12vw,5rem)] leading-[0.9]">Qui êtes-vous&nbsp;?</h1>
             <p className="mt-4 text-xl font-semibold">Réservé à l’équipe du restaurant.</p>
             <ul className="mt-9 grid gap-3 sm:grid-cols-2">
-              {membres.filter((m) => m.actif && peut(m.role, "service")).map((m) => (
+              {membres.filter((m) => m.actif).map((m) => (
                 <li key={m.id}>
                   <button type="button" onClick={() => setId(m.id)} className="flex min-h-18 w-full cursor-pointer items-center justify-between gap-3 rounded-tuile bg-white px-5 text-left text-nuit transition-colors hover:bg-jaune">
                     <span className="text-xl font-extrabold">{m.nom}</span>
