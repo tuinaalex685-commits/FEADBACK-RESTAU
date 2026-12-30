@@ -21,8 +21,9 @@ async function lire<T>(table: string, filtres: Record<string, string>, fraicheur
   return r.json();
 }
 /** Une fonction de la base (`supabase/migrations`). Un paramètre absent garde sa valeur par défaut. */
-const appeler = <T>(fonction: string, params: Record<string, string | number | boolean | undefined>, select: string, fraicheur = 60, filtres: Record<string, string> = {}) =>
-  lire<T>(`rpc/${fonction}`, { ...Object.fromEntries(Object.entries(params).flatMap(([c, v]) => (v === undefined || v === "" ? [] : [[c, String(v)]]))), ...filtres, select }, fraicheur);
+type Params = Record<string, string | number | undefined>;
+const appeler = <T>(fonction: string, params: Params, select: string, fraicheur = 60) =>
+  lire<T>(`rpc/${fonction}`, { ...Object.fromEntries(Object.entries(params).flatMap(([c, v]) => (v === undefined || v === "" ? [] : [[c, String(v)]]))), select }, fraicheur);
 
 /**
  * Toutes les lignes, au-delà des 1 000 que l'API rend à la fois. L'ordre doit être unique (finir par une clé).
@@ -40,7 +41,6 @@ export type RestaurantListe = { id: string; exemple: boolean; cree_le: string; s
 const SLUG = /^[a-z0-9-]{1,60}$/;
 type LigneRestaurant = Omit<RestaurantListe, "prix" | "nbPlats" | "apercu"> & { plats: { prix: number; photo: string | null }[] };
 const RESTAURANT = "id,exemple,cree_le,slug,nom,accroche,photo,quartier,ville,horaires,plats(prix,photo)";
-const AU_MENU = { "plats.retire_le": "is.null", "plats.order": "cree_le,id" };
 
 const enListe = ({ plats, ...r }: LigneRestaurant): RestaurantListe => {
   const p = plats.map((x) => x.prix), photo = photoSure(r.photo);
@@ -49,9 +49,19 @@ const enListe = ({ plats, ...r }: LigneRestaurant): RestaurantListe => {
   return { ...r, apercu, horaires: horairesSurs(r.horaires), photo, nbPlats: p.length, prix: p.length ? { min: Math.min(...p), max: Math.max(...p) } : null };
 };
 
+/**
+ * La fonction dit lesquels et dans quel ordre ; leurs plats au menu se lisent ensuite. En deux temps, car l'API refuse de
+ * filtrer les plats d'un restaurant (`plats.retire_le`) quand la liste vient d'une fonction.
+ */
+async function restaurantsPar(fonction: string, params: Params, fraicheur = 60): Promise<RestaurantListe[]> {
+  const ids = (await appeler<{ id: string }>(fonction, params, "id", fraicheur)).map((r) => r.id);
+  const lots = await Promise.all(enLots(ids, 100).map((lot) => lire<LigneRestaurant>("restaurants", { id: `in.(${[...lot].sort().join(",")})`, select: RESTAURANT, "plats.retire_le": "is.null", "plats.order": "cree_le,id" }, fraicheur)));
+  const lus = new Map(lots.flat().map((r) => [r.id, enListe(r)]));
+  return ids.flatMap((id) => lus.get(id) ?? []);
+}
+
 /** Par nom, jamais par note : TablePulse ne classe pas les restaurants entre eux (D-01). */
-export const chercherRestaurants = async ({ texte, ville, limite }: { texte?: string; ville?: string; limite: number }) =>
-  (await appeler<LigneRestaurant>("rechercher_restaurants", { p_texte: texte, p_ville: ville, p_limite: limite }, RESTAURANT, 60, AU_MENU)).map(enListe);
+export const chercherRestaurants = ({ texte, limite }: { texte?: string; limite: number }) => restaurantsPar("rechercher_restaurants", { p_texte: texte, p_limite: limite });
 
 /**
  * L'accueil a peu de places : le groupe change toutes les heures, et chacun y passe à son tour (D-01). `pas` : le plus petit
@@ -59,14 +69,11 @@ export const chercherRestaurants = async ({ texte, ville, limite }: { texte?: st
  */
 const HEURE = 3_600_000, JOUR = 24 * HEURE;
 const tour = (maintenant: string, periode = HEURE) => Math.floor(Date.parse(maintenant) / periode);
-export const restaurantsDuMoment = async (maintenant: string, places: number, pas = places) =>
-  (await appeler<LigneRestaurant>("restaurants_a_tour_de_role", { p_tour: tour(maintenant), p_nombre: places, p_pas: pas }, RESTAURANT, 60, AU_MENU)).map(enListe);
-export const restaurantsDeLaVille = async (maintenant: string, ville: string, places: number, pas: number) =>
-  (await appeler<LigneRestaurant>("restaurants_a_tour_de_role", { p_tour: tour(maintenant, JOUR), p_nombre: places, p_pas: pas, p_ville: ville }, RESTAURANT, 60, AU_MENU)).map(enListe);
+export const restaurantsDuMoment = (maintenant: string, places: number, pas = places) => restaurantsPar("restaurants_a_tour_de_role", { p_tour: tour(maintenant), p_nombre: places, p_pas: pas });
+export const restaurantsDeLaVille = (maintenant: string, ville: string, places: number, pas: number) => restaurantsPar("restaurants_a_tour_de_role", { p_tour: tour(maintenant, JOUR), p_nombre: places, p_pas: pas, p_ville: ville });
 
 /** Celui qui suit, par nom, en boucle. Aucun s'il est seul. */
-export const restaurantSuivant = async (id: string): Promise<RestaurantListe | undefined> =>
-  (await appeler<LigneRestaurant>("restaurant_suivant", { p_id: id }, RESTAURANT, 300, AU_MENU)).map(enListe)[0];
+export const restaurantSuivant = async (id: string): Promise<RestaurantListe | undefined> => (await restaurantsPar("restaurant_suivant", { p_id: id }, 300))[0];
 
 /** Pour choisir un restaurant dans une liste : son nom et son adresse web, rien de plus. */
 export const nommerRestaurants = (texte: string, limite: number) =>

@@ -52,6 +52,8 @@ function traduire(chemin, p) {
     const [, lie, inner, dedans] = c.match(/^([a-z_]+)(!inner)?\((.*)\)$/), [lien, plusieurs] = LIENS[`${table}.${lie}`] ?? [];
     if (!lien) throw new Error(`relation inconnue : ${table}.${lie}`);
     const siens = filtres.filter(([k]) => k.startsWith(`${lie}.`) && !/\.(order|limit)$/.test(k)).map(([k, v]) => condition("e", k.slice(lie.length + 1), v));
+    // La vraie API refuse ce filtre quand les lignes viennent d'une fonction : le test doit échouer aussi.
+    if (fonction && siens.length) throw new Error(`filtre sur ${lie} refusé avec une fonction`);
     const de = `from ${lie} e where ${[lien, ...siens].join(" and ")}`;
     if (inner) ou.push(`exists (select 1 ${de})`);
     const lignes = `select ${objet("e", dedans.split(","))} o ${de}${tri("e", p[`${lie}.order`])}${bornes(p, `${lie}.`)}`;

@@ -8,7 +8,7 @@ Dernière mise à jour : 2026-12-30, design refait et en ligne, lectures prêtes
 - **Étape 1, base : installée en ligne et vérifiée** (lecture publique seule, tables privées fermées). Migrations dans `app/supabase/migrations/`, tests d'intrusion dans `app/tests/unit/base.test.ts`.
 - **Étape 2, pages publiques : faite.** Accueil commun `/`, fils `/commentaires`, `/story`, `/repas`, liste `/restaurants` et profils `/r/{slug}` lisent la base par `app/src/donnees/lire.ts`. Les cinq migrations et les trois restaurants d'exemple sont en ligne.
 - Équité entre restaurants : rotation dans la base (`restaurants_a_tour_de_role`, `repas_a_tour_de_role`), alternance dans les fils (`app/src/domain/equite.ts`), sans aucun classement (D-01, D-44).
-- **Montée en charge** : migration `20261230130000_echelle.sql`. Recherche, tri et rotation se font dans la base par fonctions ; les listes vivent dans l'adresse (`?q=&ville=&tri=&n=`, `features/plateforme/fil.ts`) ; `/api/repas` et `/api/restaurants` servent le guide et le choix d'un restaurant. **Cette migration doit être en ligne avant le code qui l'appelle.**
+- **Montée en charge** : migration `20261230130000_echelle.sql`. Recherche, tri et rotation se font dans la base par fonctions ; les listes vivent dans l'adresse (`?q=&ville=&tri=&n=`, `features/plateforme/fil.ts`) ; `/api/repas` et `/api/restaurants` servent le guide et le choix d'un restaurant. Installée en ligne le 30/12.
 - L'ancien site d'un seul restaurant vit sous `/salle`. Le parcours QR, le compte et l'équipe s'en servent encore, avec les données du navigateur (`app/src/magasin/`). À retirer quand l'étape 3 les aura reliés à la base.
 - Limites connues : pas de cœurs sur les fils communs (aucune opération en base). Le plan du site s’arrête à 45 000 lignes par table : il l’écrit dans les journaux, il faudra alors le découper.
 
@@ -40,6 +40,8 @@ Dernière mise à jour : 2026-12-30, design refait et en ligne, lectures prêtes
 ## Prochaine tâche exacte
 **Étape 3 : comptes et QR reliés à la base.** Création de compte, avis après visite, cœurs, publication Story Time, signalements, contestation, photos ; puis retirer `/salle`. Règles : D-47 à D-52.
 
+À faire dans la même migration, **avant d'ouvrir l'écriture aux gérants** : longueurs bornées pour la ville, le quartier et l'adresse ; liste officielle des villes (le nom affiché ne dépend plus d'un gérant) ; vocabulaire de recherche limité aux menus visibles ; limites de D-45 vérifiées une écriture à la fois par restaurant.
+
 Ensuite : 4 tableau de bord du gérant (menu et prix d'abord) · 5 administration · 6 application installable et finitions · 7 audit de sécurité · 8 pilote.
 
 ## Pas encore fait dans la base
@@ -50,6 +52,8 @@ Création de compte, publication Story Time, cœurs, signalement privé, contest
 
 ## Problèmes connus
 - `python3` n'existe pas (alias du Store) : utiliser `python`. Redémarrer le serveur de dev après un `npm install`.
+- L'API de lecture refuse un filtre sur une relation (`plats.retire_le`) quand les lignes viennent d'une fonction : lire en deux temps (`restaurantsPar`). La base de test refuse maintenant la même chose.
+- Avant et après toute mise en ligne : `node scripts/controler-site.mjs <adresse>`, avec la vraie base.
 - PC souvent presque à court de mémoire : `vitest.config.mts` limite la compilation et le nombre de tâches.
 - `npm audit` : aucune alerte depuis le retrait des outils 3D.
 - Dépôt distant **public** : ne rien y mettre de personnel. Un push sur `main` met en ligne : jamais sans accord.
