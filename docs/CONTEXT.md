@@ -12,6 +12,7 @@ Dernière mise à jour : 2026-12-30, étape 2 terminée (pages publiques) et ré
 - Limites connues : pas de cœurs sur les fils communs (aucune opération en base) . Les lectures communes se font page par page (`app/src/domain/lots.ts`).
 
 ## Référencement (moteurs et assistants IA)
+- **En ligne sur `main` depuis le 30/12** (34bf489), moteurs prévenus. Reste à inscrire le site sur Google Search Console et Bing Webmaster Tools (compte du fondateur).
 - Pages : fiche d'un repas `/r/{slug}/{repas}`, avis `/r/{slug}/avis?page=N`, ville `/restaurants/{ville}`, présentation `/a-propos`. Titres, adresses officielles et partage : `app/src/site.ts` (`fiche`). Données déclarées (schema.org) : `app/src/domain/structure.ts`. Plan du site et accès des robots : `app/src/app/sitemap.ts`, `robots.ts` (tout ouvert sauf `/x/`).
 - **Règle des exemples** : un restaurant `exemple = true` est en `noindex`, absent du plan et sans données déclarées. Un vrai restaurant est ouvert aux moteurs dès sa création. Les pages communes et les villes s'ouvrent quand elles ne montrent plus aucun exemple.
 - **Règle des notes** : une note n'est déclarée que si elle est visible sur la page, à partir de 5 avis (`AVIS_MIN`). Ni classement ni étoiles.

@@ -76,6 +76,8 @@ test("le plan du site ne liste que des pages réelles, ouvertes et à leur adres
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
   expect(robots).not.toMatch(/Disallow: \/\s/);
+  // Sans cette balise à l'accueil, Google retire l'accès à Search Console.
+  expect(await (await request.get("/")).text()).toContain('name="google-site-verification"');
 });
 
 test("les adresses inventées répondent 404 ; l'espace privé reste fermé", async ({ request }) => {

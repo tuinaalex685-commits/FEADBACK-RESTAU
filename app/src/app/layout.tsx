@@ -23,6 +23,8 @@ const martian = Martian_Mono({
 const { restaurant } = installation;
 export const metadata: Metadata = {
   metadataBase: new URL(URL_SITE),
+  // Preuve de propriété pour Google Search Console : publique par nature, à garder en ligne.
+  verification: { google: "028jNk9XtZ7Zz7ry8IfJHcOw6oGJsBC3_8sCI8zbG3o" },
   title: { default: `${restaurant.nom}, ${restaurant.ville}`, template: `%s, ${restaurant.nom}` },
   description: `${restaurant.accroche} Avis vérifiés, photos des clients et repas à découvrir.`,
   // Contenus d'exemple : le site n'entre pas dans les moteurs de recherche avant l'ouverture réelle.
