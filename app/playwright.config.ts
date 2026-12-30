@@ -26,10 +26,15 @@ export default defineConfig({
     // WebKit plante sous Windows quand plusieurs instances tournent en parallèle : un seul worker.
     { name: 'mobile-iphone', use: { ...devices['iPhone 14'] }, workers: 1 },
   ],
-  webServer: {
-    command: `npm run build && npm run start -- -p ${PORT}`,
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 240_000,
-  },
+  webServer: [
+    // Les vraies migrations et les vrais exemples, dans une base jetable (voir le fichier).
+    { command: 'node --liftoff-only --wasm-lazy-compilation tests/e2e/base-locale.mjs', url: 'http://127.0.0.1:3199', reuseExistingServer: !process.env.CI, timeout: 60_000 },
+    {
+      command: `npm run build && npm run start -- -p ${PORT}`,
+      env: { SUPABASE_URL: 'http://127.0.0.1:3199' },
+      url: baseURL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 240_000,
+    },
+  ],
 })
