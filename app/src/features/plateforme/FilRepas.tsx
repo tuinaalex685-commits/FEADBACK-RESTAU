@@ -22,6 +22,11 @@ export function FilRepas({ repas }: { repas: RepasPublic[] }) {
   const trouves = requete ? chercher(repas.map((r) => ({ ...r, description: `${r.description} ${r.restaurant.nom} ${r.restaurant.ville}` })), requete) : repas;
   const liste = tri === "prix" ? [...trouves].sort((a, b) => a.prix - b.prix) : trouves;
 
+  // Ce qui a été tapé avant que la page soit prête (connexion lente) compte aussi.
+  useEffect(() => {
+    if (champ.current?.value) setSaisie(champ.current.value);
+  }, []);
+
   // Arrivée par la loupe ou Ctrl K : le curseur est déjà dans le champ.
   useEffect(() => {
     if (location.search.includes("chercher")) champ.current?.focus({ preventScroll: true });

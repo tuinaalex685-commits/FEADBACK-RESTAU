@@ -30,6 +30,7 @@ createServer(async (req, res) => {
   if (!sql[table]) return res.writeHead(url.pathname === "/" ? 200 : 404).end();
   const p = url.searchParams;
   const cible = (p.get("slug") ?? p.get("restaurant_id") ?? p.get("id"))?.slice(3) ?? null;
+  if (Number(p.get("offset") ?? 0) > 0) return res.writeHead(200, { "content-type": "application/json" }).end("[]"); // Les exemples tiennent en une page.
   const { rows } = await db.query(sql[table], [cible, Number(p.get("limit") ?? 1000)]);
   res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(rows));
 }).listen(3199, "127.0.0.1", () => console.log("Base de test prête"));

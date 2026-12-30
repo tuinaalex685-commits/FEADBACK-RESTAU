@@ -9,7 +9,7 @@ Dernière mise à jour : 2026-12-30, étape 2 terminée (pages publiques)
 - **Étape 2, pages publiques : faite.** Accueil commun `/`, fils `/commentaires`, `/story`, `/repas`, liste `/restaurants` et profils `/r/{slug}` lisent la base par `app/src/donnees/lire.ts`. Les cinq migrations et les trois restaurants d'exemple sont en ligne.
 - Équité entre restaurants : `app/src/domain/equite.ts` alterne les restaurants dans les fils, sans aucun classement (D-01).
 - L'ancien site d'un seul restaurant vit sous `/salle`. Le parcours QR, le compte et l'équipe s'en servent encore, avec les données du navigateur (`app/src/magasin/`). À retirer quand l'étape 3 les aura reliés à la base.
-- Limites connues : pas de cœurs sur les fils communs (aucune opération en base) ; `listerRepas` plafonne à 1 000 repas.
+- Limites connues : pas de cœurs sur les fils communs (aucune opération en base) . Les lectures communes se font page par page (`app/src/domain/lots.ts`).
 
 ## Principes de la base
 - Toute ligne d'un restaurant porte `restaurant_id` ; les clés composées empêchent de mélanger deux restaurants.
@@ -19,7 +19,7 @@ Dernière mise à jour : 2026-12-30, étape 2 terminée (pages publiques)
 - Une migration appliquée ne se modifie plus : on en ajoute une nouvelle.
 
 ## Prochaine tâche exacte
-**Étape 3 : comptes et QR reliés à la base.** Création de compte, avis après visite, cœurs, publication Story Time, signalements, contestation, photos ; puis retirer `/salle`.
+**Étape 3 : comptes et QR reliés à la base.** Création de compte, avis après visite, cœurs, publication Story Time, signalements, contestation, photos ; puis retirer `/salle`. Dans la même migration : **limiter le nombre de repas actifs par restaurant** (déclencheur à l'ajout et au retour au menu), avant d'ouvrir l'écriture aux gérants.
 
 Ensuite : 4 tableau de bord du gérant (menu et prix d'abord) · 5 administration · 6 application installable et finitions · 7 audit de sécurité · 8 pilote.
 
@@ -37,4 +37,4 @@ Création de compte, publication Story Time, cœurs, signalement privé, contest
 - Next 16 : lire `app/node_modules/next/dist/docs/` avant d'utiliser une API Next.
 
 ## Tests exécutés (30/12)
-Vitest 57/57 · types, lint et build OK · Playwright : ordinateur 40 OK et 1 ignoré, Android 41 OK. iPhone : non vérifié depuis l'étape 2 (essai interrompu, mémoire du PC). Les tests navigateur utilisent une base jetable (`tests/e2e/base-locale.mjs`).
+Vitest 60/60 · types, lint et build OK · Playwright : pages communes 18/18 sur iPhone, Android et ordinateur ; parcours `/salle`, compte, équipe et QR OK sur ordinateur et Android, non relancés sur iPhone. Les tests navigateur utilisent une base jetable (`tests/e2e/base-locale.mjs`).
