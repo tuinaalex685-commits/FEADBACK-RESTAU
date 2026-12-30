@@ -28,7 +28,7 @@ export function Equipe() {
     <div className="min-h-svh bg-azur text-nuit">
       <header className="bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
-          <Link href="/" className="mr-auto flex items-center gap-2.5 no-underline">
+          <Link href="/salle" className="mr-auto flex items-center gap-2.5 no-underline">
             <span aria-hidden className="grid size-11 place-items-center rounded-full bg-jaune font-extrabold">{initiales(e.restaurant.nom)}</span>
             <span className="font-extrabold">{e.restaurant.nom}</span>
           </Link>
@@ -100,7 +100,7 @@ function PriseDeService() {
   return (
     <main className="min-h-svh bg-nuit px-5 py-14 text-white">
       <div className="mx-auto max-w-3xl">
-        <Link href="/" className="inline-flex min-h-11 items-center font-semibold">{restaurant.nom}</Link>
+        <Link href="/salle" className="inline-flex min-h-11 items-center font-semibold">{restaurant.nom}</Link>
         {qui ? (
           <form onSubmit={(ev) => { ev.preventDefault(); void entrer(); }} className="mt-2 max-w-md">
             <h1 className="titre-pub text-[clamp(2.8rem,12vw,5rem)] leading-[0.9]">Bonjour {qui.nom.split(" ")[0]}</h1>

@@ -61,7 +61,7 @@ test("un problème signalé reste privé", async ({ page }) => {
   await saine(page);
   await page.getByRole("button", { name: "Prévenir la direction" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("La direction est prévenue");
-  await page.goto("/commentaires");
+  await page.goto("/salle/commentaires");
   await expect(page.getByText("Message privé")).toHaveCount(0);
 });
 

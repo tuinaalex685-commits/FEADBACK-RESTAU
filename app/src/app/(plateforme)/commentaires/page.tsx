@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { lireAvis, listerRestaurants } from "@/donnees/lire";
+import { CarteAvis } from "@/features/plateforme/CarteAvis";
+import { ChoixRestaurant } from "@/features/plateforme/ChoixRestaurant";
+import { lireFil } from "@/features/plateforme/fil";
+import { bouton, cadre, Titre } from "@/features/site/base";
+import { cn } from "@/ui/cn";
+
+export const metadata: Metadata = { title: "Commentaires" };
+const BASE = "/commentaires";
+
+export default async function Page({ searchParams }: PageProps<"/commentaires">) {
+  const restaurants = await listerRestaurants();
+  const { restaurant, n, suite } = lireFil(await searchParams, restaurants, BASE);
+  const avis = await lireAvis({ restaurantId: restaurant?.id, limite: n + 1 });
+  const maintenant = new Date().toISOString();
+  return (
+    <>
+      <Titre fond="bg-jaune text-nuit" phrase="Tous écrits après un repas servi en salle. Un restaurant peut répondre, il ne peut rien effacer.">Ça parle à table</Titre>
+      <section aria-label="Commentaires" className={cn(cadre, "grid gap-x-16 pb-16 lg:grid-cols-[16rem_minmax(0,1fr)] lg:pt-6")}>
+        <div className="sticky top-0 z-10 -mx-5 bg-white px-5 py-3 lg:top-28 lg:mx-0 lg:self-start lg:px-0 lg:py-6"><ChoixRestaurant base={BASE} choisi={restaurant?.slug} restaurants={restaurants} /></div>
+        <div className="max-w-2xl">
+          {avis.length === 0 && <p className="py-14 text-xl font-semibold">Pas encore de commentaire ici. Vous y avez mangé ? Scannez le QR de votre ticket.</p>}
+          <div className="divide-y divide-filet">{avis.slice(0, n).map((a) => <CarteAvis key={a.id} a={a} maintenant={maintenant} situer />)}</div>
+          {avis.length > n && suite && <Link href={suite} scroll={false} className={cn(bouton, "mt-6 w-full bg-nuit text-white sm:w-fit")}>Lire la suite</Link>}
+        </div>
+      </section>
+    </>
+  );
+}

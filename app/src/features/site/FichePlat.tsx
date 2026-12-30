@@ -60,7 +60,7 @@ export function FichePlat({ slug }: { slug: string }) {
         <section aria-label={`Commentaires sur ${plat.nom}`} className="max-w-2xl">
           <h2 className="text-[2.1rem]">{lies.length ? pluriel(lies.length, "commentaire") : "Aucun commentaire pour l’instant"}</h2>
           <div className="divide-y divide-filet">{lies.slice(0, 8).map((c) => <Commentaire key={c.avis.id} c={c} />)}</div>
-          {lies.length > 8 && <Link href="/commentaires" className="inline-flex min-h-11 items-center font-bold underline">Lire tous les commentaires</Link>}
+          {lies.length > 8 && <Link href="/salle/commentaires" className="inline-flex min-h-11 items-center font-bold underline">Lire tous les commentaires</Link>}
         </section>
       </div>
     </>

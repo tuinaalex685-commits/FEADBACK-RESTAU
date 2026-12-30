@@ -31,7 +31,7 @@ export function PublierPhoto() {
       <div className="min-h-svh bg-jaune"><div className={cn(cadre, "pt-32 pb-20 lg:pt-44")}>
         <h1 className="titre-pub text-[clamp(3.1rem,14.5vw,8rem)] leading-[0.86]">Photo reçue</h1>
         <p className="mt-5 max-w-[38ch] text-xl font-semibold">L’équipe la regarde, puis elle rejoint Story Time. Vous suivez tout ça dans votre compte.</p>
-        <div className="mt-8 flex flex-wrap gap-3"><Link href="/compte" className={cn(bouton, "bg-nuit text-white")}>Mon compte</Link><Link href="/story" className={cn(bouton, "bg-white")}>Story Time</Link></div>
+        <div className="mt-8 flex flex-wrap gap-3"><Link href="/compte" className={cn(bouton, "bg-nuit text-white")}>Mon compte</Link><Link href="/salle/story" className={cn(bouton, "bg-white")}>Story Time</Link></div>
       </div></div>
     );
   return (

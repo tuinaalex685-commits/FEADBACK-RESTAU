@@ -59,7 +59,7 @@ test("publier une photo : visite et accord obligatoires, contrôle avant afficha
   await saine(page);
   await page.getByRole("button", { name: "Envoyer ma photo" }).click();
   await expect(page.getByRole("heading", { name: "Photo reçue" })).toBeVisible();
-  await page.goto("/story");
+  await page.goto("/salle/story");
   await expect(page.getByText("Trois amies et un poulet.")).toHaveCount(0);
 
   await page.goto("/compte");

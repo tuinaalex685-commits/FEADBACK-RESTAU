@@ -1,8 +1,10 @@
-import { motDe } from "@/domain/appreciations";
 import type { PlatMenu, Profil } from "@/donnees/lire";
-import { Avatar, bouton, cadre, Photo, VisiteVerifiee } from "@/features/site/base";
-import { etatOuverture, heure, ilYa, lienItineraire, lienWhatsApp, nomJour, pluriel, prix, telephoneLisible } from "@/features/site/format";
+import { bouton, cadre, Photo } from "@/features/site/base";
+import { etatOuverture, heure, lienItineraire, lienWhatsApp, nomJour, pluriel, prix, telephoneLisible } from "@/features/site/format";
 import { cn } from "@/ui/cn";
+import { BandeStory } from "./BandeStory";
+import { CarteAvis } from "./CarteAvis";
+import { RepasVise } from "./RepasVise";
 
 const grand = "titre-pub text-[clamp(2.7rem,10vw,6rem)] leading-[0.9]";
 
@@ -15,6 +17,7 @@ export function ProfilRestaurant({ r, maintenant }: { r: Profil; maintenant: str
   const credits = r.menu.flatMap((c) => c.plats).filter((p) => p.credit);
   return (
     <>
+      <RepasVise />
       <header className="bg-bleu text-white">
         <div className={cn(cadre, "grid items-center gap-x-14 gap-y-8 pt-24 pb-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:pt-36 lg:pb-18")}>
           <div>
@@ -74,20 +77,7 @@ export function ProfilRestaurant({ r, maintenant }: { r: Profil; maintenant: str
               <p className="mt-5 max-w-[34ch] text-xl leading-snug font-semibold">Chaque avis part du QR d’un ticket servi en salle. Le restaurant peut répondre, il ne peut rien effacer.</p>
             </div>
             <ul className="grid gap-3">
-              {r.avis.map((a) => (
-                <li key={a.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-[1.75rem] bg-white px-4 py-6 sm:px-6">
-                  <Avatar nom={a.nom} src={a.avatar} />
-                  <div className="min-w-0">
-                    <p className="leading-snug font-extrabold">{a.nom}</p>
-                    <p className="flex flex-wrap gap-x-2.5 text-[0.88rem]"><VisiteVerifiee /><time dateTime={a.cree_le} className="text-taupe">{ilYa(a.cree_le, maintenant)}</time></p>
-                    <p className="mt-2.5 text-[1.15rem] leading-relaxed break-words">{a.commentaire}</p>
-                    <ul className="mt-3 flex flex-wrap gap-1.5">
-                      {a.plats.map((p) => <li key={p.nom} className="inline-flex min-h-9 flex-wrap items-center gap-x-1.5 rounded-full bg-azur px-3.5 py-1 text-[0.92rem] leading-tight">{p.nom}{p.note && <strong>{motDe(p.note)}</strong>}</li>)}
-                    </ul>
-                    {a.reponse && <div className="mt-4 rounded-2xl bg-azur p-4"><p className="text-[0.92rem] font-extrabold">{r.nom} répond</p><p className="mt-1">{a.reponse}</p></div>}
-                  </div>
-                </li>
-              ))}
+              {r.avis.map((a) => <li key={a.id} className="rounded-[1.75rem] bg-white px-4 sm:px-6"><CarteAvis a={a} maintenant={maintenant} /></li>)}
             </ul>
           </div>
         </section>
@@ -96,14 +86,7 @@ export function ProfilRestaurant({ r, maintenant }: { r: Profil; maintenant: str
       {r.stories.length > 0 && (
         <section id="story" aria-labelledby="t-story" className="scroll-mt-14 overflow-clip bg-nuit py-14 text-white lg:py-20">
           <h2 id="t-story" className={cn(cadre, grand)}>#StoryTime</h2>
-          <ul tabIndex={0} aria-label="Photos des clients" className="mt-8 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] lg:gap-4 lg:px-[max(2rem,calc((100vw-68rem)/2))]">
-            {r.stories.map((s) => (
-              <li key={s.id} className="shrink-0 snap-start">
-                <span className="relative block h-88 overflow-hidden rounded-[1.75rem] bg-bleu lg:h-105" style={{ aspectRatio: s.largeur / s.hauteur }}><Photo src={s.src} alt={`Photo de ${s.nom} : ${s.legende}`} sizes="(min-width: 1024px) 630px, 530px" /></span>
-                <p className="mt-3 w-0 min-w-full leading-snug"><strong>{s.nom}</strong><br />{s.legende}</p>
-              </li>
-            ))}
-          </ul>
+          <BandeStory stories={r.stories} />
         </section>
       )}
 
@@ -140,7 +123,7 @@ export function ProfilRestaurant({ r, maintenant }: { r: Profil; maintenant: str
 /** Une ligne de menu : le prix se lit d'un coup d'œil, toujours au même endroit. */
 function LignePlat({ p }: { p: PlatMenu }) {
   return (
-    <li className={cn("flex items-center gap-4 py-4 lg:gap-6 lg:py-5", !p.disponible && "text-taupe")}>
+    <li id={`plat-${p.slug}`} className={cn("flex scroll-mt-32 items-center gap-4 rounded-3xl py-4 transition-colors data-vise:bg-jaune data-vise:px-4 data-vise:text-nuit [&[data-vise]_p]:text-nuit lg:gap-6 lg:py-5", !p.disponible && "text-taupe")}>
       {p.photo && <span className={cn("relative size-22 shrink-0 overflow-hidden rounded-3xl bg-azur lg:h-28 lg:w-36", !p.disponible && "grayscale")}><Photo src={p.photo} alt="" sizes="144px" /></span>}
       <div className="min-w-0 flex-1 lg:flex lg:items-baseline lg:justify-between lg:gap-8">
         <div className="min-w-0">

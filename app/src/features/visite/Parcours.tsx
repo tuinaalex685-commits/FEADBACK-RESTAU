@@ -66,7 +66,7 @@ export function Parcours({ jeton }: { jeton: string }) {
         <Entete nom={e.restaurant.nom} />
         <Canari gain={`+${pluriel(gagnes, "point")}`} phrase={prochaine(e, solde).phrase}>
           <Link href="/compte" className={cn(bouton, "bg-jaune text-nuit")}>Voir mon compte</Link>
-          <Link href="/commentaires" className={cn(bouton, "bg-white text-nuit")}>Lire les commentaires</Link>
+          <Link href="/salle/commentaires" className={cn(bouton, "bg-white text-nuit")}>Lire les commentaires</Link>
         </Canari>
       </main>
     );
@@ -97,7 +97,7 @@ export function Parcours({ jeton }: { jeton: string }) {
             <p className="mt-3 max-w-[44ch] text-lg">Vous êtes encore à table&nbsp;? Appelez quelqu’un de l’équipe, on peut sûrement arranger ça tout de suite.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               {statut === "ouverte" && <button type="button" onClick={() => { setSplash("charge"); setEtape("avis"); }} className={cn(bouton, "bg-bleu text-white")}>Donner aussi mon avis</button>}
-              <Link href="/" className={cn(bouton, "bg-white")}>Voir le restaurant</Link>
+              <Link href="/salle" className={cn(bouton, "bg-white")}>Voir le restaurant</Link>
             </div>
           </>
         )}
@@ -111,7 +111,7 @@ export function Parcours({ jeton }: { jeton: string }) {
               <FormulaireCompte points={e.restaurant.fidelite.pointsParVisite} onConnecte={(p) => { setGagnes(p); if (p > 0) setEtape("points"); }} />
             )}
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/commentaires" className={cn(bouton, "bg-white")}>Voir mon avis en ligne</Link>
+              <Link href="/salle/commentaires" className={cn(bouton, "bg-white")}>Voir mon avis en ligne</Link>
               {places > 0 && <button type="button" onClick={() => { setGagnes(0); setEtape("choix"); }} className={cn(bouton, "border-2 border-nuit")}>Passer à la personne suivante</button>}
             </div>
           </>
@@ -130,7 +130,7 @@ function Entete({ nom, retour }: { nom: string; retour?: () => void }) {
   return (
     <header className="absolute inset-x-0 top-0 z-20 px-3 pt-3">
       <div className="mx-auto flex h-14 max-w-3xl items-center gap-2.5 rounded-full bg-white p-1.5 pr-3 text-nuit shadow-flottant">
-        <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full no-underline">
+        <Link href="/salle" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full no-underline">
           <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-jaune font-extrabold tracking-tight">{initiales(nom)}</span>
           <span className="truncate font-extrabold tracking-tight [font-variation-settings:'wdth'_84]">{nom}</span>
         </Link>
@@ -166,7 +166,7 @@ function Ferme({ statut }: { statut: EtatVisite }) {
         <h1 className="titre-pub text-[clamp(3rem,15vw,6.5rem)] leading-[0.88]">{titre}</h1>
         <p className="mt-5 max-w-[42ch] text-xl font-semibold">{texte}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/commentaires" className={cn(bouton, "bg-nuit text-white")}>Lire les commentaires</Link>
+          <Link href="/salle/commentaires" className={cn(bouton, "bg-nuit text-white")}>Lire les commentaires</Link>
           {statut === "expiree" && <a href={lienWhatsApp(restaurant)} target="_blank" rel="noopener noreferrer" className={cn(bouton, "bg-white")}>Écrire au restaurant</a>}
         </div>
       </div>

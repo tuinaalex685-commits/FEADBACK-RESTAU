@@ -35,7 +35,7 @@ export function Profil({ id }: { id: string }) {
         {photos.length > 0 && (
           <section className="mb-14">
             <h2 className="text-[2.1rem]">{pluriel(photos.length, "photo")}</h2>
-            <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{photos.map((m) => <li key={m.story.id}><Link href={`/story/${m.story.id}`} className="relative block aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-azur"><Photo src={m.story.photos[0]} alt={m.story.legende} sizes="(min-width: 1024px) 260px, 46vw" /></Link></li>)}</ul>
+            <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{photos.map((m) => <li key={m.story.id}><Link href={`/salle/story/${m.story.id}`} className="relative block aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-azur"><Photo src={m.story.photos[0]} alt={m.story.legende} sizes="(min-width: 1024px) 260px, 46vw" /></Link></li>)}</ul>
           </section>
         )}
         <section className="max-w-3xl">

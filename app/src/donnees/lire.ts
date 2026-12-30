@@ -35,16 +35,71 @@ export async function listerRestaurants(): Promise<RestaurantListe[]> {
 }
 
 export type PlatMenu = { id: string; slug: string; categorie_id: string; nom: string; description: string; prix: number; photo: string | null; credit: CreditPhoto | null; disponible: boolean; aime: { bons: number; nombre: number } | null };
-export type AvisPublic = { id: string; nom: string; avatar: string | null; commentaire: string; cree_le: string; nb_coeurs: number; plats: { nom: string; note: Note | null }[]; reponse: string | null };
-export type StoryPublique = { id: string; nom: string; legende: string; src: string; largeur: number; hauteur: number };
+type Enseigne = { slug: string; nom: string };
+export type AvisPublic = { id: string; restaurant: Enseigne; nom: string; avatar: string | null; commentaire: string; cree_le: string; plats: { slug: string; nom: string; note: Note | null }[]; reponse: string | null };
+export type StoryPublique = { id: string; restaurant: Enseigne; nom: string; legende: string; cree_le: string; src: string; largeur: number; hauteur: number };
+
+// Selon la version de l'API, une relation unique arrive seule ou dans une liste.
+type Reponse = { texte: string };
+type Quoi = { restaurantId?: string; limite: number };
+const enseignes = async () => new Map((await lire<Enseigne & { id: string }>("restaurants", { select: "id,slug,nom", order: "nom" })).map((r) => [r.id, { slug: r.slug, nom: r.nom }]));
+const du = (id?: string): Record<string, string> => (id ? { restaurant_id: `eq.${id}` } : {});
+
+/** Commentaires publiés, du plus récent au plus ancien : d'un restaurant, ou de tous. */
+export async function lireAvis({ restaurantId, limite }: Quoi): Promise<AvisPublic[]> {
+  const [noms, avis] = await Promise.all([
+    enseignes(),
+    lire<{ id: string; restaurant_id: string; pseudo: string | null; commentaire: string; cree_le: string; clients: { nom_public: string; avatar: string | null } | null; avis_plats: { plat_id: string; note: Note | null }[]; reponses: Reponse | Reponse[] | null }>("avis", {
+      ...du(restaurantId), select: "id,restaurant_id,pseudo,commentaire,cree_le,clients(nom_public,avatar),avis_plats(plat_id,note),reponses(texte)", moderation: "eq.publie", commentaire: "not.is.null", order: "cree_le.desc", limit: String(limite),
+    }),
+  ]);
+  // Même retiré du menu, un plat reste nommé dans les anciens avis.
+  const ids = [...new Set(avis.flatMap((a) => a.avis_plats.map((p) => p.plat_id)))].sort();
+  const plats = new Map((ids.length ? await lire<Enseigne & { id: string }>("plats", { id: `in.(${ids.join(",")})`, select: "id,slug,nom" }) : []).map((p) => [p.id, p]));
+  return avis.flatMap((a) => {
+    const restaurant = noms.get(a.restaurant_id);
+    return restaurant ? [{
+      id: a.id, restaurant, nom: a.clients?.nom_public ?? a.pseudo ?? "Client de passage", avatar: photoSure(a.clients?.avatar), commentaire: a.commentaire, cree_le: a.cree_le,
+      plats: a.avis_plats.flatMap(({ plat_id, note }) => { const p = plats.get(plat_id); return p ? [{ slug: p.slug, nom: p.nom, note }] : []; }),
+      reponse: [a.reponses].flat()[0]?.texte ?? null,
+    }] : [];
+  });
+}
+
+export async function lireStories({ restaurantId, limite }: Quoi): Promise<StoryPublique[]> {
+  const [noms, stories] = await Promise.all([
+    enseignes(),
+    lire<{ id: string; restaurant_id: string; legende: string; cree_le: string; clients: { nom_public: string }; story_medias: { src: string; largeur: number; hauteur: number }[] }>("stories", {
+      ...du(restaurantId), select: "id,restaurant_id,legende,cree_le,clients(nom_public),story_medias(src,largeur,hauteur)", moderation: "eq.publie", "story_medias.type": "eq.photo", order: "cree_le.desc", limit: String(limite),
+    }),
+  ]);
+  return stories.flatMap((s) => {
+    const restaurant = noms.get(s.restaurant_id), media = s.story_medias[0], src = photoSure(media?.src);
+    return restaurant && src ? [{ id: s.id, restaurant, nom: s.clients.nom_public, legende: s.legende, cree_le: s.cree_le, src, largeur: media.largeur, hauteur: media.hauteur }] : [];
+  });
+}
+
+export type RepasPublic = { id: string; slug: string; nom: string; description: string; prix: number; photo: string | null; credit: CreditPhoto | null; disponible: boolean; restaurant: Enseigne & { ville: string }; aime: { bons: number; nombre: number } | null };
+
+/**
+ * Les repas de tous les menus, par nom. L'API rend 1 000 lignes au plus : au-delà (une trentaine de
+ * restaurants), la recherche devra passer côté base.
+ */
+export async function listerRepas(): Promise<RepasPublic[]> {
+  const [plats, appreciations] = await Promise.all([
+    lire<Omit<RepasPublic, "aime" | "restaurant"> & { restaurants: RepasPublic["restaurant"] | null }>("plats", { select: "id,slug,nom,description,prix,photo,credit,disponible,restaurants(slug,nom,ville)", retire_le: "is.null", order: "nom,id" }),
+    lire<{ plat_id: string; bons: number; nombre: number }>("appreciations", { select: "plat_id,bons,nombre" }),
+  ]);
+  const aime = new Map(appreciations.map((a) => [a.plat_id, a]));
+  return plats.flatMap(({ restaurants, ...p }) => (restaurants ? [{ ...p, photo: photoSure(p.photo), restaurant: restaurants, aime: aime.get(p.id) ?? null }] : []));
+}
+
 type Fiche = {
   id: string; slug: string; nom: string; accroche: string; description: string; photo: string | null; quartier: string; ville: string; adresse: string;
   lat: number | null; lng: number | null; telephone: string | null; whatsapp: string | null; horaires: Horaire[]; points_par_visite: number;
 };
 export type Profil = Fiche & { menu: { id: string; nom: string; plats: PlatMenu[] }[]; recompenses: { id: string; nom: string; description: string; points: number }[]; avis: AvisPublic[]; stories: StoryPublique[] };
 
-// Selon la version de l'API, une relation unique arrive seule ou dans une liste.
-type Reponse = { texte: string };
 const SLUG = /^[a-z0-9-]{1,60}$/;
 
 export async function lireProfil(slug: string): Promise<Profil | null> {
@@ -54,30 +109,21 @@ export async function lireProfil(slug: string): Promise<Profil | null> {
   const ici = { restaurant_id: `eq.${r.id}` };
   const [categories, plats, appreciations, recompenses, avis, stories] = await Promise.all([
     lire<{ id: string; nom: string }>("categories", { ...ici, select: "id,nom", order: "ordre" }),
-    // Tous les plats, même retirés : un ancien avis continue de citer le sien.
-    lire<Omit<PlatMenu, "aime"> & { retire_le: string | null }>("plats", { ...ici, select: "id,slug,categorie_id,nom,description,prix,photo,credit,disponible,retire_le", order: "cree_le,nom" }),
+    lire<Omit<PlatMenu, "aime">>("plats", { ...ici, retire_le: "is.null", select: "id,slug,categorie_id,nom,description,prix,photo,credit,disponible", order: "cree_le,nom" }),
     lire<{ plat_id: string; bons: number; nombre: number }>("appreciations", { ...ici, select: "plat_id,bons,nombre" }),
     lire<Profil["recompenses"][number]>("recompenses", { ...ici, select: "id,nom,description,points", actif: "is.true", points: "gt.0", order: "points" }),
-    lire<{ id: string; pseudo: string | null; commentaire: string; cree_le: string; nb_coeurs: number; clients: { nom_public: string; avatar: string | null } | null; avis_plats: { plat_id: string; note: Note | null }[]; reponses: Reponse | Reponse[] | null }>("avis", {
-      ...ici, select: "id,pseudo,commentaire,cree_le,nb_coeurs,clients(nom_public,avatar),avis_plats(plat_id,note),reponses(texte)", moderation: "eq.publie", commentaire: "not.is.null", order: "cree_le.desc", limit: "8",
-    }),
-    lire<{ id: string; legende: string; clients: { nom_public: string }; story_medias: { src: string; largeur: number; hauteur: number }[] }>("stories", {
-      ...ici, select: "id,legende,clients(nom_public),story_medias(src,largeur,hauteur)", moderation: "eq.publie", "story_medias.type": "eq.photo", order: "cree_le.desc", limit: "8",
-    }),
+    lireAvis({ restaurantId: r.id, limite: 8 }),
+    lireStories({ restaurantId: r.id, limite: 8 }),
   ]);
   const aime = new Map(appreciations.map((a) => [a.plat_id, a]));
-  const nomPlat = new Map(plats.map((p) => [p.id, p.nom]));
-  const auMenu = plats.filter((p) => !p.retire_le).map((p) => ({ ...p, photo: photoSure(p.photo), aime: aime.get(p.id) ?? null }));
+  const auMenu = plats.map((p) => ({ ...p, photo: photoSure(p.photo), aime: aime.get(p.id) ?? null }));
   return {
     ...r,
     horaires: horairesSurs(r.horaires),
     photo: photoSure(r.photo),
     menu: categories.map((c) => ({ ...c, plats: auMenu.filter((p) => p.categorie_id === c.id) })).filter((c) => c.plats.length),
     recompenses,
-    avis: avis.map((a) => ({
-      id: a.id, nom: a.clients?.nom_public ?? a.pseudo ?? "Client de passage", avatar: a.clients?.avatar ?? null, commentaire: a.commentaire, cree_le: a.cree_le, nb_coeurs: a.nb_coeurs,
-      plats: a.avis_plats.flatMap((x) => { const nom = nomPlat.get(x.plat_id); return nom ? [{ nom, note: x.note }] : []; }), reponse: [a.reponses].flat()[0]?.texte ?? null,
-    })),
-    stories: stories.flatMap((s) => (s.story_medias[0] ? [{ id: s.id, nom: s.clients.nom_public, legende: s.legende, ...s.story_medias[0] }] : [])),
+    avis,
+    stories,
   };
 }

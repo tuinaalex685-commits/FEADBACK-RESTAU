@@ -23,7 +23,7 @@ export function Story() {
   const liste = moments(e);
   return (
     <div className="bg-nuit text-white">
-      <Entree nombre={liste.length} />
+      <Entree phrase={`${pluriel(liste.length, "photo prise", "photos prises")} à nos tables, par ceux qui y étaient.`} />
       <div className={cn(cadre, "flex flex-wrap items-center justify-between gap-4 pt-10")}>
         <p className="max-w-[34ch] text-xl font-semibold">Vous y étiez aussi ? Ajoutez votre photo.</p>
         <Link href="/compte/photo" className={cn(bouton, "bg-jaune text-nuit")}>Publier une photo</Link>
@@ -32,7 +32,7 @@ export function Story() {
         <div className="gap-4 sm:columns-2 lg:columns-3 lg:gap-5">
           {liste.map((m, i) => (
             <article key={m.story.id} className="revele mb-8 break-inside-avoid">
-              <Link href={`/story/${m.story.id}`} className="group block no-underline">
+              <Link href={`/salle/story/${m.story.id}`} className="group block no-underline">
                 <span className="relative block overflow-hidden rounded-[1.75rem] bg-bleu" style={{ aspectRatio: Math.max(0.8, proportions(m.story.photos[0])) }}>
                   <Photo src={m.story.photos[0]} alt={`Photo de ${m.nom}`} sizes="(min-width: 1024px) 350px, (min-width: 640px) 48vw, 92vw" priority={i === 0} className="transition-transform duration-700 ease-sortie group-hover:scale-[1.04]" />
                 </span>
@@ -54,7 +54,7 @@ export function Story() {
  * En venant d'une autre page, on plonge dans l'assiette pour arriver ici, une fois par visite.
  * Lien direct, appareil modeste ou réseau lent : la galerie s'ouvre tout de suite, sans attente.
  */
-function Entree({ nombre }: { nombre: number }) {
+export function Entree({ phrase }: { phrase: string }) {
   const pret = usePret();
   // `pret` vaut false pendant l'hydratation d'un lien direct, true si l'on navigue dans le site.
   const [phase, setPhase] = useState<"attente" | "plongee" | "arrive" | "fixe">(() => (pret && !dejaPasse && niveau3D() !== "aucun" ? "attente" : "fixe"));
@@ -88,7 +88,7 @@ function Entree({ nombre }: { nombre: number }) {
       )}
       <div className={cn("pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center", auJaune ? "opacity-0" : "transition-opacity duration-500")}>
         <h1 className="titre-pub text-[15.5vw] leading-[0.86] lg:text-[10vw]">#StoryTime</h1>
-        <p className="mt-4 text-xl font-semibold">{pluriel(nombre, "photo prise", "photos prises")} à nos tables, par ceux qui y étaient.</p>
+        <p className="mt-4 text-xl font-semibold">{phrase}</p>
       </div>
     </header>
   );

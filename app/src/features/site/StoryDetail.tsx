@@ -23,7 +23,7 @@ export function StoryDetail({ id }: { id: string }) {
     return (
       <div className="grid min-h-svh place-content-center gap-6 bg-nuit px-5 text-center text-white">
         <h1 className="titre-pub text-5xl">Cette photo n’est plus en ligne</h1>
-        <Link href="/story" className={cn(bouton, "mx-auto bg-jaune text-nuit")}>Revenir à Story Time</Link>
+        <Link href="/salle/story" className={cn(bouton, "mx-auto bg-jaune text-nuit")}>Revenir à Story Time</Link>
       </div>
     );
   const m = liste[i];
@@ -54,12 +54,12 @@ export function StoryDetail({ id }: { id: string }) {
             </p>
             <Coeur type="story" id={m.story.id} likes={m.story.likes} libelle={`la photo de ${m.nom}`} vertical clair />
           </div>
-          {m.plat && <Link href={`/repas/${m.plat.slug}`} className={cn(bouton, "mt-7 bg-jaune py-2 leading-tight text-nuit")}>À table ce jour-là : {m.plat.nom}</Link>}
+          {m.plat && <Link href={`/salle/repas/${m.plat.slug}`} className={cn(bouton, "mt-7 bg-jaune py-2 leading-tight text-nuit")}>À table ce jour-là : {m.plat.nom}</Link>}
           <div className="mt-8 flex items-center justify-between border-t border-white/25 pt-4">
             <Signaler type="story" id={m.story.id} clair />
             <div className="flex gap-2">
-              <Link href={`/story/${avant.story.id}`} replace aria-label="Photo précédente" className="grid size-13 place-items-center rounded-full bg-white text-nuit"><IconFleche size={22} className="rotate-180" /></Link>
-              <Link href={`/story/${apres.story.id}`} replace aria-label="Photo suivante" className="grid size-13 place-items-center rounded-full bg-white text-nuit"><IconFleche size={22} /></Link>
+              <Link href={`/salle/story/${avant.story.id}`} replace aria-label="Photo précédente" className="grid size-13 place-items-center rounded-full bg-white text-nuit"><IconFleche size={22} className="rotate-180" /></Link>
+              <Link href={`/salle/story/${apres.story.id}`} replace aria-label="Photo suivante" className="grid size-13 place-items-center rounded-full bg-white text-nuit"><IconFleche size={22} /></Link>
             </div>
           </div>
         </div>

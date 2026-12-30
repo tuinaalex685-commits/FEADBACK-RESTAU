@@ -61,7 +61,7 @@ test("une story attend l’équipe, le responsable la publie, puis répond et su
   await expect(page.getByText("arrivé tiède")).toHaveCount(0);
   await saine(page);
 
-  await page.goto("/story");
+  await page.goto("/salle/story");
   await expect(page.getByText("Trois amies et un poulet.").first()).toBeVisible();
   expect(erreurs).toEqual([]);
 });

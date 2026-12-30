@@ -38,7 +38,7 @@ export function Repas() {
           </form>
           {!requete && (
             <ul aria-label="Suggestions" className="mt-4 flex flex-wrap gap-2">
-              {idees.map((p) => <li key={p.id}><Link href={`/repas/${p.slug}`} className="inline-flex min-h-11 items-center rounded-full bg-nuit px-4 font-bold text-white no-underline">{p.nom}</Link></li>)}
+              {idees.map((p) => <li key={p.id}><Link href={`/salle/repas/${p.slug}`} className="inline-flex min-h-11 items-center rounded-full bg-nuit px-4 font-bold text-white no-underline">{p.nom}</Link></li>)}
             </ul>
           )}
         </div>
@@ -76,7 +76,7 @@ function Grille({ plats }: { plats: Plat[] }) {
         const a = appreciationPlat(avis, p.id);
         return (
           <li key={p.id}>
-            <Link href={`/repas/${p.slug}`} className={cn("group flex items-center gap-4 no-underline", p.photo && "sm:block")}>
+            <Link href={`/salle/repas/${p.slug}`} className={cn("group flex items-center gap-4 no-underline", p.photo && "sm:block")}>
               {p.photo && <span className="relative block size-28 shrink-0 overflow-hidden rounded-3xl bg-azur sm:aspect-[4/3] sm:size-auto"><Photo src={p.photo} alt="" sizes="(min-width: 1024px) 350px, (min-width: 640px) 46vw, 112px" className="transition-transform duration-700 ease-sortie group-hover:scale-105" /></span>}
               <span className={cn("block min-w-0 flex-1", p.photo ? "sm:mt-3.5" : "rounded-3xl bg-azur p-5")}>
                 <span className="block text-[1.3rem] leading-tight font-extrabold tracking-tight [font-variation-settings:'wdth'_88]">{p.nom}</span>

@@ -34,7 +34,7 @@ export function Commentaire({ c, signalable = true }: { c: C; signalable?: boole
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {c.plats.map(({ plat, note }) => (
             <li key={plat.id} className="min-w-0">
-              <Link href={`/repas/${plat.slug}`} className="inline-flex min-h-9 flex-wrap items-center gap-x-1.5 rounded-full bg-azur px-3.5 py-1 text-[0.92rem] leading-tight no-underline transition-colors hover:bg-jaune">
+              <Link href={`/salle/repas/${plat.slug}`} className="inline-flex min-h-9 flex-wrap items-center gap-x-1.5 rounded-full bg-azur px-3.5 py-1 text-[0.92rem] leading-tight no-underline transition-colors hover:bg-jaune">
                 {plat.nom}
                 {note && <strong>{motDe(note)}</strong>}
               </Link>

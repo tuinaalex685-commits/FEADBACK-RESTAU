@@ -1,14 +1,15 @@
 # TablePulse : état actuel du projet
 
 **À lire en premier à chaque reprise de session.**
-Dernière mise à jour : 2026-12-30, étape 2 en cours (pages publiques)
+Dernière mise à jour : 2026-12-30, étape 2 terminée (pages publiques)
 
 ## Où on en est
 - Nouvelle orientation : plateforme multi-restaurants (décisions D-32 à D-40 dans [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md)).
 - **Étape 1, base : installée en ligne et vérifiée** (lecture publique seule, tables privées fermées). Migrations dans `app/supabase/migrations/`, tests d'intrusion dans `app/tests/unit/base.test.ts`.
-- **Étape 2, faite en partie** : `/restaurants` et `/r/{slug}` (menu et prix en premier) lisent la base par `app/src/donnees/lire.ts`. Exemples : `app/supabase/exemples.sql`.
-- **PAS ENCORE installés en ligne** : les migrations `20261230120300_appreciations` et `20261230120400_valeurs_sures`, et les exemples. Sans eux, la liste est vide et les profils n'existent pas.
-- L'accueil, Commentaires, Story, Repas, QR, compte et équipe lisent toujours les données du navigateur (`app/src/magasin/`).
+- **Étape 2, pages publiques : faite.** Accueil commun `/`, fils `/commentaires`, `/story`, `/repas`, liste `/restaurants` et profils `/r/{slug}` lisent la base par `app/src/donnees/lire.ts`. Les cinq migrations et les trois restaurants d'exemple sont en ligne.
+- Équité entre restaurants : `app/src/domain/equite.ts` alterne les restaurants dans les fils, sans aucun classement (D-01).
+- L'ancien site d'un seul restaurant vit sous `/salle`. Le parcours QR, le compte et l'équipe s'en servent encore, avec les données du navigateur (`app/src/magasin/`). À retirer quand l'étape 3 les aura reliés à la base.
+- Limites connues : pas de cœurs sur les fils communs (aucune opération en base) ; `listerRepas` plafonne à 1 000 repas.
 
 ## Principes de la base
 - Toute ligne d'un restaurant porte `restaurant_id` ; les clés composées empêchent de mélanger deux restaurants.
@@ -18,10 +19,9 @@ Dernière mise à jour : 2026-12-30, étape 2 en cours (pages publiques)
 - Une migration appliquée ne se modifie plus : on en ajoute une nouvelle.
 
 ## Prochaine tâche exacte
-1. Installer en ligne la migration des appréciations et les exemples (fichier collé par le fondateur dans SQL Editor), puis vérifier par l'API publique.
-2. **Finir l'étape 2** : accueil commun de la plateforme, puis fils Commentaires, Story Time et Repas de tous les restaurants, reliés à la base ; « Restaurants » dans la navigation.
+**Étape 3 : comptes et QR reliés à la base.** Création de compte, avis après visite, cœurs, publication Story Time, signalements, contestation, photos ; puis retirer `/salle`.
 
-Ensuite : 3 comptes et QR · 4 tableau de bord du gérant (menu et prix d'abord) · 5 administration · 6 application installable et finitions · 7 audit de sécurité · 8 pilote.
+Ensuite : 4 tableau de bord du gérant (menu et prix d'abord) · 5 administration · 6 application installable et finitions · 7 audit de sécurité · 8 pilote.
 
 ## Pas encore fait dans la base
 Création de compte, publication Story Time, cœurs, signalement privé, contestation, décision de modération TablePulse, mode service, stockage des photos, limite du nombre d'essais. Prévu avec les écrans correspondants.
@@ -37,4 +37,4 @@ Création de compte, publication Story Time, cœurs, signalement privé, contest
 - Next 16 : lire `app/node_modules/next/dist/docs/` avant d'utiliser une API Next.
 
 ## Tests exécutés (30/12)
-Vitest 55/55 · types et lint OK · Playwright : plateforme 14/14 (ordinateur et Android), anciens parcours 22 OK et 1 ignoré (ordinateur). iPhone non relancé. Les tests navigateur utilisent une base jetable (`tests/e2e/base-locale.mjs`).
+Vitest 57/57 · types, lint et build OK · Playwright : ordinateur 40 OK et 1 ignoré, Android 41 OK. iPhone : non vérifié depuis l'étape 2 (essai interrompu, mémoire du PC). Les tests navigateur utilisent une base jetable (`tests/e2e/base-locale.mjs`).
