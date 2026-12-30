@@ -23,7 +23,7 @@ export default function Page() {
   return (
     <>
       <Structure noeuds={[organisation(absolu), site(absolu)]} />
-      <Titre fond="bg-bleu text-white" phrase="Des restaurants du Burkina Faso, leurs menus, leurs prix, et les avis de clients qui y ont vraiment mangé.">C’est quoi, TablePulse ?</Titre>
+      <Titre phrase="Des restaurants du Burkina Faso, leurs menus, leurs prix, et les avis de clients qui y ont vraiment mangé.">C’est quoi, TablePulse ?</Titre>
       <div className={`${cadre} grid gap-10 py-14 text-lg lg:py-20`}>
         {QUESTIONS.map(([question, reponse]) => (
           <section key={question} className="gap-x-16 border-b border-filet pb-10 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">

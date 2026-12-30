@@ -36,7 +36,7 @@ export function FormulaireCompte({ points = null, onConnecte }: { points?: numbe
       <Erreur>{erreur}</Erreur>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <button type="submit" className={cn(bouton, "bg-nuit text-white")}>{ancien ? "Me connecter" : points === null ? "Créer mon compte" : "Garder mes points"}</button>
-        <button type="button" onClick={() => { setAncien(!ancien); setErreur(""); }} className="min-h-11 cursor-pointer px-2 font-bold underline">{ancien ? "Je n’ai pas de compte" : "J’ai déjà un compte"}</button>
+        <button type="button" onClick={() => { setAncien(!ancien); setErreur(""); }} className="min-h-11 cursor-pointer px-2 font-medium underline">{ancien ? "Je n’ai pas de compte" : "J’ai déjà un compte"}</button>
       </div>
     </form>
   );

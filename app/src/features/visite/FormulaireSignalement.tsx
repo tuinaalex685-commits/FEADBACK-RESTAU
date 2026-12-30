@@ -23,11 +23,11 @@ export function FormulaireSignalement({ jeton, titre, onEnvoye }: { jeton: strin
   };
   return (
     <form onSubmit={(ev) => { ev.preventDefault(); void envoyer(); }}>
-      <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(2.8rem,13vw,5.5rem)] leading-[0.88] outline-none">Qu’est-ce qui n’allait pas&nbsp;?</h1>
-      <p className="mt-4 max-w-[44ch] text-xl font-semibold">Ce message n’est jamais publié. Seule la direction le lit.</p>
+      <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(2.8rem,13vw,5.5rem)] leading-[1] outline-none">Qu’est-ce qui n’allait pas&nbsp;?</h1>
+      <p className="mt-4 max-w-[44ch] text-xl font-normal">Ce message n’est jamais publié. Seule la direction le lit.</p>
       <div className="mt-8 grid gap-8">
         <fieldset>
-          <legend className="mb-2.5 text-lg font-bold">Le sujet</legend>
+          <legend className="mb-2.5 text-lg font-medium">Le sujet</legend>
           <div className="flex flex-wrap gap-2">
             {SUJETS.map((s) => <label key={s} className={cn(choix, "bg-white")}><input type="radio" name="sujet" className="sr-only" checked={sujet === s} onChange={() => setSujet(s)} />{s}</label>)}
           </div>

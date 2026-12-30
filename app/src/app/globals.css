@@ -24,8 +24,8 @@
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-data: var(--font-martian), ui-monospace, monospace;
 
-  --radius-tuile: 14px;
-  --radius-bloc: 32px;
+  --radius-tuile: 6px;
+  --radius-bloc: 6px;
 
   --ease-sortie: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -70,10 +70,10 @@
   }
 
   h1, h2, h3, h4 {
-    font-weight: 800;
-    font-variation-settings: "wdth" 78;
-    line-height: 1.02;
-    letter-spacing: -0.025em;
+    font-weight: 500;
+    font-variation-settings: "wdth" 108;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -100,12 +100,11 @@
   html { scrollbar-color: var(--color-taupe) var(--color-farine); }
 }
 
-/* Grand titre d'affiche : Archivo au plus large et au plus gras. */
+/* Grand titre : Archivo large et léger. */
 @utility titre-pub {
-  font-weight: 900;
-  font-variation-settings: "wdth" 88;
-  letter-spacing: -0.04em;
-  word-spacing: 0.08em;
+  font-weight: 400;
+  font-variation-settings: "wdth" 114;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 @utility gagne {
@@ -154,38 +153,91 @@
   [data-zone-impression] .perfore { mask: none; background: #fff; padding: 0; }
 }
 
+/* Le disque jaune au bout d'un bouton : une assiette qui s'ouvre et remplit le bouton. */
+@utility disque {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-right: 4.25rem !important;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: 5px;
+    top: 5px;
+    bottom: 5px;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: var(--color-jaune);
+    transition: transform 620ms var(--ease-sortie);
+  }
+  & > svg {
+    position: absolute;
+    right: 5px;
+    top: 5px;
+    height: calc(100% - 10px);
+    width: auto;
+    aspect-ratio: 1;
+    padding: 0.72rem;
+    color: var(--color-nuit);
+    transition: transform 620ms var(--ease-sortie);
+  }
+  &:active { color: var(--color-nuit); }
+  &:active::before { transform: scale(14); }
+  @media (hover: hover) {
+    &:hover, .group:hover & { color: var(--color-nuit); }
+    &:hover::before, .group:hover &::before { transform: scale(14); }
+    &:hover > svg, .group:hover & > svg { transform: translateX(-4px); }
+  }
+}
+
+/* La photo glisse un peu moins vite que son cadre quand on passe d'une table à l'autre. */
+@utility glisse {
+  @supports (animation-timeline: view(inline)) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: glisse linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+@keyframes glisse {
+  from { transform: translateX(-6%) scale(1.14); }
+  to { transform: translateX(6%) scale(1.14); }
+}
+/* Une grande photo d'en-tête se retire doucement quand on descend. */
+@utility recule {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: recule linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes recule { to { transform: translateY(16%) scale(1.06); } }
+
 /* ── Transitions entre pages (React <ViewTransition>) ─────────────
-   La photo d'un plat se transforme en image de sa fiche ; l'en-tête reste immobile ;
-   le contenu change avec une montée courte et un flou léger. */
+   La photo touchée devient l'en-tête de la page suivante ; la navigation ne bouge pas ;
+   les mots arrivent une fois la photo posée. */
+::view-transition { pointer-events: none; }
 ::view-transition-group(.morph) {
-  animation-duration: 480ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: clip;
+  animation-duration: 640ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
-::view-transition-image-pair(.morph) {
-  animation-name: via-flou;
+::view-transition-old(.morph), ::view-transition-new(.morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-@keyframes via-flou {
-  35% { filter: blur(4px); }
-}
-::view-transition-group(en-tete) {
+::view-transition-group(en-tete), ::view-transition-group(dock) {
   animation: none;
   z-index: 100;
 }
-::view-transition-old(en-tete) { display: none; }
-::view-transition-new(en-tete) { animation: none; }
-
-::view-transition-old(.page-sortie) {
-  animation: 180ms cubic-bezier(0.4, 0, 1, 1) both page-sortie;
-}
-::view-transition-new(.page-entree) {
-  animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both page-entree;
-}
-@keyframes page-sortie {
-  to { opacity: 0; filter: blur(3px); transform: translateY(-10px); }
-}
-@keyframes page-entree {
-  from { opacity: 0; filter: blur(5px); transform: translateY(18px); }
-}
+::view-transition-old(en-tete), ::view-transition-old(dock) { display: none; }
+::view-transition-new(en-tete), ::view-transition-new(dock) { animation: none; }
+::view-transition-new(.mots) { animation: 520ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both mots; }
+@keyframes mots { from { opacity: 0; transform: translateY(22px); } }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }

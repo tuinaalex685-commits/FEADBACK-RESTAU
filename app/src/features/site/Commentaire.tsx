@@ -24,7 +24,7 @@ export function Commentaire({ c, signalable = true }: { c: C; signalable?: boole
       <Avatar nom={c.nom} src={c.auteur?.avatar} />
       <div className="min-w-0">
         <p className="leading-snug">
-          <NomAuteur auteur={c.auteur} nom={c.nom} className="font-extrabold" />
+          <NomAuteur auteur={c.auteur} nom={c.nom} className="font-semibold" />
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[0.88rem]">
             <VisiteVerifiee />
             <time dateTime={avis.creeLe} className="text-taupe">{ilYa(avis.creeLe, maintenant)}</time>
@@ -44,15 +44,15 @@ export function Commentaire({ c, signalable = true }: { c: C; signalable?: boole
         {c.photos.length > 0 && (
           <div className="mt-4 flex gap-2">
             {c.photos.map((src) => (
-              <span key={src} className="relative block aspect-[4/5] w-full max-w-60 min-w-0 overflow-hidden rounded-2xl bg-azur">
+              <span key={src} className="relative block aspect-[4/5] w-full max-w-60 min-w-0 overflow-hidden rounded-bloc bg-azur">
                 <Photo src={src} alt={`Photo du repas de ${c.nom}`} sizes="240px" />
               </span>
             ))}
           </div>
         )}
         {avis.reponse && (
-          <div className="mt-4 rounded-2xl bg-azur p-4">
-            <p className="text-[0.92rem] font-extrabold">{restaurant.nom} répond</p>
+          <div className="mt-4 rounded-bloc bg-azur p-4">
+            <p className="text-[0.92rem] font-semibold">{restaurant.nom} répond</p>
             <p className="mt-1">{avis.reponse.texte}</p>
           </div>
         )}

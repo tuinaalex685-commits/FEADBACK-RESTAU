@@ -5,7 +5,7 @@ const appareil = process.argv[2] ?? "ordi";
 const nav = await chromium.launch({ channel: "chromium", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const ctx = await nav.newContext(appareil === "tel" ? { ...devices["Pixel 7"] } : { viewport: { width: 1440, height: 810 } });
 const page = await ctx.newPage();
-await page.goto(process.env.ADRESSE ?? "http://localhost:3100/univers", { waitUntil: "load", timeout: 60_000 });
+await page.goto(process.env.ADRESSE ?? "http://localhost:3100/", { waitUntil: "load", timeout: 60_000 });
 const mesurer = async (nom, id, bouton, ms) => {
   await page.locator(`#${id}`).evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
   await page.locator(`#${id} [data-scene="vivante"]`).waitFor({ timeout: 45_000 });

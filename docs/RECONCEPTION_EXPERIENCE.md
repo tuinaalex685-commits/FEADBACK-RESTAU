@@ -1,5 +1,7 @@
 # TablePulse : reconception de l'expérience publique
 
+> **Périmé pour la 3D (30/12) :** elle a été retirée, trop lourde sur téléphone. Le design en vigueur est décrit dans [CONTEXT.md](CONTEXT.md).
+
 Statut : 🟡 **en attente de validation du fondateur**. Rien de ce qui suit n'est codé.
 Date : 2026-12-28
 

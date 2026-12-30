@@ -29,17 +29,17 @@ export function PublierPhoto() {
   if (envoye)
     return (
       <div className="min-h-svh bg-jaune"><div className={cn(cadre, "pt-32 pb-20 lg:pt-44")}>
-        <h1 className="titre-pub text-[clamp(3.1rem,14.5vw,8rem)] leading-[0.86]">Photo reçue</h1>
-        <p className="mt-5 max-w-[38ch] text-xl font-semibold">L’équipe la regarde, puis elle rejoint Story Time. Vous suivez tout ça dans votre compte.</p>
+        <h1 className="titre-pub text-[clamp(3.1rem,14.5vw,8rem)] leading-[1]">Photo reçue</h1>
+        <p className="mt-5 max-w-[38ch] text-xl font-normal">L’équipe la regarde, puis elle rejoint Story Time. Vous suivez tout ça dans votre compte.</p>
         <div className="mt-8 flex flex-wrap gap-3"><Link href="/compte" className={cn(bouton, "bg-nuit text-white")}>Mon compte</Link><Link href="/salle/story" className={cn(bouton, "bg-white")}>Story Time</Link></div>
       </div></div>
     );
   return (
     <>
-      <Titre fond="bg-jaune text-nuit" phrase="Vous, vos amis, la table entière. L’équipe regarde chaque photo avant de l’afficher.">Votre photo ici</Titre>
+      <Titre phrase="Vous, vos amis, la table entière. L’équipe regarde chaque photo avant de l’afficher.">Votre photo ici</Titre>
       <div className={cn(cadre, "pt-10 pb-20")}>
         {!visite ? (
-          <div className="max-w-2xl"><p className="text-xl font-semibold">Il faut d’abord une visite. Au prochain repas, scannez le QR de votre ticket : la photo pourra partir juste après.</p><Link href="/avis" className={cn(bouton, "mt-6 bg-bleu text-white")}>Comment ça marche</Link></div>
+          <div className="max-w-2xl"><p className="text-xl font-normal">Il faut d’abord une visite. Au prochain repas, scannez le QR de votre ticket : la photo pourra partir juste après.</p><Link href="/avis" className={cn(bouton, "mt-6 bg-bleu text-white")}>Comment ça marche</Link></div>
         ) : (
           <form className="grid max-w-2xl gap-8" onSubmit={async (ev) => {
             ev.preventDefault();
@@ -48,7 +48,7 @@ export function PublierPhoto() {
             setEnvoye(true);
             window.scrollTo(0, 0);
           }}>
-            <div><p className="mb-2 text-lg font-bold">Une à trois photos</p><ChoixPhotos photos={photos} onChange={setPhotos} label="Ajouter" /></div>
+            <div><p className="mb-2 text-lg font-medium">Une à trois photos</p><ChoixPhotos photos={photos} onChange={setPhotos} label="Ajouter" /></div>
             <Ligne label="La légende" aide="Une phrase, comme vous la diriez à un ami." value={legende} onChange={(ev) => setLegende(ev.target.value)} maxLength={120} required />
             <Zone label="La visite">{(id) => <select id={id} value={visite.id} onChange={(ev) => setVisiteId(ev.target.value)} className={cn(saisie, "h-13")}>{visites.map((x) => <option key={x.id} value={x.id}>{dateCourte(x.servieLe)}, table {x.table}</option>)}</select>}</Zone>
             <Zone label="Le plat sur la photo">{(id) => <select id={id} value={platId} onChange={(ev) => setPlatId(ev.target.value)} className={cn(saisie, "h-13")}><option value="">Aucun en particulier</option>{visite.lignes.map((l) => <option key={l.platId} value={l.platId}>{e.plats.find((p) => p.id === l.platId)?.nom}</option>)}</select>}</Zone>

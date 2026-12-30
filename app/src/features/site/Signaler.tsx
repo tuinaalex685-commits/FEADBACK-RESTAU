@@ -28,13 +28,13 @@ export function Signaler({ type, id, clair }: { type: "avis" | "story"; id: stri
               <fieldset className="grid gap-1">
                 <legend className="sr-only">Motif</legend>
                 {MOTIFS_RETRAIT.map((m) => (
-                  <label key={m} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-tuile px-3 font-semibold has-checked:bg-jaune">
+                  <label key={m} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-tuile px-3 font-normal has-checked:bg-jaune">
                     <input type="radio" name="motif" value={m} checked={motif === m} onChange={() => setMotif(m)} className="size-5 accent-nuit" />
                     {m}
                   </label>
                 ))}
               </fieldset>
-              {etat === "erreur" && <p role="alert" className="font-semibold text-bissap">L’envoi n’a pas marché. Réessayez.</p>}
+              {etat === "erreur" && <p role="alert" className="font-normal text-bissap">L’envoi n’a pas marché. Réessayez.</p>}
               <button type="submit" disabled={!motif} className={cn(bouton, "bg-nuit text-white")}>Signaler à l’équipe</button>
             </form>
           )}

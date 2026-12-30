@@ -22,10 +22,10 @@ export function ListeRestaurants({ restaurants }: { restaurants: RestaurantCarte
       <form role="search" onSubmit={(e) => e.preventDefault()} className="relative max-w-2xl">
         <label htmlFor="chercher" className="sr-only">Chercher un restaurant, un quartier ou une ville</label>
         <IconLoupe size={24} strokeWidth={2.2} className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2" />
-        <input ref={champ} id="chercher" type="search" autoComplete="off" value={saisie} onChange={(e) => setSaisie(e.target.value)} placeholder="Un nom, un quartier, une ville" className="h-16 w-full rounded-full bg-azur pr-6 pl-14 text-lg font-bold placeholder:font-semibold placeholder:text-taupe" />
+        <input ref={champ} id="chercher" type="search" autoComplete="off" value={saisie} onChange={(e) => setSaisie(e.target.value)} placeholder="Un nom, un quartier, une ville" className="h-16 w-full rounded-full border border-nuit/40 bg-white pr-6 pl-14 text-lg placeholder:text-taupe" />
       </form>
-      <p role="status" className="mt-4 font-semibold text-taupe">{vus.length ? pluriel(vus.length, "restaurant") : requete ? `Aucun restaurant pour « ${requete} ». Essayez un quartier ou une ville.` : "Les premiers restaurants arrivent bientôt."}</p>
-      <ul className="mt-6 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <p role="status" className="mt-4 font-normal text-taupe">{vus.length ? pluriel(vus.length, "restaurant") : requete ? `Aucun restaurant pour « ${requete} ». Essayez un quartier ou une ville.` : "Les premiers restaurants arrivent bientôt."}</p>
+      <ul className="mt-6 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
         {vus.map((r, i) => (
           <li key={r.id}>
             <CarteRestaurant r={r} priority={i < 2} />

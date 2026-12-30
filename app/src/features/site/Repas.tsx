@@ -27,24 +27,24 @@ export function Repas() {
 
   return (
     <>
-      <header className="bg-orange text-nuit">
+      <header className="bg-nuit text-white">
         <div className={cn(cadre, "pt-28 pb-10 lg:pt-40 lg:pb-14")}>
-          <h1 className="titre-pub text-[clamp(3.1rem,14.5vw,9rem)] leading-[0.86]">On mange quoi ?</h1>
+          <h1 className="titre-pub text-[clamp(2.6rem,11vw,6rem)] leading-[1]">On mange quoi ?</h1>
           <form role="search" onSubmit={(ev) => { ev.preventDefault(); champ.current?.blur(); }} className="relative mt-8 max-w-2xl">
             <label htmlFor="chercher" className="sr-only">Chercher un repas</label>
             <IconLoupe size={24} strokeWidth={2.2} className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2" />
-            <input ref={champ} id="chercher" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} value={saisie} onChange={(ev) => setSaisie(ev.target.value)} placeholder="Poulet, tô, arachide…" className="h-17 w-full rounded-full bg-white pr-16 pl-14 text-xl font-bold placeholder:font-semibold placeholder:text-taupe [&::-webkit-search-cancel-button]:hidden" />
+            <input ref={champ} id="chercher" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} value={saisie} onChange={(ev) => setSaisie(ev.target.value)} placeholder="Poulet, tô, arachide…" className="h-17 w-full rounded-full bg-white pr-16 pl-14 text-xl font-medium placeholder:font-normal placeholder:text-taupe [&::-webkit-search-cancel-button]:hidden" />
             {saisie && <button type="button" onClick={() => { setSaisie(""); champ.current?.focus(); }} aria-label="Effacer la recherche" className="absolute top-1/2 right-3 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-azur"><IconCroix size={19} strokeWidth={2.2} /></button>}
           </form>
           {!requete && (
             <ul aria-label="Suggestions" className="mt-4 flex flex-wrap gap-2">
-              {idees.map((p) => <li key={p.id}><Link href={`/salle/repas/${p.slug}`} className="inline-flex min-h-11 items-center rounded-full bg-nuit px-4 font-bold text-white no-underline">{p.nom}</Link></li>)}
+              {idees.map((p) => <li key={p.id}><Link href={`/salle/repas/${p.slug}`} className="inline-flex min-h-11 items-center rounded-full bg-nuit px-4 font-medium text-white no-underline">{p.nom}</Link></li>)}
             </ul>
           )}
         </div>
       </header>
       <div className={cn(cadre, "min-h-[50svh] py-12 lg:py-16")}>
-        <p role="status" className={cn("mb-6 text-lg font-bold", !requete && "sr-only")}>{requete && (trouves.length ? `${pluriel(trouves.length, "repas", "repas")} pour « ${requete} »` : `Rien à la carte pour « ${requete} »`)}</p>
+        <p role="status" className={cn("mb-6 text-lg font-medium", !requete && "sr-only")}>{requete && (trouves.length ? `${pluriel(trouves.length, "repas", "repas")} pour « ${requete} »` : `Rien à la carte pour « ${requete} »`)}</p>
         {requete ? (
           trouves.length ? <Grille plats={trouves} /> : (
             <>
@@ -77,10 +77,10 @@ function Grille({ plats }: { plats: Plat[] }) {
         return (
           <li key={p.id}>
             <Link href={`/salle/repas/${p.slug}`} className={cn("group flex items-center gap-4 no-underline", p.photo && "sm:block")}>
-              {p.photo && <span className="relative block size-28 shrink-0 overflow-hidden rounded-3xl bg-azur sm:aspect-[4/3] sm:size-auto"><Photo src={p.photo} alt="" sizes="(min-width: 1024px) 350px, (min-width: 640px) 46vw, 112px" className="transition-transform duration-700 ease-sortie group-hover:scale-105" /></span>}
-              <span className={cn("block min-w-0 flex-1", p.photo ? "sm:mt-3.5" : "rounded-3xl bg-azur p-5")}>
-                <span className="block text-[1.3rem] leading-tight font-extrabold tracking-tight [font-variation-settings:'wdth'_88]">{p.nom}</span>
-                <span className="mt-1 block font-semibold">{p.disponible ? prix(p.prix) : "Pas disponible aujourd’hui"}</span>
+              {p.photo && <span className="relative block size-28 shrink-0 overflow-hidden rounded-bloc bg-azur sm:aspect-[4/3] sm:size-auto"><Photo src={p.photo} alt="" sizes="(min-width: 1024px) 350px, (min-width: 640px) 46vw, 112px" className="transition-transform duration-700 ease-sortie group-hover:scale-105" /></span>}
+              <span className={cn("block min-w-0 flex-1", p.photo ? "sm:mt-3.5" : "rounded-bloc bg-azur p-5")}>
+                <span className="block text-[1.3rem] leading-tight font-semibold tracking-tight [font-variation-settings:'wdth'_108]">{p.nom}</span>
+                <span className="mt-1 block font-normal">{p.disponible ? prix(p.prix) : "Pas disponible aujourd’hui"}</span>
                 {a.nombre > 0 && <span className="mt-0.5 block text-[0.95rem] text-taupe">Aimé par {a.bons} clients sur {a.nombre}</span>}
               </span>
             </Link>

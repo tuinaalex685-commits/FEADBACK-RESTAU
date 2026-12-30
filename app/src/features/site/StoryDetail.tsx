@@ -49,7 +49,7 @@ export function StoryDetail({ id }: { id: string }) {
           <div className="mt-8 flex items-center gap-3">
             <Avatar nom={m.nom} src={m.auteur?.avatar} taille="size-13" />
             <p className="flex-1 leading-snug">
-              <NomAuteur auteur={m.auteur} nom={m.nom} className="text-lg font-extrabold" />
+              <NomAuteur auteur={m.auteur} nom={m.nom} className="text-lg font-semibold" />
               <span className="flex flex-wrap gap-x-2.5 text-[0.92rem]"><VisiteVerifiee clair /> {ilYa(m.story.creeLe, maintenant)}</span>
             </p>
             <Coeur type="story" id={m.story.id} likes={m.story.likes} libelle={`la photo de ${m.nom}`} vertical clair />

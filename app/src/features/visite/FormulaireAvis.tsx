@@ -11,7 +11,7 @@ import { cn } from "@/ui/cn";
 
 const TITRES = ["Un mot par plat", "Et la maison\u00a0?", "Racontez"];
 
-export function FormulaireAvis({ jeton, plats, titre, occupe, onPublie }: { jeton: string; plats: Plat[]; titre: RefObject<HTMLHeadingElement | null>; occupe: boolean; onPublie: (pointsGagnes: number) => void }) {
+export function FormulaireAvis({ jeton, plats, titre, onPublie }: { jeton: string; plats: Plat[]; titre: RefObject<HTMLHeadingElement | null>; onPublie: (pointsGagnes: number) => void }) {
   const e = useEtat();
   const moi = e.clients.find((c) => c.id === e.session.clientId);
   const [n, setN] = useState(0);
@@ -52,9 +52,9 @@ export function FormulaireAvis({ jeton, plats, titre, occupe, onPublie }: { jeto
     <form onSubmit={(ev) => { ev.preventDefault(); void suite(); }}>
       <div className="flex items-center gap-3">
         <div aria-hidden className="flex flex-1 gap-1.5">{TITRES.map((t, i) => <span key={t} className={cn("h-2 flex-1 rounded-full transition-colors duration-300", i <= n ? "bg-bleu" : "bg-filet")} />)}</div>
-        <p className="font-bold">Étape {n + 1} sur 3</p>
+        <p className="font-medium">Étape {n + 1} sur 3</p>
       </div>
-      <h1 ref={titre} tabIndex={-1} className="titre-pub mt-6 text-[clamp(2.8rem,13vw,5.5rem)] leading-[0.88] outline-none">{TITRES[n]}</h1>
+      <h1 ref={titre} tabIndex={-1} className="titre-pub mt-6 text-[clamp(2.8rem,13vw,5.5rem)] leading-[1] outline-none">{TITRES[n]}</h1>
 
       {n === 0 && (
         <ul className="mt-8 grid gap-9">
@@ -75,7 +75,7 @@ export function FormulaireAvis({ jeton, plats, titre, occupe, onPublie }: { jeto
           <Mots legende="Le service" valeur={service} onChange={setService} />
           <Mots legende="Le repas dans l’ensemble" valeur={globale} onChange={setGlobale} />
           <fieldset>
-            <legend className="mb-2.5 text-xl font-extrabold">Vous le conseillez à un ami&nbsp;?</legend>
+            <legend className="mb-2.5 text-xl font-semibold">Vous le conseillez à un ami&nbsp;?</legend>
             <div className="flex gap-2">
               {([[true, "Oui"], [false, "Non"]] as const).map(([v, mot]) => <label key={mot} className={cn(choix, "min-w-24")}><input type="radio" name="recommande" className="sr-only" checked={recommande === v} onChange={() => setRecommande(v)} />{mot}</label>)}
             </div>
@@ -93,7 +93,7 @@ export function FormulaireAvis({ jeton, plats, titre, occupe, onPublie }: { jeto
             )}
           </Zone>
           <div>
-            <p className="mb-2 text-lg font-bold">Des photos&nbsp;?</p>
+            <p className="mb-2 text-lg font-medium">Des photos&nbsp;?</p>
             <ChoixPhotos photos={photos} onChange={setPhotos} label="Ajouter" />
           </div>
           {moi ? <p className="text-lg">Publié sous le nom <strong>{moi.nomAffichage}</strong>.</p> : <Ligne label="Votre prénom" aide="Laissez vide pour rester anonyme." value={pseudo} onChange={(ev) => setPseudo(ev.target.value)} maxLength={30} autoComplete="given-name" />}
@@ -103,8 +103,8 @@ export function FormulaireAvis({ jeton, plats, titre, occupe, onPublie }: { jeto
       <div className="mt-10 grid gap-4">
         <Erreur>{erreur}</Erreur>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={envoi || occupe} className={cn(bouton, "grow bg-bleu text-white sm:grow-0 sm:px-12")}>{n < 2 ? "Continuer" : "Publier mon avis"}</button>
-          {n > 0 && <button type="button" onClick={() => { setErreur(""); setN(n - 1); }} className="min-h-13 cursor-pointer px-3 font-bold underline">Étape précédente</button>}
+          <button type="submit" disabled={envoi} className={cn(bouton, "grow bg-bleu text-white sm:grow-0 sm:px-12")}>{n < 2 ? "Continuer" : "Publier mon avis"}</button>
+          {n > 0 && <button type="button" onClick={() => { setErreur(""); setN(n - 1); }} className="min-h-13 cursor-pointer px-3 font-medium underline">Étape précédente</button>}
         </div>
         <p className="text-taupe">{n < 2 ? "Vous pouvez laisser une ligne vide." : <>En publiant, vous acceptez les <Link href="/regles" target="_blank">règles des avis</Link>.</>}</p>
       </div>

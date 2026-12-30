@@ -39,19 +39,19 @@ export default async function Page({ params }: PageProps<"/restaurants/[ville]">
   return (
     <>
       {toutReel(v.restaurants) && <Structure noeuds={[listeRestaurants(absolu, v.restaurants), filAriane(absolu, [["Restaurants", "/restaurants"], [v.nom, `/restaurants/${v.slug}`]])]} />}
-      <Titre fond="bg-orange text-nuit" phrase={`${v.resume}. Menus saisis par les restaurants, avis de ceux qui y ont mangé.`}><span className="block text-[0.62em] leading-[0.95] break-words">Restaurants à {v.nom}</span></Titre>
+      <Titre photo="/ambiance/table.jpg" phrase={`${v.resume}. Menus saisis par les restaurants, avis de ceux qui y ont mangé.`}>Restaurants à {v.nom}</Titre>
       <section aria-label={`Les restaurants de ${v.nom}`} className={cn(cadre, "py-12 lg:py-18")}>
         <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{tourDeRole(v.restaurants, maintenant, v.restaurants.length).map((r, i) => <li key={r.id}><CarteRestaurant r={enCarte(r, maintenant)} priority={i < 2} /></li>)}</ul>
       </section>
       {v.ici.length > 0 && (
         <section aria-labelledby="t-prix" className="bg-azur py-14 lg:py-20">
           <div className={cadre}>
-            <h2 id="t-prix" className="titre-pub text-[clamp(2.7rem,10vw,6rem)] leading-[0.9]">Les repas et leurs prix</h2>
+            <h2 id="t-prix" className="titre-pub text-[clamp(2.2rem,8.5vw,4.2rem)] leading-[1.02]">Les repas et leurs prix</h2>
             <ul className="mt-8 gap-x-12 lg:columns-2">
               {v.ici.slice(0, MAX_REPAS).map((p) => (
                 <li key={p.id} className="break-inside-avoid border-b border-nuit/20"><Link href={`/r/${p.restaurant.slug}/${p.slug}`} className="flex min-h-14 items-baseline justify-between gap-5 py-3 no-underline hover:underline">
-                  <span><span className="block text-lg leading-tight font-extrabold">{p.nom}</span><span className="block text-[0.95rem]">{p.restaurant.nom}</span></span>
-                  <span className="chiffres shrink-0 font-extrabold">{p.disponible ? prix(p.prix) : "Pas aujourd’hui"}</span>
+                  <span><span className="block text-lg leading-tight font-semibold">{p.nom}</span><span className="block text-[0.95rem]">{p.restaurant.nom}</span></span>
+                  <span className="chiffres shrink-0 font-semibold">{p.disponible ? prix(p.prix) : "Pas aujourd’hui"}</span>
                 </Link></li>
               ))}
             </ul>

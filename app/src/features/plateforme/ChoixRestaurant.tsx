@@ -11,7 +11,7 @@ export function ChoixRestaurant({ base, choisi, restaurants }: { base: string; c
   return (
     <label className="block max-w-sm text-nuit">
       <span className="sr-only">Choisir un restaurant</span>
-      <select value={choisi ?? ""} aria-busy={attente} onChange={(e) => { const v = e.target.value; aller(() => router.push(v ? `${base}?restaurant=${v}` : base, { scroll: false })); }} className={cn("min-h-13 w-full cursor-pointer rounded-full border-2 border-nuit bg-white px-4 font-bold text-ellipsis transition-opacity", attente && "opacity-60")}>
+      <select value={choisi ?? ""} aria-busy={attente} onChange={(e) => { const v = e.target.value; aller(() => router.push(v ? `${base}?restaurant=${v}` : base, { scroll: false })); }} className={cn("min-h-13 w-full cursor-pointer rounded-full border border-nuit/40 bg-white px-5 text-ellipsis transition-opacity", attente && "opacity-60")}>
         <option value="">Tous les restaurants</option>
         {restaurants.map((r) => <option key={r.slug} value={r.slug}>{r.nom}</option>)}
       </select>

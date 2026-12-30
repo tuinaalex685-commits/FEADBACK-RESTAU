@@ -39,7 +39,7 @@ export function Coeur({ type, id, likes, libelle, vertical, clair, className }: 
         </AnimatePresence>
         <IconCoeur plein={aime} size={vertical ? 26 : 22} strokeWidth={2} className={cn("transition-transform duration-300 ease-sortie", aime && "scale-110", aime && (clair ? "text-[#ff5c72]" : "text-coeur"))} />
       </span>
-      <span className="chiffres text-[0.85rem] font-bold">{likes.length}</span>
+      <span className="chiffres text-[0.85rem] font-medium">{likes.length}</span>
     </button>
   );
 }
