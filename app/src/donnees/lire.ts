@@ -1,4 +1,5 @@
 import "server-only";
+import { horairesSurs, photoSure } from "@/domain/confiance";
 import type { CreditPhoto, Horaire, Note } from "@/domain/types";
 
 /**
@@ -29,7 +30,7 @@ export async function listerRestaurants(): Promise<RestaurantListe[]> {
   });
   return lignes.map(({ plats, ...r }) => {
     const p = plats.map((x) => x.prix);
-    return { ...r, nbPlats: p.length, prix: p.length ? { min: Math.min(...p), max: Math.max(...p) } : null };
+    return { ...r, horaires: horairesSurs(r.horaires), photo: photoSure(r.photo), nbPlats: p.length, prix: p.length ? { min: Math.min(...p), max: Math.max(...p) } : null };
   });
 }
 
@@ -66,9 +67,11 @@ export async function lireProfil(slug: string): Promise<Profil | null> {
   ]);
   const aime = new Map(appreciations.map((a) => [a.plat_id, a]));
   const nomPlat = new Map(plats.map((p) => [p.id, p.nom]));
-  const auMenu = plats.filter((p) => !p.retire_le).map((p) => ({ ...p, aime: aime.get(p.id) ?? null }));
+  const auMenu = plats.filter((p) => !p.retire_le).map((p) => ({ ...p, photo: photoSure(p.photo), aime: aime.get(p.id) ?? null }));
   return {
     ...r,
+    horaires: horairesSurs(r.horaires),
+    photo: photoSure(r.photo),
     menu: categories.map((c) => ({ ...c, plats: auMenu.filter((p) => p.categorie_id === c.id) })).filter((c) => c.plats.length),
     recompenses,
     avis: avis.map((a) => ({

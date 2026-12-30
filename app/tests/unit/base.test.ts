@@ -85,6 +85,14 @@ describe("menu et prix", () => {
     await expect(lire(GERANT_A, "update restaurants set valide_le = now() where id = $1", [A])).rejects.toThrow(/permission denied/);
     await expect(lire(GERANT_A, "update abonnements set paye_jusquau = '2099-01-01'")).rejects.toThrow(/permission denied/);
   });
+  it("la base refuse des horaires ou une photo qui casseraient les pages communes", async () => {
+    const horaires = "update restaurants set horaires = $1 where id = '" + A + "' returning id";
+    for (const h of [{}, [null], [{ jour: 9, ferme: true }], [{ jour: 1 }], [{ jour: 1, ouverture: 5, fermeture: null }], [{ jour: 1, ferme: "oui" }]])
+      await expect(lire(GERANT_A, horaires, [JSON.stringify(h)])).rejects.toThrow(/horaires_valides/);
+    expect(await lire(GERANT_A, horaires, [JSON.stringify([{ jour: 1, ouverture: "11:00", fermeture: "23:00" }, { jour: 2, ferme: true }])])).toHaveLength(1);
+    await expect(lire(GERANT_A, "update restaurants set photo = 'https://pirate.test/a.jpg'")).rejects.toThrow(/photo_interne/);
+    await expect(lire(GERANT_A, "update plats set photo = '//pirate.test/a.jpg'")).rejects.toThrow(/photo_interne/);
+  });
   it("un visiteur et un client ne modifient rien", async () => {
     await expect(lire(null, "update plats set prix = 1")).rejects.toThrow(/permission denied/);
     expect(await lire(AWA, "update plats set prix = 1 returning id")).toEqual([]);

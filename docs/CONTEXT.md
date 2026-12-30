@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-30, étape 2 en cours (pages publiques)
 - Nouvelle orientation : plateforme multi-restaurants (décisions D-32 à D-40 dans [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md)).
 - **Étape 1, base : installée en ligne et vérifiée** (lecture publique seule, tables privées fermées). Migrations dans `app/supabase/migrations/`, tests d'intrusion dans `app/tests/unit/base.test.ts`.
 - **Étape 2, faite en partie** : `/restaurants` et `/r/{slug}` (menu et prix en premier) lisent la base par `app/src/donnees/lire.ts`. Exemples : `app/supabase/exemples.sql`.
-- **PAS ENCORE installés en ligne** : la migration `20261230120300_appreciations` et les exemples. Sans eux, la liste est vide et les profils n'existent pas.
+- **PAS ENCORE installés en ligne** : les migrations `20261230120300_appreciations` et `20261230120400_valeurs_sures`, et les exemples. Sans eux, la liste est vide et les profils n'existent pas.
 - L'accueil, Commentaires, Story, Repas, QR, compte et équipe lisent toujours les données du navigateur (`app/src/magasin/`).
 
 ## Principes de la base
@@ -37,4 +37,4 @@ Création de compte, publication Story Time, cœurs, signalement privé, contest
 - Next 16 : lire `app/node_modules/next/dist/docs/` avant d'utiliser une API Next.
 
 ## Tests exécutés (30/12)
-Vitest 52/52 · types et lint OK · Playwright : plateforme 14/14 (ordinateur et Android), anciens parcours 22 OK et 1 ignoré (ordinateur). iPhone non relancé. Les tests navigateur utilisent une base jetable (`tests/e2e/base-locale.mjs`).
+Vitest 55/55 · types et lint OK · Playwright : plateforme 14/14 (ordinateur et Android), anciens parcours 22 OK et 1 ignoré (ordinateur). iPhone non relancé. Les tests navigateur utilisent une base jetable (`tests/e2e/base-locale.mjs`).
