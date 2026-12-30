@@ -8,7 +8,9 @@ import { ProfilRestaurant } from "@/features/plateforme/ProfilRestaurant";
 import { Structure } from "@/features/plateforme/Structure";
 import { absolu, fiche } from "@/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+/** Aucune page fabriquée d'avance : chacune l'est à sa première visite, puis reste prête. */
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: PageProps<"/r/[slug]">): Promise<Metadata> {
   const r = await lireProfil((await params).slug);

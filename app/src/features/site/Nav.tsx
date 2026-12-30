@@ -8,6 +8,7 @@ import { useEtat, useMaintenant } from "@/magasin/magasin";
 import { cn } from "@/ui/cn";
 import { IconAssiette, IconBulle, IconCroix, IconItineraire, IconLoupe, IconMenu, IconPhoto, IconProfil, IconTicket } from "@/ui/icons";
 import { bouton } from "./base";
+import { Progression } from "./Progression";
 import { etatOuverture, lienItineraire, lienWhatsApp } from "./format";
 import { RUBRIQUES, RUBRIQUES_SALLE, type Rubriques } from "./rubriques";
 
@@ -28,7 +29,7 @@ export function Nav({ salle }: { salle?: boolean }) {
   const actif = rubriques.findIndex((r) => chemin.startsWith(r.href) || (r.href === "/restaurants" && chemin.startsWith("/r/")));
 
   // Blanc partout ; sur les photos plein écran de Story Time, il se fond dans le bleu nuit.
-  const sombre = chemin === "/story";
+  const sombre = chemin.startsWith("/story");
 
   // L'en-tête se range quand on descend et revient dès qu'on remonte.
   const { scrollY } = useScroll();
@@ -61,6 +62,7 @@ export function Nav({ salle }: { salle?: boolean }) {
 
   return (
     <>
+      <Progression />
       <a href="#contenu" className="sr-only z-[90] rounded-full bg-jaune px-5 py-3 font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Aller au contenu</a>
       <header data-cache={cache && !menu} style={{ viewTransitionName: "en-tete" }} className={cn("fixed inset-x-0 top-0 z-50 transition-[transform,background-color,color] duration-500 ease-sortie data-[cache=true]:-translate-y-full focus-within:translate-y-0!", sombre ? "bg-nuit text-white" : "bg-white text-nuit")}>
         <div className="mx-auto flex h-16 max-w-[96rem] items-center justify-between gap-4 pr-2.5 pl-5 lg:px-10">

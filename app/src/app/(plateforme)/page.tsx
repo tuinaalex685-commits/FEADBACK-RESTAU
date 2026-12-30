@@ -15,7 +15,7 @@ import { absolu, fiche } from "@/site";
 import { cn } from "@/ui/cn";
 import { IconLoupe } from "@/ui/icons";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 const section = "py-12 lg:py-16";
 const EN_AVANT = 6, VITRINE = 4;
 const entete = "flex flex-wrap items-end justify-between gap-x-8 gap-y-4";
@@ -45,7 +45,7 @@ export default async function Page() {
           <div className="min-w-0">
             <h1 className={cn(titrePage, "max-w-[15ch]")}>Voyez le plat avant de choisir le restaurant</h1>
             <p className="mt-4 max-w-[42ch] text-[1.08rem] leading-relaxed">Les photos, les prix en francs CFA et les avis de clients servis en salle, au Burkina Faso.</p>
-            <form action="/repas" role="search" className="relative mt-5 max-w-lg">
+            <form action="/repas/recherche" role="search" className="relative mt-5 max-w-lg">
               <label htmlFor="envie" className="sr-only">Une envie de quoi ?</label>
               <IconLoupe size={22} strokeWidth={2.2} className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2" />
               <input id="envie" name="q" type="search" enterKeyHint="search" autoComplete="off" maxLength={60} placeholder="Poulet, tô, alloco…" className="h-15 w-full rounded-full bg-white pr-34 pl-13 text-lg placeholder:text-taupe" />

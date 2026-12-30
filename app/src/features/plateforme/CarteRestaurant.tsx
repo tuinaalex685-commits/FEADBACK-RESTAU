@@ -2,11 +2,13 @@ import Link from "next/link";
 import { ViewTransition } from "react";
 import type { RestaurantListe } from "@/donnees/lire";
 import { Avatar, Photo } from "@/features/site/base";
-import { etatOuverture, pluriel, prix } from "@/features/site/format";
+import { pluriel, prix } from "@/features/site/format";
+import { Ouverture } from "@/features/site/temps";
 import { cn } from "@/ui/cn";
 
-export type RestaurantCarte = Omit<RestaurantListe, "horaires"> & { ouverture: { ouvert: boolean; texte: string } };
-export const enCarte = ({ horaires, ...r }: RestaurantListe, maintenant: string): RestaurantCarte => ({ ...r, ouverture: etatOuverture(horaires, maintenant) });
+/** `page` : l'heure où la page a été fabriquée. */
+export type RestaurantCarte = RestaurantListe & { page: string };
+export const enCarte = (r: RestaurantListe, page: string): RestaurantCarte => ({ ...r, page });
 
 /** Trois assiettes, la photo du restaurant en médaillon : on voit ce qu'on y mange avant d'entrer. */
 export function CarteRestaurant({ r, priority }: { r: RestaurantCarte; priority?: boolean }) {
@@ -21,7 +23,7 @@ export function CarteRestaurant({ r, priority }: { r: RestaurantCarte; priority?
         <span className="min-w-0">
           <span className="block text-[1.2rem] leading-tight font-semibold underline-offset-4 group-hover:underline">{r.nom}</span>
           <span className="mt-1 block text-[0.95rem] leading-snug">{r.quartier}, {r.ville}</span>
-          <span className="mt-0.5 flex items-center gap-2 text-[0.95rem]"><span aria-hidden className={cn("size-2 shrink-0 rounded-full", r.ouverture.ouvert ? "bg-bleu" : "border border-taupe")} />{r.ouverture.texte}</span>
+          <span className="mt-0.5 flex items-center gap-2 text-[0.95rem]"><Ouverture horaires={r.horaires} page={r.page} point /></span>
           {r.prix && <span className="mt-0.5 block text-[0.95rem] text-taupe">{pluriel(r.nbPlats, "repas", "repas")}, de {prix(r.prix.min)} à {prix(r.prix.max)}</span>}
         </span>
       </span>

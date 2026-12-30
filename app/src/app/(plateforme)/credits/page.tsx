@@ -4,7 +4,7 @@ import { lireCredits } from "@/donnees/lire";
 import { cadre, Titre } from "@/features/site/base";
 
 export const metadata: Metadata = { title: "Crédits photos", robots: { index: false, follow: true } };
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function Page() {
   const repas = (await lireCredits()).map((p) => ({ photo: p.photo ?? p.id, nom: p.nom, ...p.credit }));

@@ -12,7 +12,7 @@ import { useAime } from "./aimes";
 export type Vue = {
   id: string; photo: string | null; alt: string; portrait?: boolean;
   auteur: { nom: string; photo: string | null; href?: string };
-  quand?: string; titre: string; prix?: string; texte?: string;
+  quand?: ReactNode; titre: string; prix?: string; texte?: string;
   lien: { href: string; texte: string }; avis: string; partage: string;
 };
 

@@ -11,7 +11,7 @@ import type { CreditPhoto, Horaire, Note } from "@/domain/types";
 const URL_BASE = process.env.SUPABASE_URL ?? "https://qdhqgtbjkabmrhpzliar.supabase.co";
 const CLE_PUBLIABLE = process.env.SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_E2F3zbQkdajOK86ldM6rZw_2wcVBRwe";
 
-async function lire<T>(table: string, filtres: Record<string, string>, fraicheur = 30): Promise<T[]> {
+async function lire<T>(table: string, filtres: Record<string, string>, fraicheur = 60): Promise<T[]> {
   const r = await fetch(`${URL_BASE}/rest/v1/${table}?${new URLSearchParams(filtres)}`, {
     headers: { apikey: CLE_PUBLIABLE },
     next: { revalidate: fraicheur },

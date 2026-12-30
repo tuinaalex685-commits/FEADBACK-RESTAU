@@ -1,18 +1,14 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { PGlite, type Transaction } from "@electric-sql/pglite";
-import { fuzzystrmatch } from "@electric-sql/pglite/contrib/fuzzystrmatch";
-import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
+import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { normaliser } from "@/domain/recherche";
 import { slugVille } from "@/domain/villes";
+import { nouvelleBase, personnes, u } from "./postgres";
 
 /**
  * Les vraies migrations, sur un vrai PostgreSQL embarqué. On agit comme un attaquant qui parle
  * directement à la base : aucun écran, aucun filtre d'interface entre lui et les données.
  */
-const u = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const [A, B, CACHE] = [u(1), u(2), u(3)];
 const [GERANT_A, GERANT_B, AWA, MOUSSA, ADMIN] = [u(11), u(12), u(13), u(14), u(15)];
 const [C_AWA, C_MOUSSA] = [u(21), u(22)];
@@ -23,19 +19,7 @@ const [CADEAU_A, CADEAU_B] = [u(51), u(52)];
 let db: PGlite;
 
 beforeAll(async () => {
-  db = new PGlite({ extensions: { pg_trgm, fuzzystrmatch } });
-  // Ce que Supabase fournit : les rôles, auth.users et auth.uid().
-  await db.exec(`
-    create role anon nologin; create role authenticated nologin;
-    grant usage on schema public to anon, authenticated;
-    alter default privileges in schema public grant all on tables to anon, authenticated;
-    alter default privileges in schema public grant all on functions to anon, authenticated;
-    create schema auth; grant usage on schema auth to anon, authenticated;
-    create table auth.users (id uuid primary key);
-    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
-  `);
-  const dossier = join(process.cwd(), "supabase/migrations");
-  for (const f of readdirSync(dossier).sort()) await db.exec(readFileSync(join(dossier, f), "utf8"));
+  db = await nouvelleBase();
   await db.exec(`
     insert into auth.users values ('${GERANT_A}'), ('${GERANT_B}'), ('${AWA}'), ('${MOUSSA}'), ('${ADMIN}');
     insert into administrateurs values ('${ADMIN}');
@@ -54,14 +38,7 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => db.close());
 
-/** Exécute en tant que cette personne (null = visiteur sans compte), comme le ferait l'API de Supabase. */
-const comme = <T,>(uid: string | null, f: (tx: Transaction) => Promise<T>) =>
-  db.transaction(async (tx) => {
-    await tx.query("select set_config('request.uid', $1, true)", [uid ?? ""]);
-    await tx.exec(`set local role ${uid ? "authenticated" : "anon"}`);
-    return f(tx);
-  }) as Promise<T>;
-const lire = <T = Record<string, unknown>>(uid: string | null, sql: string, p: unknown[] = []) => comme(uid, async (tx) => (await tx.query<T>(sql, p)).rows);
+const lire = personnes(() => db);
 const ticket = async (gerant: string, plats: string[], couverts = 2) =>
   (await lire<{ experience_id: string; numero: number; jeton: string }>(gerant, "select * from creer_ticket('4', $1, $2)", [couverts, JSON.stringify(plats.map((plat_id) => ({ plat_id, quantite: 1 })))]))[0];
 const avis = async (uid: string | null, jeton: string, plat: string, texte = "Très bon") =>
@@ -173,6 +150,7 @@ describe("fidélité", () => {
   it("un seul compte, un solde par restaurant ; les points de A ne paient rien chez B", async () => {
     const [avantA, avantB] = [await solde(A, C_MOUSSA), await solde(B, C_MOUSSA)];
     const t = await ticket(GERANT_A, [POULET_A]);
+    await db.query("update experiences set servie_le = servie_le - interval '1 day' where id = $1", [t.experience_id]); // un autre jour : une fois par jour au plus
     expect((await avis(MOUSSA, t.jeton, POULET_A)).points_gagnes).toBe(10);
     expect(await solde(A, C_MOUSSA)).toBe(avantA + 10);
     expect(await solde(B, C_MOUSSA)).toBe(avantB);

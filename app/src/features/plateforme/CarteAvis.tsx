@@ -2,7 +2,7 @@ import Link from "next/link";
 import { motDe } from "@/domain/appreciations";
 import type { AvisPublic } from "@/donnees/lire";
 import { Avatar, VisiteVerifiee } from "@/features/site/base";
-import { ilYa } from "@/features/site/format";
+import { Quand } from "@/features/site/temps";
 import { cn } from "@/ui/cn";
 import { Aimer } from "./Aimer";
 
@@ -22,7 +22,7 @@ export function CarteAvis({ a, maintenant, situer, className }: { a: AvisPublic;
             </li>
           ))}
         </ul>
-        <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[0.85rem] text-taupe"><time dateTime={a.cree_le}>{ilYa(a.cree_le, maintenant)}</time><VisiteVerifiee />{a.globale && <span>En tout : {motDe(a.globale)}</span>}</p>
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[0.85rem] text-taupe"><Quand iso={a.cree_le} page={maintenant} /><VisiteVerifiee />{a.globale && <span>En tout : {motDe(a.globale)}</span>}</p>
         {a.reponse && (
           <div className="mt-4 flex gap-2.5">
             <Avatar nom={a.restaurant.nom} src={a.restaurant.photo} taille="size-8 text-[0.75rem]" />

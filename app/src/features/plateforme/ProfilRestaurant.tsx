@@ -4,7 +4,8 @@ import { AVIS_MIN, pourcent } from "@/domain/structure";
 import { slugVille } from "@/domain/villes";
 import type { Profil } from "@/donnees/lire";
 import { Avatar, bouton, titrePage } from "@/features/site/base";
-import { etatOuverture, heure, lienItineraire, lienWhatsApp, nomJour, pluriel, prix, telephoneLisible } from "@/features/site/format";
+import { heure, lienItineraire, lienWhatsApp, nomJour, pluriel, prix, telephoneLisible } from "@/features/site/format";
+import { JourSemaine, Ouverture } from "@/features/site/temps";
 import { cn } from "@/ui/cn";
 import { IconBulle, IconFleche, IconGrille, IconItineraire, IconPhoto } from "@/ui/icons";
 import { BandeStory } from "./BandeStory";
@@ -17,7 +18,6 @@ const page = "mx-auto w-full max-w-5xl lg:px-10";
 
 /** Profil public, comme sur les applis de photos : qui c'est, trois chiffres, deux boutons, puis la grille des repas. */
 export function ProfilRestaurant({ r, suivant, maintenant }: { r: Profil; suivant?: RestaurantCarte; maintenant: string }) {
-  const ouverture = etatOuverture(r.horaires, maintenant);
   const whatsapp = r.whatsapp && lienWhatsApp({ whatsapp: r.whatsapp, nom: r.nom });
   const itineraire = r.lat !== null && r.lng !== null ? lienItineraire({ coordonnees: { lat: r.lat, lng: r.lng } }) : null;
   const plats = r.menu.flatMap((c) => c.plats);
@@ -34,7 +34,7 @@ export function ProfilRestaurant({ r, suivant, maintenant }: { r: Profil; suivan
           <ViewTransition name={`resto-${r.slug}`} share="morph" default="none"><span className="block self-start rounded-full ring-4 ring-white"><Avatar nom={r.nom} src={r.photo} taille="size-26 text-[2rem] lg:size-40" /></span></ViewTransition>
           <div className="min-w-0">
             <h1 className={cn(titrePage, "break-words")}>{r.nom}</h1>
-            <p className="mt-1.5">{r.quartier}, <Link href={`/restaurants/${slugVille(r.ville)}`}>{r.ville}</Link>. {ouverture.texte}.</p>
+            <p className="mt-1.5">{r.quartier}, <Link href={`/restaurants/${slugVille(r.ville)}`}>{r.ville}</Link>. <Ouverture horaires={r.horaires} page={maintenant} />.</p>
             <ul className="mt-4 flex justify-center gap-x-8 lg:justify-start">{chiffres.map(([n, nom]) => <li key={nom}><strong className="chiffres block text-[1.25rem] leading-tight font-semibold whitespace-nowrap">{n}</strong> <span className="text-[0.92rem]">{nom}</span></li>)}</ul>
             <p className="mx-auto mt-4 max-w-[46ch] text-[1.05rem] leading-snug lg:mx-0">{r.accroche}</p>
             {r.recommandation.nombre >= AVIS_MIN && <p className="mt-1 font-semibold">Recommandé par {r.recommandation.oui} clients sur {r.recommandation.nombre} ({pourcent(r.recommandation)} %)</p>}
@@ -91,10 +91,10 @@ export function ProfilRestaurant({ r, suivant, maintenant }: { r: Profil; suivan
                 {[1, 2, 3, 4, 5, 6, 0].map((j) => {
                   const h = r.horaires.find((x) => x.jour === j);
                   return (
-                    <div key={j} className={cn("flex min-h-11 items-center justify-between border-b border-filet px-3", j === new Date(maintenant).getUTCDay() && "rounded-[10px] border-0 bg-nuit font-medium text-white")}>
+                    <JourSemaine key={j} jour={j} page={maintenant}>
                       <dt className="first-letter:uppercase">{nomJour(j)}</dt>
                       <dd className="chiffres">{!h || "ferme" in h ? "Fermé" : `${heure(h.ouverture)} à ${heure(h.fermeture)}`}</dd>
-                    </div>
+                    </JourSemaine>
                   );
                 })}
               </dl>

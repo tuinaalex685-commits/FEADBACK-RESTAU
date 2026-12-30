@@ -10,7 +10,7 @@ import { pluriel, prix } from "@/features/site/format";
 import { cn } from "@/ui/cn";
 import { IconFleche } from "@/ui/icons";
 import { Etapes, TitreEtape } from "./Etapes";
-import { adresse } from "./fil";
+import { adresse, adresseListe } from "./fil";
 import { GrilleRepas, type RepasTuile } from "./GrilleRepas";
 
 /** Au-delà, une liste de villes n'est plus un choix d'un geste : les autres passent par la recherche. */
@@ -78,7 +78,7 @@ export function Guide({ villes }: { villes: VilleResumee[] }) {
                       ? <GrilleRepas chez groupes={[{ repas: resultat.repas }]} className="mt-4 grid-cols-3 gap-1.5 lg:grid-cols-6" />
                       : <ul aria-label="Les plats arrivent" aria-busy="true" className="mt-4 grid grid-cols-3 gap-1.5 lg:grid-cols-6">{Array.from({ length: 6 }, (_, i) => <li key={i} className="aspect-[3/4] animate-pulse rounded-[4px] bg-nuit/15 motion-reduce:animate-none" />)}</ul>}
                   <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                    <Link href={adresse("/repas", { ville: ville?.slug })} className={cn(action, "bg-nuit text-white")}>Voir tous les repas<Disque /></Link>
+                    <Link href={adresseListe("/repas", { ville: ville?.slug })} className={cn(action, "bg-nuit text-white")}>Voir tous les repas<Disque /></Link>
                     <button type="button" onClick={() => aller(0)} className="min-h-11 cursor-pointer font-medium underline">Recommencer</button>
                   </div>
                 </>

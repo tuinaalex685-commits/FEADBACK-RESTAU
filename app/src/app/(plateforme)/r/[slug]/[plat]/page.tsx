@@ -8,7 +8,9 @@ import { Structure } from "@/features/plateforme/Structure";
 import { pluriel, prix } from "@/features/site/format";
 import { absolu, fiche } from "@/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+/** Aucune page fabriquée d'avance : chacune l'est à sa première visite, puis reste prête. */
+export const generateStaticParams = () => [];
 
 async function lire(params: PageProps<"/r/[slug]/[plat]">["params"]) {
   const { slug, plat: demande } = await params;

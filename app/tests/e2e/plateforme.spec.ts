@@ -18,6 +18,9 @@ test("trouver un restaurant par sa ville, puis lire son menu et ses prix", async
   await expect(liste).toHaveCount(3);
   await page.getByRole("searchbox").fill("bobo");
   await expect(liste).toHaveCount(1);
+  // La liste a changé de page, le curseur n'a pas bougé : on continue de taper.
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  await expect(page.getByRole("searchbox")).toHaveValue("bobo");
   await liste.getByRole("link").click();
   await expect(page).toHaveURL(/\/r\/la-braise-de-koko$/);
   await expect(page.getByRole("heading", { level: 1, name: "La Braise de Koko" })).toBeVisible();
@@ -109,7 +112,7 @@ test("les repas : la suite, le tri par prix et la recherche vivent dans l'adress
   await page.goto("/repas?ville=bobo-dioulasso&q=poluet&tri=prix");
   await expect(page.getByRole("status").first()).toContainText("à Bobo-Dioulasso");
   await page.getByRole("link", { name: "Toutes les villes" }).click();
-  await expect(page).toHaveURL(/\/repas\?q=poluet&tri=prix$/);
+  await expect(page).toHaveURL(/\/repas\/recherche\?q=poluet&tri=prix$/);
   // Une adresse partagée redonne la même page ; une adresse trafiquée ne casse rien.
   await page.reload();
   await expect(repas.first()).toContainText(/poulet/i);
@@ -156,7 +159,7 @@ test("Story Time : une photo par écran, on glisse, on aime, et c'est gardé", a
 test("une photo touchée sur l'accueil s'ouvre dans Story Time", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("region", { name: "#StoryTime" }).getByRole("listitem").nth(2).getByRole("link").click();
-  await expect(page).toHaveURL(/\/story\?photo=/);
+  await expect(page).toHaveURL(/\/story\/recherche\?photo=/);
   const id = new URL(page.url()).searchParams.get("photo");
   await expect(page.locator(`[id="v-story-${id}"]`)).toBeInViewport({ ratio: 0.9 });
 });
@@ -176,7 +179,7 @@ test("la recherche de l'accueil arrive sur les repas trouvés", async ({ page })
   await page.goto("/");
   await page.getByRole("searchbox").fill("alloco");
   await page.getByRole("button", { name: "Chercher", exact: true }).click();
-  await expect(page).toHaveURL(/\/repas\?q=alloco/);
+  await expect(page).toHaveURL(/\/repas\/recherche\?q=alloco/);
   await expect(page.getByRole("searchbox")).toHaveValue("alloco");
   await expect(page.getByRole("main").getByRole("link", { name: /alloco/i }).first()).toBeVisible();
 });

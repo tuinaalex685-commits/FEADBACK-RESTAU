@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Martian_Mono } from "next/font/google";
+import { ToucherTot } from "@/features/site/ToucherTot";
 import { installation } from "@/installation";
 import { URL_SITE } from "@/site";
 import "./globals.css";
@@ -41,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="fr"
       className={`${archivo.variable} ${martian.variable}`}
     >
-      <body>{children}</body>
+      <body><ToucherTot />{children}</body>
     </html>
   );
 }

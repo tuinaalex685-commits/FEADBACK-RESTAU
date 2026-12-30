@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/ui/cn";
 import { IconCroix, IconLoupe } from "@/ui/icons";
-import { adresse } from "./fil";
+import { adresse, adresseListe } from "./fil";
 
 type Choix = { slug: string; nom: string; ville: string };
 
@@ -44,7 +44,7 @@ export function ChoixRestaurant({ base, choisi, className }: { className?: strin
         {trouves === "panne" ? <p role="status" className="p-4">La connexion a coupé. Réessayez.</p>
           : !trouves ? <p role="status" className="p-4">On cherche…</p>
           : !trouves.length ? <p role="status" className="p-4">Aucun restaurant à ce nom.</p>
-          : <ul className="max-h-72 divide-y divide-filet overflow-y-auto">{trouves.map((r) => <li key={r.slug}><Link href={adresse(base, { restaurant: r.slug })} scroll={false} onClick={fermer} className="block px-4 py-3 no-underline -outline-offset-4 hover:bg-azur"><span className="block leading-tight font-medium">{r.nom}</span><span className="block text-[0.9rem] text-taupe">{r.ville}</span></Link></li>)}</ul>}
+          : <ul className="max-h-72 divide-y divide-filet overflow-y-auto">{trouves.map((r) => <li key={r.slug}><Link href={adresseListe(base, { restaurant: r.slug })} scroll={false} onClick={fermer} className="block px-4 py-3 no-underline -outline-offset-4 hover:bg-azur"><span className="block leading-tight font-medium">{r.nom}</span><span className="block text-[0.9rem] text-taupe">{r.ville}</span></Link></li>)}</ul>}
       </div>
     </div>
   );
