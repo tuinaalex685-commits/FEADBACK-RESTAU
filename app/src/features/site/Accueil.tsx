@@ -11,7 +11,7 @@ import { commentaires, moments } from "./lecture";
 import { GrandsRepas } from "@/features/plateforme/GrandsRepas";
 import { proportions } from "@/demo/gens";
 
-const grand = "titre-pub text-[clamp(2.3rem,9.5vw,5rem)] leading-[1]";
+const grand = "titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05]";
 
 export function Accueil() {
   const e = useEtat();
@@ -24,7 +24,7 @@ export function Accueil() {
   const ouverture = etatOuverture(restaurant.horaires, useMaintenant());
   return (
     <>
-      <Titre photo={e.plats.find((p) => p.photo)?.photo ?? undefined} phrase={restaurant.accroche} suite={<div className="mt-7 flex flex-wrap gap-2.5"><Link href="/salle/repas" className={cn(action, "bg-white text-nuit")}>Voir les repas<Disque /></Link><Link href="/salle/commentaires" className={cn(bouton, "border border-white/70 text-white")}>Lire les commentaires</Link></div>}>{restaurant.nom}</Titre>
+      <Titre photo={e.plats.find((p) => p.photo)?.photo ?? undefined} phrase={restaurant.accroche} suite={<div className="mt-7 flex flex-wrap gap-2.5"><Link href="/salle/repas" className={cn(action, "bg-nuit text-white")}>Voir les repas<Disque /></Link><Link href="/salle/commentaires" className={cn(bouton, "border border-nuit/60 text-nuit")}>Lire les commentaires</Link></div>}>{restaurant.nom}</Titre>
 
       <section className={cn(cadre, "py-18 lg:py-28")}>
         <h2 className={grand}>Ce que la salle redemande</h2>

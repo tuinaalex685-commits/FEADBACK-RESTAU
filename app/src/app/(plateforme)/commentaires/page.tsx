@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: PageProps<"/commentaires">)
   const maintenant = new Date().toISOString();
   return (
     <>
-      <Titre photo="/demo/gens/17599352.jpg" phrase="Tous écrits après un repas servi en salle. Un restaurant peut répondre, il ne peut rien effacer.">Ça parle à table</Titre>
+      <Titre ton="jaune" photo="/demo/gens/17599352.jpg" phrase="Tous écrits après un repas servi en salle. Un restaurant peut répondre, il ne peut rien effacer.">Ça parle à table</Titre>
       <section aria-label="Commentaires" className={cn(cadre, "grid gap-x-16 pb-16 lg:grid-cols-[16rem_minmax(0,1fr)] lg:pt-6")}>
         <div className="sticky top-0 z-10 -mx-5 bg-white px-5 py-3 lg:top-28 lg:mx-0 lg:self-start lg:px-0 lg:py-6"><ChoixRestaurant base={BASE} choisi={restaurant?.slug} restaurants={restaurants} /></div>
         <div className="max-w-2xl">

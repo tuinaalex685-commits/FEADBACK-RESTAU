@@ -5,17 +5,20 @@ import { organisation, site } from "@/domain/structure";
 import { parVille } from "@/domain/villes";
 import { lireAvis, lireStories, listerRepas, listerRestaurants } from "@/donnees/lire";
 import { BandeStory } from "@/features/plateforme/BandeStory";
-import { enCarte } from "@/features/plateforme/CarteRestaurant";
-import { GrandsRepas } from "@/features/plateforme/GrandsRepas";
+import { CarteAvis } from "@/features/plateforme/CarteAvis";
+import { CarteRestaurant, enCarte } from "@/features/plateforme/CarteRestaurant";
+import { Guide } from "@/features/plateforme/Guide";
 import { Structure } from "@/features/plateforme/Structure";
-import { Tables } from "@/features/plateforme/Tables";
-import { action, bouton, cadre, Disque, Photo, Titre } from "@/features/site/base";
-import { pluriel, prix } from "@/features/site/format";
+import { Vitrine, type PlatVitrine } from "@/features/plateforme/Vitrine";
+import { action, cadre, Disque, grand, titrePage } from "@/features/site/base";
+import { prix } from "@/features/site/format";
 import { absolu, fiche, toutReel } from "@/site";
 import { cn } from "@/ui/cn";
+import { IconLoupe } from "@/ui/icons";
 
 export const dynamic = "force-dynamic";
-const grand = "titre-pub text-[clamp(2.3rem,9.5vw,5rem)] leading-[1.02]";
+const section = "py-12 lg:py-16";
+const entete = "flex flex-wrap items-end justify-between gap-x-8 gap-y-4";
 
 export async function generateMetadata(): Promise<Metadata> {
   return fiche({ titre: "TablePulse : restaurants du Burkina Faso, menus, prix et avis vérifiés", description: "Où manger à Ouagadougou et au Burkina Faso ? Les menus, les prix en francs CFA et les avis de clients qui ont vraiment mangé sur place.", chemin: "/", indexer: toutReel(await listerRestaurants()) });
@@ -24,81 +27,81 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
   const maintenant = new Date().toISOString();
   const [tous, repas, avis, stories] = await Promise.all([listerRestaurants(), listerRepas(), lireAvis({ limite: 30 }), lireStories({ limite: 30 })]);
-  // Chaque restaurant présente sa plus grande assiette (la plus chère en photo) : ils ne sont pas comparés entre eux.
-  const vedettes = tourDeRole(tous, maintenant, 5).flatMap((r) => {
-    const p = repas.filter((x) => x.restaurant.slug === r.slug && x.disponible && x.photo && x.photo !== r.photo).sort((a, b) => b.prix - a.prix)[0];
-    return p ? [{ href: `/r/${r.slug}/${p.slug}`, nom: p.nom, sous: `${r.nom}, ${r.ville}`, prix: prix(p.prix), photo: p.photo!, passage: `plat-${r.slug}-${p.slug}` }] : [];
+  // Du plus cher au moins cher : l'avis d'une table parle d'abord du plat principal, pas de l'accompagnement.
+  const enPhoto = repas.filter((p) => p.photo && p.disponible).sort((a, b) => b.prix - a.prix);
+  // Chaque restaurant montre un plat, avec l'avis d'un client qui a aimé ce plat précis quand il y en a un.
+  const vitrine = tourDeRole(tous, maintenant, 4).flatMap((r): PlatVitrine[] => {
+    const ici = enPhoto.filter((p) => p.restaurant.slug === r.slug);
+    const a = avis.find((x) => x.restaurant.slug === r.slug && x.commentaire.length < 150 && x.plats.some((c) => (c.note ?? 0) >= 4 && ici.some((p) => p.slug === c.slug)));
+    const p = ici.find((x) => a?.plats.some((c) => c.slug === x.slug && (c.note ?? 0) >= 4)) ?? ici[0];
+    return p ? [{ href: `/r/${r.slug}/${p.slug}`, nom: p.nom, prix: prix(p.prix), photo: p.photo!, chez: `${r.nom}, ${r.ville}`, avis: a && { nom: a.nom, avatar: a.avatar, texte: a.commentaire } }] : [];
   });
-  // La plus courte d'abord : c'est elle qui s'affiche en très grand. Un avis par restaurant.
-  const paroles = unParRestaurant(avis, 3).sort((a, b) => a.commentaire.length - b.commentaire.length);
   return (
     <>
       <Structure noeuds={[organisation(absolu), site(absolu)]} />
-      {tous.length > 0
-        ? <Tables restaurants={tourDeRole(tous, maintenant, 6).map((r) => enCarte(r, maintenant))} />
-        : <Titre photo="/ambiance/table.jpg" phrase="Les premières tables arrivent bientôt.">Les tables du Burkina, racontées par ceux qui y ont mangé</Titre>}
-
-      {vedettes.length > 0 && (
-        <section aria-labelledby="t-repas" className={cn(cadre, "py-20 lg:py-36")}>
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-6 lg:mb-16">
-            <h2 id="t-repas" className={cn(grand, "max-w-[12ch]")}>Les grandes assiettes</h2>
-            <Link href="/repas" className={cn(action, "bg-nuit text-white")}>Voir tous les repas<Disque /></Link>
+      <header className="overflow-clip bg-jaune text-nuit">
+        <div className={cn(cadre, "grid items-center gap-x-14 gap-y-8 pt-22 pb-9 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:pt-24 lg:pb-10")}>
+          <div className="min-w-0">
+            <h1 className={cn(titrePage, "max-w-[15ch]")}>Voyez le plat avant de choisir le restaurant</h1>
+            <p className="mt-4 max-w-[42ch] text-[1.08rem] leading-relaxed">Les photos, les prix en francs CFA et les avis de clients servis en salle, au Burkina Faso.</p>
+            <form action="/repas" role="search" className="relative mt-5 max-w-lg">
+              <label htmlFor="envie" className="sr-only">Une envie de quoi ?</label>
+              <IconLoupe size={22} strokeWidth={2.2} className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2" />
+              <input id="envie" name="q" type="search" enterKeyHint="search" autoComplete="off" maxLength={60} placeholder="Poulet, tô, alloco…" className="h-15 w-full rounded-full bg-white pr-34 pl-13 text-lg placeholder:text-taupe" />
+              <button type="submit" className="absolute top-1.5 right-1.5 h-12 cursor-pointer rounded-full bg-nuit px-6 font-medium text-white transition-colors hover:bg-bleu active:scale-95">Chercher</button>
+            </form>
+            {tous.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-4">Ou par ville : {parVille(tous).map((v) => <Link key={v.slug} href={`/restaurants/${v.slug}`} className="inline-flex min-h-11 items-center font-semibold">{v.nom}</Link>)}</p>}
           </div>
-          <GrandsRepas repas={vedettes} />
-        </section>
-      )}
+          {vitrine.length > 0 && <Vitrine plats={vitrine} />}
+        </div>
+      </header>
 
-      {paroles.length > 0 && (
-        <section aria-labelledby="t-avis" className="bg-jaune py-20 lg:py-36">
-          <div className={cadre}>
-            <h2 id="t-avis" className={grand}>Ça parle à table</h2>
-            <p className="mt-5 max-w-[46ch] text-lg leading-relaxed">Chaque avis part du QR d’un ticket servi en salle.</p>
-            <ul className="mt-12 grid gap-x-14 gap-y-12 lg:mt-20 lg:grid-cols-2">
-              {paroles.map((a, i) => (
-                <li key={a.id} className={cn("border-t border-nuit/30 pt-6", i === 0 && "lg:col-span-2")}>
-                  <blockquote className={cn("titre-pub leading-[1.18]", i === 0 ? "max-w-[24ch] text-[clamp(1.75rem,7vw,3.6rem)]" : "text-[1.45rem] tracking-tight lg:text-[1.8rem]")}>« {a.commentaire} »</blockquote>
-                  <p className="mt-5">{a.nom}, chez <Link href={`/r/${a.restaurant.slug}`} className="inline-flex min-h-11 items-center font-medium underline">{a.restaurant.nom}</Link></p>
-                </li>
-              ))}
-            </ul>
-            <Link href="/commentaires" className={cn(bouton, "mt-12 bg-nuit text-white hover:bg-white hover:text-nuit")}>Lire tous les commentaires</Link>
+      {repas.length > 0 && <Guide repas={repas} />}
+
+      <section aria-labelledby="t-restos" className={cn("bg-azur", section)}>
+        <div className={cadre}>
+          <div className={entete}>
+            <div><h2 id="t-restos" className={grand}>On va où ?</h2><p className="mt-2">{tous.length ? "Entrez, regardez les assiettes, lisez les avis." : "Les premières tables arrivent bientôt."}</p></div>
+            {tous.length > 0 && <Link href="/restaurants" className={cn(action, "bg-bleu text-white")}>Voir les restaurants<Disque /></Link>}
           </div>
-        </section>
-      )}
-
-      {stories.length > 0 && (
-        <section aria-labelledby="t-story" className="overflow-clip bg-nuit py-18 text-white lg:py-28">
-          <div className={cn(cadre, "flex flex-wrap items-end justify-between gap-6")}>
-            <h2 id="t-story" className={grand}>#StoryTime</h2>
-            <Link href="/story" className={cn(action, "bg-white text-nuit")}>Voir les photos<Disque /></Link>
-          </div>
-          <BandeStory stories={unParRestaurant(stories, 9)} situer />
-        </section>
-      )}
-
-      {tous.length > 0 && (
-        <section aria-labelledby="t-villes" className={cn(cadre, "py-20 lg:py-36")}>
-          <h2 id="t-villes" className={grand}>Où êtes-vous ?</h2>
-          <ul className="mt-10 border-t border-filet">
-            {parVille(tous).map((v) => <li key={v.slug} className="border-b border-filet"><Link href={`/restaurants/${v.slug}`} className="group flex items-center justify-between gap-6 py-6 no-underline lg:py-9">
-              <span className="titre-pub text-[clamp(1.7rem,7.5vw,3.4rem)] leading-[1.05] transition-transform duration-500 ease-sortie group-hover:translate-x-4">{v.nom}</span>
-              <span className="shrink-0 text-taupe">{pluriel(v.restaurants.length, "restaurant")}</span>
-            </Link></li>)}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="t-mot" className="relative isolate flex min-h-[80svh] flex-col justify-end overflow-clip bg-nuit text-white">
-        <span className="absolute inset-0 -z-20"><Photo src="/ambiance/table.jpg" alt="" sizes="100vw" /></span>
-        <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-nuit via-nuit/60 to-nuit/20" />
-        <div className={cn(cadre, "grid items-end gap-8 py-14 lg:grid-cols-[1fr_auto] lg:py-24")}>
-          <div>
-            <h2 id="t-mot" className={grand}>À vous la parole</h2>
-            <p className="mt-5 max-w-[42ch] text-lg leading-relaxed">À la fin du repas, scannez le QR de votre ticket. Un mot par plat suffit, sans créer de compte.</p>
-          </div>
-          <Link href="/avis" className={cn(action, "w-fit bg-white text-nuit")}>Donner mon avis<Disque /></Link>
+          <ul className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{tourDeRole(tous, maintenant, 6).map((r) => <li key={r.id}><CarteRestaurant r={enCarte(r, maintenant)} /></li>)}</ul>
         </div>
       </section>
+
+      {stories.length > 0 && (
+        <section aria-labelledby="t-story" className={cn("overflow-clip bg-nuit text-white", section)}>
+          <div className={cn(cadre, entete)}>
+            <div><h2 id="t-story" className={grand}>#StoryTime</h2><p className="mt-2">Des photos prises à table. Glissez, aimez, allez-y manger.</p></div>
+            <Link href="/story" className={cn(action, "bg-white text-nuit")}>Voir les photos<Disque /></Link>
+          </div>
+          <BandeStory stories={unParRestaurant(stories, 10)} className="mt-7 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 [scrollbar-width:none] lg:scroll-px-[max(2.5rem,calc((100vw-75rem)/2))] lg:px-[max(2.5rem,calc((100vw-75rem)/2))] [&>li]:w-40 [&>li]:shrink-0 [&>li]:snap-start lg:[&>li]:w-50" />
+        </section>
+      )}
+
+      {avis.length > 0 && (
+        <section aria-labelledby="t-avis" className={cn("bg-jaune", section)}>
+          <div className={cadre}>
+            <div className={entete}>
+              <div><h2 id="t-avis" className={grand}>Ça parle à table</h2><p className="mt-2">Chaque avis part du QR d’un ticket servi en salle.</p></div>
+              <Link href="/commentaires" className={cn(action, "bg-nuit text-white [--color-jaune:var(--color-orange)]")}>Lire les commentaires<Disque /></Link>
+            </div>
+            <ul className="mt-7 grid items-start gap-5 lg:grid-cols-3">{unParRestaurant(avis, 3).map((a) => <li key={a.id} className="rounded-[18px] bg-white px-4"><CarteAvis a={a} maintenant={maintenant} situer /></li>)}</ul>
+          </div>
+        </section>
+      )}
+
+      <div className="grid lg:grid-cols-2">
+        {([
+          ["Vous venez de manger ?", "Le QR de votre ticket ouvre votre avis. Un mot par plat suffit, sans créer de compte.", "/avis", "Essayer en trois gestes", "bg-bleu text-white", "bg-white text-nuit"],
+          ["Vous tenez un restaurant ?", "Une page à votre nom : votre menu, vos prix, vos photos, et les avis de clients qui ont mangé chez vous.", "/a-propos", "Comprendre TablePulse", "bg-orange text-nuit", "bg-nuit text-white"],
+        ] as const).map(([titre, texte, href, libelle, fond, teinte]) => (
+          <section key={href} className={cn("flex flex-col items-start px-5 py-12 lg:px-14 lg:py-16", fond)}>
+            <h2 className={grand}>{titre}</h2>
+            <p className="mt-3 mb-6 max-w-[40ch] text-[1.05rem]">{texte}</p>
+            <Link href={href} className={cn(action, "mt-auto", teinte)}>{libelle}<Disque /></Link>
+          </section>
+        ))}
+      </div>
     </>
   );
 }

@@ -29,7 +29,7 @@ export function Repas() {
     <>
       <header className="bg-nuit text-white">
         <div className={cn(cadre, "pt-28 pb-10 lg:pt-40 lg:pb-14")}>
-          <h1 className="titre-pub text-[clamp(2.6rem,11vw,6rem)] leading-[1]">On mange quoi ?</h1>
+          <h1 className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05]">On mange quoi ?</h1>
           <form role="search" onSubmit={(ev) => { ev.preventDefault(); champ.current?.blur(); }} className="relative mt-8 max-w-2xl">
             <label htmlFor="chercher" className="sr-only">Chercher un repas</label>
             <IconLoupe size={24} strokeWidth={2.2} className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2" />

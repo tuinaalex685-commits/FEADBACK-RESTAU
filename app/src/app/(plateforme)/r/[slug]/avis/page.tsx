@@ -42,7 +42,7 @@ export default async function Page(props: PageProps<"/r/[slug]/avis">) {
   return (
     <>
       {!r.exemple && <Structure noeuds={[restaurant(absolu, r, { avis }), filAriane(absolu, [["Restaurants", "/restaurants"], [r.ville, `/restaurants/${slugVille(r.ville)}`], [r.nom, `/r/${r.slug}`], ["Avis", `/r/${r.slug}/avis`]])]} />}
-      <Titre photo={r.photo ?? undefined} phrase={`${pluriel(r.nbAvis, "avis", "avis")} de clients servis en salle, à ${r.ville}. Le restaurant peut répondre, il ne peut rien effacer.`} suite={r.recommandation.nombre >= AVIS_MIN && <p className="mt-3 text-xl font-semibold">Recommandé par {r.recommandation.oui} clients sur {r.recommandation.nombre} ({pourcent(r.recommandation)} %)</p>}>
+      <Titre ton="jaune" photo={r.photo ?? undefined} phrase={`${pluriel(r.nbAvis, "avis", "avis")} de clients servis en salle, à ${r.ville}. Le restaurant peut répondre, il ne peut rien effacer.`} suite={r.recommandation.nombre >= AVIS_MIN && <p className="mt-3 text-xl font-semibold">Recommandé par {r.recommandation.oui} clients sur {r.recommandation.nombre} ({pourcent(r.recommandation)} %)</p>}>
         Avis sur {r.nom}
       </Titre>
       <section aria-label="Avis" className={cn(cadre, "pt-4 pb-16")}>

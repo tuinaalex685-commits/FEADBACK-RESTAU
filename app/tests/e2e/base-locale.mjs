@@ -17,7 +17,7 @@ await db.exec(`reset role; update restaurants set exemple = false where slug = '
 // Une requête par table lue par src/donnees/lire.ts. $1 : le restaurant (ou les plats) demandé, sinon tout. $2 : le nombre de lignes. $3 : combien en sauter.
 const du = "($1::text is null or restaurant_id::text = $1)";
 const sql = {
-  restaurants: `select *, (select coalesce(jsonb_agg(jsonb_build_object('prix', prix)), '[]') from plats where restaurant_id = r.id and retire_le is null) plats from restaurants r where $1::text is null or slug = $1 order by nom limit $2`,
+  restaurants: `select *, (select coalesce(jsonb_agg(jsonb_build_object('prix', prix, 'photo', photo) order by cree_le, id), '[]') from plats where restaurant_id = r.id and retire_le is null) plats from restaurants r where $1::text is null or slug = $1 order by nom limit $2`,
   categories: `select id, nom from categories where ${du} order by ordre limit $2`,
   plats: `select p.*, (select to_jsonb(r) from restaurants r where r.id = restaurant_id) restaurants from plats p where (${du} or id::text = any(string_to_array(trim(both '()' from $1), ','))) order by case when $1 is null then nom end, cree_le, nom limit $2`,
   appreciations: `select * from appreciations where ${du} limit $2`,

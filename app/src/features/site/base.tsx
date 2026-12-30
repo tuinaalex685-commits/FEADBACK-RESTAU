@@ -30,16 +30,25 @@ export const VisiteVerifiee = ({ clair }: { clair?: boolean }) => (
 export const Disque = () => <IconFleche strokeWidth={1.8} />;
 export const action = `${bouton} disque`;
 
-/** En-tête d'une page : une photo pleine largeur assombrie de bleu nuit, ou le bleu nuit seul. */
-export function Titre({ children, phrase, photo, suite }: { children: ReactNode; phrase?: string; photo?: string; suite?: ReactNode }) {
+/** Titre d'une section. Un écran d'ordinateur portable est bas : au-delà de cette taille, le titre mange la page. */
+export const grand = "titre-pub text-[clamp(1.75rem,6.2vw,2.6rem)] leading-[1.08]";
+export const titrePage = "titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05]";
+
+/** Une couleur par rubrique : on sait où l'on est avant d'avoir lu. */
+const TONS = { azur: "bg-azur text-nuit", jaune: "bg-jaune text-nuit", orange: "bg-orange text-nuit", bleu: "bg-bleu text-white" };
+
+/** En-tête d'une page : court, pour que le contenu se voie dès le premier écran. La photo n'accompagne que l'ordinateur. */
+export function Titre({ children, phrase, photo, suite, ton = "azur" }: { children: ReactNode; phrase?: string; photo?: string; suite?: ReactNode; ton?: keyof typeof TONS }) {
   return (
-    <header className={cn("relative isolate flex flex-col justify-end overflow-clip bg-nuit text-white", photo && "min-h-[64svh] lg:min-h-[78svh]")}>
-      {photo && <><span className="recule absolute inset-0 -z-20"><Photo src={photo} alt="" sizes="100vw" priority /></span><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-nuit via-nuit/25 via-60% to-nuit/10" /></>}
+    <header className={TONS[ton]}>
       <ViewTransition enter="mots" default="none">
-        <div className={cn(cadre, "pt-32 pb-10 lg:pt-44 lg:pb-16")}>
-          <h1 className="titre-pub max-w-[16ch] text-[clamp(2.6rem,11vw,6rem)] leading-[1]">{children}</h1>
-          {phrase && <p className="mt-5 max-w-[46ch] text-lg leading-relaxed lg:text-xl">{phrase}</p>}
-          {suite}
+        <div className={cn(cadre, "flex items-center justify-between gap-12 pt-24 pb-8 lg:pb-10")}>
+          <div className="min-w-0 flex-1">
+            <h1 className={cn(titrePage, "max-w-[20ch] break-words")}>{children}</h1>
+            {phrase && <p className="mt-3 max-w-[52ch] text-[1.05rem] leading-relaxed">{phrase}</p>}
+            {suite}
+          </div>
+          {photo && <span className="relative hidden h-46 w-72 shrink-0 overflow-hidden rounded-[18px] lg:block"><Photo src={photo} alt="" sizes="288px" /></span>}
         </div>
       </ViewTransition>
     </header>

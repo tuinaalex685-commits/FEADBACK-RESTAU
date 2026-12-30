@@ -1,16 +1,20 @@
 import Link from "next/link";
 import type { StoryPublique } from "@/donnees/lire";
-import { Photo } from "@/features/site/base";
+import { Avatar, Photo } from "@/features/site/base";
+import { cn } from "@/ui/cn";
 
-/** Bande de photos qui défile, aux proportions de chaque photo. */
-export function BandeStory({ stories, situer }: { stories: StoryPublique[]; situer?: boolean }) {
+/** Des photos de clients en vignettes hautes. Toucher l'une d'elles ouvre le défilement plein écran sur cette photo. */
+export function BandeStory({ stories, dans, className }: { stories: StoryPublique[]; dans?: string; className?: string }) {
   return (
-    <ul tabIndex={0} aria-label="Photos des clients" className="mt-8 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] lg:scroll-px-[max(2rem,calc((100vw-75rem)/2))] lg:gap-4 lg:px-[max(2rem,calc((100vw-75rem)/2))]">
+    <ul aria-label="Photos des clients" className={className}>
       {stories.map((s) => (
-        <li key={s.id} className="shrink-0 snap-start">
-          <span className="relative block h-110 overflow-hidden rounded-bloc bg-bleu lg:h-[70svh]" style={{ aspectRatio: s.largeur / s.hauteur }}><Photo src={s.src} alt={`Photo de ${s.nom} chez ${s.restaurant.nom} : ${s.legende}`} sizes="(min-width: 1024px) 1000px, 660px" /></span>
-          <p className="mt-3 w-0 min-w-full leading-snug"><strong>{s.nom}</strong><br />{s.legende}</p>
-          {situer && <Link href={`/r/${s.restaurant.slug}`} className="inline-flex min-h-11 items-center font-medium">{s.restaurant.nom}</Link>}
+        <li key={s.id} className="group relative aspect-[9/16] overflow-hidden rounded-[10px] bg-bleu text-white">
+          <Photo src={s.src} alt="" sizes="(min-width: 1024px) 210px, 42vw" className="transition-transform duration-700 ease-sortie group-hover:scale-105" />
+          <span aria-hidden className="absolute inset-0 bg-linear-to-t from-nuit/95 via-nuit/20 via-50% to-nuit/0" />
+          <Link href={`/story?${new URLSearchParams({ ...(dans && { restaurant: dans }), photo: s.id })}`} className="absolute inset-0 flex flex-col justify-end p-3 no-underline -outline-offset-4">
+            <span className="line-clamp-3 text-[0.92rem] leading-snug font-medium">{s.legende}</span>
+            <span className={cn("mt-2 flex items-center gap-2 text-[0.82rem]")}><Avatar nom={s.nom} src={s.avatar} taille="size-7" /><span className="truncate">{s.nom}</span></span>
+          </Link>
         </li>
       ))}
     </ul>

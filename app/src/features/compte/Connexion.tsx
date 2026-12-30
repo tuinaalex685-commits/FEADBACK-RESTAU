@@ -11,7 +11,7 @@ export function Connexion({ titre, phrase }: { titre: string; phrase: string }) 
     <div className="min-h-svh bg-bleu text-white">
       <div className={cn(cadre, "grid gap-x-16 pt-28 pb-20 lg:grid-cols-2 lg:pt-40")}>
         <div>
-          <h1 className="titre-pub text-[clamp(3.1rem,14.5vw,7rem)] leading-[1]">{titre}</h1>
+          <h1 className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05]">{titre}</h1>
           <p className="mt-5 max-w-[36ch] text-xl font-normal">{phrase}</p>
           <ul className="mt-8 hidden gap-3 text-lg lg:grid">
             {recompenses.filter((r) => r.actif && r.points > 0).map((r) => <li key={r.id}><strong className="mr-3 inline-block min-w-24 chiffres">{r.points} points</strong>{r.nom}</li>)}

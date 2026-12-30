@@ -45,7 +45,7 @@ export function Compte() {
             <Avatar nom={moi.nomAffichage} src={moi.avatar} taille="size-16 text-2xl" fond="bg-jaune text-nuit" />
             <h1 className="text-[2.2rem]">{moi.nomAffichage}</h1>
           </div>
-          <p className="titre-pub mt-7 text-[clamp(4.5rem,24vw,11rem)] leading-[1] chiffres">{solde}<span className="ml-4 inline-block text-[0.32em] tracking-tight">{solde > 1 ? "points" : "point"}</span></p>
+          <p className="titre-pub mt-7 text-[clamp(3rem,14vw,6rem)] leading-[1] chiffres">{solde}<span className="ml-4 inline-block text-[0.32em] tracking-tight">{solde > 1 ? "points" : "point"}</span></p>
           {suite.cible !== null && <div role="img" aria-label={`${solde} points sur ${suite.cible}`} className="mt-7 h-4 max-w-xl overflow-hidden rounded-full bg-nuit"><div className="h-full rounded-full bg-jaune" style={{ width: `${Math.max(4, Math.min(100, (solde / suite.cible) * 100))}%` }} /></div>}
           <p className="mt-3 max-w-[44ch] text-xl font-normal">{suite.phrase}</p>
         </div>

@@ -7,7 +7,7 @@ import { parVille, slugVille } from "@/domain/villes";
 import { listerRepas, listerRestaurants } from "@/donnees/lire";
 import { CarteRestaurant, enCarte } from "@/features/plateforme/CarteRestaurant";
 import { Structure } from "@/features/plateforme/Structure";
-import { cadre, Titre } from "@/features/site/base";
+import { cadre, grand, Titre } from "@/features/site/base";
 import { pluriel, prix } from "@/features/site/format";
 import { absolu, fiche, toutReel } from "@/site";
 import { cn } from "@/ui/cn";
@@ -39,14 +39,14 @@ export default async function Page({ params }: PageProps<"/restaurants/[ville]">
   return (
     <>
       {toutReel(v.restaurants) && <Structure noeuds={[listeRestaurants(absolu, v.restaurants), filAriane(absolu, [["Restaurants", "/restaurants"], [v.nom, `/restaurants/${v.slug}`]])]} />}
-      <Titre photo="/ambiance/table.jpg" phrase={`${v.resume}. Menus saisis par les restaurants, avis de ceux qui y ont mangé.`}>Restaurants à {v.nom}</Titre>
-      <section aria-label={`Les restaurants de ${v.nom}`} className={cn(cadre, "py-12 lg:py-18")}>
-        <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{tourDeRole(v.restaurants, maintenant, v.restaurants.length).map((r, i) => <li key={r.id}><CarteRestaurant r={enCarte(r, maintenant)} priority={i < 2} /></li>)}</ul>
+      <Titre ton="bleu" photo="/ambiance/table.jpg" phrase={`${v.resume}. Menus saisis par les restaurants, avis de ceux qui y ont mangé.`}>Restaurants à {v.nom}</Titre>
+      <section aria-label={`Les restaurants de ${v.nom}`} className={"bg-azur"}>
+        <ul className={cn(cadre, "grid gap-6 py-8 sm:grid-cols-2 lg:grid-cols-3 lg:py-10")}>{tourDeRole(v.restaurants, maintenant, v.restaurants.length).map((r, i) => <li key={r.id}><CarteRestaurant r={enCarte(r, maintenant)} priority={i < 2} /></li>)}</ul>
       </section>
       {v.ici.length > 0 && (
-        <section aria-labelledby="t-prix" className="bg-azur py-14 lg:py-20">
+        <section aria-labelledby="t-prix" className="py-11 lg:py-14">
           <div className={cadre}>
-            <h2 id="t-prix" className="titre-pub text-[clamp(2.2rem,8.5vw,4.2rem)] leading-[1.02]">Les repas et leurs prix</h2>
+            <h2 id="t-prix" className={grand}>Les repas et leurs prix</h2>
             <ul className="mt-8 gap-x-12 lg:columns-2">
               {v.ici.slice(0, MAX_REPAS).map((p) => (
                 <li key={p.id} className="break-inside-avoid border-b border-nuit/20"><Link href={`/r/${p.restaurant.slug}/${p.slug}`} className="flex min-h-14 items-baseline justify-between gap-5 py-3 no-underline hover:underline">

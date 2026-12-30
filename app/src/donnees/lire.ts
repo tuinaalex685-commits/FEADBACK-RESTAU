@@ -31,32 +31,34 @@ async function compter(table: string, filtres: Record<string, string>) {
 const lireTout = <T>(table: string, filtres: Record<string, string>) =>
   parPages<T>((debut, taille) => lire<T>(table, { ...filtres, offset: String(debut), limit: String(taille) }));
 
-export type RestaurantListe = { id: string; exemple: boolean; cree_le: string; slug: string; nom: string; accroche: string; photo: string | null; quartier: string; ville: string; horaires: Horaire[]; prix: { min: number; max: number } | null; nbPlats: number };
+export type RestaurantListe = { id: string; exemple: boolean; cree_le: string; slug: string; nom: string; accroche: string; photo: string | null; quartier: string; ville: string; horaires: Horaire[]; prix: { min: number; max: number } | null; nbPlats: number; apercu: string[] };
 
 export async function listerRestaurants(): Promise<RestaurantListe[]> {
-  const lignes = await lireTout<Omit<RestaurantListe, "prix" | "nbPlats"> & { plats: { prix: number }[] }>("restaurants", {
-    select: "id,exemple,cree_le,slug,nom,accroche,photo,quartier,ville,horaires,plats(prix)",
-    "plats.retire_le": "is.null",
+  const lignes = await lireTout<Omit<RestaurantListe, "prix" | "nbPlats" | "apercu"> & { plats: { prix: number; photo?: string | null }[] }>("restaurants", {
+    select: "id,exemple,cree_le,slug,nom,accroche,photo,quartier,ville,horaires,plats(prix,photo)",
+    "plats.retire_le": "is.null", "plats.order": "cree_le,id",
     // Par nom, jamais par note : TablePulse ne classe pas les restaurants entre eux (D-01).
     order: "nom,id",
   });
   return lignes.map(({ plats, ...r }) => {
-    const p = plats.map((x) => x.prix);
-    return { ...r, horaires: horairesSurs(r.horaires), photo: photoSure(r.photo), nbPlats: p.length, prix: p.length ? { min: Math.min(...p), max: Math.max(...p) } : null };
+    const p = plats.map((x) => x.prix), photo = photoSure(r.photo);
+    // Trois assiettes pour la carte du restaurant, sans répéter sa photo de profil.
+    const apercu = plats.flatMap((x) => photoSure(x.photo) ?? []).filter((x) => x !== photo).slice(0, 3);
+    return { ...r, apercu, horaires: horairesSurs(r.horaires), photo, nbPlats: p.length, prix: p.length ? { min: Math.min(...p), max: Math.max(...p) } : null };
   });
 }
 
 export type PlatMenu = { id: string; slug: string; categorie_id: string; nom: string; description: string; prix: number; photo: string | null; credit: CreditPhoto | null; disponible: boolean; aime: { bons: number; nombre: number } | null };
-type Enseigne = { slug: string; nom: string; exemple: boolean };
+export type Enseigne = { slug: string; nom: string; exemple: boolean; photo: string | null };
 /** `globale` : l'appréciation d'ensemble. `retire` : le plat n'est plus au menu, il n'a donc plus de page. */
 export type AvisPublic = { id: string; restaurant: Enseigne; nom: string; anonyme: boolean; globale: Note | null; avatar: string | null; commentaire: string; cree_le: string; plats: { slug: string; nom: string; note: Note | null; retire: boolean }[]; reponse: string | null };
-export type StoryPublique = { id: string; restaurant: Enseigne; nom: string; legende: string; cree_le: string; src: string; largeur: number; hauteur: number };
+export type StoryPublique = { id: string; restaurant: Enseigne; nom: string; avatar: string | null; legende: string; cree_le: string; src: string; largeur: number; hauteur: number };
 
 // Selon la version de l'API, une relation unique arrive seule ou dans une liste.
 type Reponse = { texte: string };
 type Quoi = { restaurantId?: string; limite: number };
 const PUBLIES = { moderation: "eq.publie", commentaire: "not.is.null" };
-const enseignes = async () => new Map((await lireTout<Enseigne & { id: string }>("restaurants", { select: "id,slug,nom,exemple", order: "nom,id" })).map(({ id, ...r }) => [id, r]));
+const enseignes = async () => new Map((await lireTout<Enseigne & { id: string }>("restaurants", { select: "id,slug,nom,exemple,photo", order: "nom,id" })).map(({ id, ...r }) => [id, { ...r, photo: photoSure(r.photo) }]));
 const du = (id?: string): Record<string, string> => (id ? { restaurant_id: `eq.${id}` } : {});
 
 /** Le nom des plats cités. S'il manque, l'avis s'affiche sans lui : la page ne tombe pas pour autant. */
@@ -92,13 +94,13 @@ export async function lireAvis({ restaurantId, platId, limite, debut = 0 }: Quoi
 export async function lireStories({ restaurantId, limite }: Quoi): Promise<StoryPublique[]> {
   const [noms, stories] = await Promise.all([
     enseignes(),
-    lire<{ id: string; restaurant_id: string; legende: string; cree_le: string; clients: { nom_public: string }; story_medias: { src: string; largeur: number; hauteur: number }[] }>("stories", {
-      ...du(restaurantId), select: "id,restaurant_id,legende,cree_le,clients(nom_public),story_medias(src,largeur,hauteur)", moderation: "eq.publie", "story_medias.type": "eq.photo", order: "cree_le.desc", limit: String(limite),
+    lire<{ id: string; restaurant_id: string; legende: string; cree_le: string; clients: { nom_public: string; avatar: string | null }; story_medias: { src: string; largeur: number; hauteur: number }[] }>("stories", {
+      ...du(restaurantId), select: "id,restaurant_id,legende,cree_le,clients(nom_public,avatar),story_medias(src,largeur,hauteur)", moderation: "eq.publie", "story_medias.type": "eq.photo", order: "cree_le.desc", limit: String(limite),
     }),
   ]);
   return stories.flatMap((s) => {
     const restaurant = noms.get(s.restaurant_id), media = s.story_medias[0], src = photoSure(media?.src);
-    return restaurant && src ? [{ id: s.id, restaurant, nom: s.clients.nom_public, legende: s.legende, cree_le: s.cree_le, src, largeur: media.largeur, hauteur: media.hauteur }] : [];
+    return restaurant && src ? [{ id: s.id, restaurant, nom: s.clients.nom_public, avatar: photoSure(s.clients.avatar), legende: s.legende, cree_le: s.cree_le, src, largeur: media.largeur, hauteur: media.hauteur }] : [];
   });
 }
 
@@ -107,11 +109,11 @@ export type RepasPublic = { id: string; cree_le: string; slug: string; nom: stri
 /** Les repas de tous les menus, par nom. À plusieurs milliers de repas, la recherche devra passer côté base. */
 export async function listerRepas(): Promise<RepasPublic[]> {
   const [plats, appreciations] = await Promise.all([
-    lireTout<Omit<RepasPublic, "aime" | "restaurant"> & { restaurants: RepasPublic["restaurant"] | null }>("plats", { select: "id,cree_le,slug,nom,description,prix,photo,credit,disponible,restaurants(slug,nom,ville,exemple)", retire_le: "is.null", order: "nom,id" }),
+    lireTout<Omit<RepasPublic, "aime" | "restaurant"> & { restaurants: RepasPublic["restaurant"] | null }>("plats", { select: "id,cree_le,slug,nom,description,prix,photo,credit,disponible,restaurants(slug,nom,ville,exemple,photo)", retire_le: "is.null", order: "nom,id" }),
     lireTout<{ plat_id: string; bons: number; nombre: number }>("appreciations", { select: "plat_id,bons,nombre", order: "plat_id" }),
   ]);
   const aime = new Map(appreciations.map((a) => [a.plat_id, a]));
-  return plats.flatMap(({ restaurants, ...p }) => (restaurants ? [{ ...p, photo: photoSure(p.photo), restaurant: restaurants, aime: aime.get(p.id) ?? null }] : []));
+  return plats.flatMap(({ restaurants, ...p }) => (restaurants ? [{ ...p, photo: photoSure(p.photo), restaurant: { ...restaurants, photo: photoSure(restaurants.photo) }, aime: aime.get(p.id) ?? null }] : []));
 }
 
 type Fiche = {

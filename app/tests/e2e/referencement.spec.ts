@@ -26,11 +26,13 @@ test("du menu à la fiche d'un repas, puis à tous les avis", async ({ page }) =
   const erreurs = surveiller(page);
   await page.goto(VRAI);
   await page.locator("#menu").getByRole("link", { name: "Poisson braisé entier" }).click();
+  await page.locator('[id^="v-plat-"]').filter({ hasText: "Poisson braisé entier" }).getByRole("link", { name: "Tout sur ce repas" }).click();
   await expect(page).toHaveURL(new RegExp(`${VRAI}/[a-z-]+$`));
   await expect(page.getByRole("heading", { level: 1, name: "Poisson braisé entier" })).toBeVisible();
   await expect(page.locator("header").filter({ has: page.locator("h1") })).toContainText(/7\s000\sFCFA/);
   await saine(page);
   await page.goto(VRAI);
+  await page.getByRole("tab", { name: "Avis" }).click();
   await page.getByRole("link", { name: /Lire tous les avis/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Avis sur La Braise de Koko");
   await expect(page.getByText(/Recommandé par \d+ clients sur \d+/)).toBeVisible();

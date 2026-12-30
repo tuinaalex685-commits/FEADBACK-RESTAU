@@ -5,7 +5,7 @@ import type { AvisPublic, Profil } from "@/donnees/lire";
 import { toutReel } from "@/site";
 
 const url = (c: string) => `https://exemple.bf${c}`;
-const unAvis: AvisPublic = { id: "a", restaurant: { slug: "chez-a", nom: "Chez A", exemple: false }, nom: "Awa", anonyme: false, globale: 2, avatar: null, commentaire: "Trop salé.", cree_le: "2026-12-01T12:00:00Z", plats: [], reponse: null };
+const unAvis: AvisPublic = { id: "a", restaurant: { slug: "chez-a", nom: "Chez A", exemple: false, photo: null }, nom: "Awa", anonyme: false, globale: 2, avatar: null, commentaire: "Trop salé.", cree_le: "2026-12-01T12:00:00Z", plats: [], reponse: null };
 const profil: Profil = {
   id: "r", exemple: false, slug: "chez-a", nom: "Chez A", accroche: "Grillades", description: "", photo: null, quartier: "Gounghin", ville: "Ouagadougou", adresse: "", lat: null, lng: null, telephone: null, whatsapp: null,
   horaires: [{ jour: 1, ouverture: "11:00", fermeture: "22:00" }, { jour: 0, ferme: true }], points_par_visite: 10, nbAvis: 1, recommandation: { oui: 3, nombre: 4 }, recompenses: [], avis: [unAvis], stories: [],

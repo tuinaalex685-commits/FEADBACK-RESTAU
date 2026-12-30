@@ -68,7 +68,7 @@ export function Parcours({ jeton }: { jeton: string }) {
       <div className="mx-auto w-full max-w-3xl px-5 pt-28 pb-16">
         {etape === "choix" && (
           <>
-            <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(3.2rem,16vw,7rem)] leading-[1] outline-none">Alors, c’était comment&nbsp;?</h1>
+            <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05] outline-none">Alors, c’était comment&nbsp;?</h1>
             <p className="mt-5 text-xl font-normal">Table {visite.table}, servie à {heureDe(visite.servieLe)}{serveur ? ` par ${serveur}` : ""}. {plats.map((p) => p.nom).join(", ")}.</p>
             <div className="mt-9 grid gap-4 sm:grid-cols-2">
               <Carte icone={<IconBulle size={34} strokeWidth={2} />} titre="Donner mon avis" texte="Un mot par plat. Votre avis sera public." className="bg-bleu text-white" onClick={() => { setEtape("avis"); }} />
@@ -81,7 +81,7 @@ export function Parcours({ jeton }: { jeton: string }) {
         {etape === "signaler" && <FormulaireSignalement jeton={jeton} titre={titre} onEnvoye={() => setEtape("prevenu")} />}
         {etape === "prevenu" && (
           <>
-            <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(3rem,15vw,6.5rem)] leading-[1] outline-none">La direction est prévenue</h1>
+            <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05] outline-none">La direction est prévenue</h1>
             <p className="mt-5 max-w-[44ch] text-xl font-normal">Votre message reste entre vous et elle. Si vous avez laissé un contact, on vous répondra dessus.</p>
             <p className="mt-3 max-w-[44ch] text-lg">Vous êtes encore à table&nbsp;? Appelez quelqu’un de l’équipe, on peut sûrement arranger ça tout de suite.</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -92,7 +92,7 @@ export function Parcours({ jeton }: { jeton: string }) {
         )}
         {etape === "merci" && (
           <>
-            <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(3.6rem,18vw,8rem)] leading-[1] outline-none">Merci, c’est servi&nbsp;!</h1>
+            <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05] outline-none">Merci, c’est servi&nbsp;!</h1>
             <p className="mt-5 max-w-[40ch] text-xl font-normal">Votre avis est en ligne. Les photos, s’il y en a, apparaissent après un contrôle de l’équipe.</p>
             {gagnes > 0 ? (
               <button type="button" onClick={() => setEtape("points")} className={cn(bouton, "mt-8 bg-nuit text-white")}>Voir ce que j’ai gagné</button>
@@ -147,7 +147,7 @@ function Ferme({ statut }: { statut: EtatVisite }) {
     <main className="min-h-svh bg-azur text-nuit">
       <Entete nom={restaurant.nom} />
       <div className="mx-auto w-full max-w-3xl px-5 pt-32 pb-16">
-        <h1 className="titre-pub text-[clamp(3rem,15vw,6.5rem)] leading-[1]">{titre}</h1>
+        <h1 className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05]">{titre}</h1>
         <p className="mt-5 max-w-[42ch] text-xl font-normal">{texte}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/salle/commentaires" className={cn(bouton, "bg-nuit text-white")}>Lire les commentaires</Link>

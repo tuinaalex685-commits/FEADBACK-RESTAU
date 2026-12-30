@@ -39,7 +39,7 @@ export function StoryDetail({ id }: { id: string }) {
           ))}
         </div>
         <div>
-          <h1 aria-label={m.story.legende} className="titre-pub text-[clamp(2.7rem,10.5vw,5.2rem)] leading-[0.94]">
+          <h1 aria-label={m.story.legende} className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05]">
             {m.story.legende.split(" ").map((mot, k) => (
               <span key={k} aria-hidden className="mr-[0.22em] -mb-[0.16em] inline-block overflow-clip pb-[0.16em] align-top">
                 <motion.span className="inline-block" initial={reduit ? false : { y: "108%" }} animate={{ y: 0 }} transition={{ delay: 0.12 + k * 0.055, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>{mot}</motion.span>

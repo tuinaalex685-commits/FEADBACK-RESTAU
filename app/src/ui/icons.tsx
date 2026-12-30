@@ -106,6 +106,19 @@ export const IconWhatsApp = (p: IconProps) => (
   </Base>
 );
 
+export const IconPartager = (p: IconProps) => (
+  <Base {...p}><path d="M13.5 5.5 20 11.5l-6.5 6v-3.6C8.6 13.7 5.6 15.3 4 18.5c.3-5.3 3.6-9 9.5-9.4z" /></Base>
+);
+export const IconGrille = (p: IconProps) => (
+  <Base {...p}><rect x="4" y="4" width="6.5" height="16" rx="1.2" /><rect x="13.5" y="4" width="6.5" height="16" rx="1.2" /></Base>
+);
+export const IconPause = (p: IconProps) => (
+  <Base {...p}><path d="M9 6v12M15 6v12" /></Base>
+);
+export const IconLecture = (p: IconProps) => (
+  <Base {...p}><path d="M8.5 5.5v13l10-6.5z" /></Base>
+);
+
 /** Cœur des « j'aime » : plein et rouge quand on a aimé. */
 export const IconCoeur = ({ plein, ...p }: IconProps & { plein?: boolean }) => (
   <Base {...p} fill={plein ? "currentColor" : "none"}>

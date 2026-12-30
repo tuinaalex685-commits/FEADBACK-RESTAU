@@ -25,7 +25,7 @@ export function FichePlat({ slug }: { slug: string }) {
           <div className={cn(cadre, "grid items-center gap-x-14 gap-y-8 pt-24 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:pt-36 lg:pb-18", !plat.photo && "lg:grid-cols-1")}>
             {plat.photo && <span className="relative block aspect-[4/3] overflow-hidden rounded-bloc bg-nuit lg:order-2"><Photo src={plat.photo} alt={plat.nom} sizes="(min-width: 1024px) 530px, 92vw" priority /></span>}
             <div>
-              <h1 className="titre-pub text-[clamp(2.9rem,12vw,6rem)] leading-[1] break-words">{plat.nom}</h1>
+              <h1 className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05] break-words">{plat.nom}</h1>
               <p className="mt-5 mb-4 max-w-[38ch] text-xl leading-snug font-normal">{plat.description}</p>
               {etat}
             </div>

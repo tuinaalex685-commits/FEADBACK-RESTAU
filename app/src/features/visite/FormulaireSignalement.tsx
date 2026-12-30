@@ -23,7 +23,7 @@ export function FormulaireSignalement({ jeton, titre, onEnvoye }: { jeton: strin
   };
   return (
     <form onSubmit={(ev) => { ev.preventDefault(); void envoyer(); }}>
-      <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(2.8rem,13vw,5.5rem)] leading-[1] outline-none">Qu’est-ce qui n’allait pas&nbsp;?</h1>
+      <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05] outline-none">Qu’est-ce qui n’allait pas&nbsp;?</h1>
       <p className="mt-4 max-w-[44ch] text-xl font-normal">Ce message n’est jamais publié. Seule la direction le lit.</p>
       <div className="mt-8 grid gap-8">
         <fieldset>

@@ -30,6 +30,7 @@ test("chaque restaurant garde ses repas et ses avis ; un plat absent n'a pas de 
   await expect(page.getByText("Poulet bicyclette braisé")).toHaveCount(0);
   await expect(page.getByText("Poisson braisé entier")).toHaveCount(0);
   await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Rognons sautés aux carottes" }) })).toContainText("Pas aujourd’hui");
+  await page.getByRole("tab", { name: "Avis" }).click();
   await expect(page.getByText("La Terrasse de Gounghin répond").first()).toBeVisible();
 });
 
@@ -51,9 +52,16 @@ test("chercher un repas malgré une faute, puis arriver sur ce repas chez le res
   const champ = page.getByRole("searchbox");
   await expect(champ).toBeFocused();
   await champ.fill("brochète");
-  const repas = page.getByRole("main").getByRole("link", { name: /brochettes/i });
+  const repas = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("link", { name: /brochettes/i }) });
   await expect(repas.first()).toContainText("La Braise de Koko");
-  await repas.first().click();
+  await repas.first().getByRole("link").click();
+  // La photo s'ouvre en plein écran ; le bouton Retour la referme, sans quitter la page.
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(champ).toHaveValue("brochète");
+  await repas.first().getByRole("link").click();
+  await page.getByRole("dialog").getByRole("link", { name: "Voir le menu du restaurant" }).first().click();
   await expect(page).toHaveURL(/\/r\/la-braise-de-koko#plat-/);
   await expect(page.locator("li[data-vise]")).toBeInViewport();
   await page.goto("/repas");
@@ -73,4 +81,56 @@ test("les commentaires se lisent par restaurant, et la suite s'ouvre", async ({ 
   await expect(avis.getByRole("link", { name: "La Braise de Koko" })).toHaveCount(0);
   await page.goto("/commentaires?restaurant=%27%3Bdrop&n=-5");
   await expect(avis).toHaveCount(12);
+});
+
+test("Story Time : une photo par écran, on glisse, on aime, et c'est gardé", async ({ page }) => {
+  await page.goto("/story");
+  const photos = page.getByRole("list", { name: "Photos des clients" }), vues = photos.getByRole("listitem");
+  await expect(vues.first()).toBeInViewport({ ratio: 0.9 });
+  await photos.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(vues.nth(1)).toBeInViewport({ ratio: 0.9 });
+  const coeur = vues.nth(1).getByRole("button", { name: /J’aime/ });
+  await coeur.click();
+  await expect(coeur).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(coeur).toHaveAttribute("aria-pressed", "true");
+});
+
+test("une photo touchée sur l'accueil s'ouvre dans Story Time", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("region", { name: "#StoryTime" }).getByRole("listitem").nth(2).getByRole("link").click();
+  await expect(page).toHaveURL(/\/story\?photo=/);
+  const id = new URL(page.url()).searchParams.get("photo");
+  await expect(page.locator(`[id="v-story-${id}"]`)).toBeInViewport({ ratio: 0.9 });
+});
+
+test("le guide de l'accueil trouve un plat selon la ville et le budget", async ({ page }) => {
+  await page.goto("/");
+  const guide = page.getByRole("region", { name: /Deux questions/ });
+  await guide.getByRole("button", { name: /Ouagadougou/ }).click();
+  await guide.getByRole("button", { name: /1\s500 FCFA au plus/ }).click();
+  await expect(guide.getByRole("heading", { name: /pour vous à Ouagadougou/ })).toBeFocused();
+  await expect(guide.getByText("La Braise de Koko")).toHaveCount(0);
+  await guide.getByRole("listitem").filter({ hasText: "FCFA" }).first().getByRole("link").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("la recherche de l'accueil arrive sur les repas trouvés", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("searchbox").fill("alloco");
+  await page.getByRole("button", { name: "Chercher", exact: true }).click();
+  await expect(page).toHaveURL(/\/repas\?q=alloco/);
+  await expect(page.getByRole("searchbox")).toHaveValue("alloco");
+  await expect(page.getByRole("main").getByRole("link", { name: /alloco/i }).first()).toBeVisible();
+});
+
+test("essayer de donner son avis, sans rien publier", async ({ page }) => {
+  await page.goto("/avis");
+  await page.getByRole("button", { name: "J’ai mon ticket" }).click();
+  await page.getByRole("button", { name: "C’est scanné" }).click();
+  await expect(page.getByText("rien n’est publié")).toBeVisible();
+  await page.getByRole("button", { name: "Excellent" }).click();
+  await expect(page.getByRole("heading", { name: "Voilà, c’est tout" })).toBeFocused();
+  await saine(page);
 });

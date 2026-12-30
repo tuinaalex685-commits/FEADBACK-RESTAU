@@ -16,7 +16,7 @@ export default async function Page() {
   const restaurants = (await listerRestaurants()).map((r) => enCarte(r, maintenant));
   return (
     <>
-      <Titre photo="/ambiance/table.jpg" phrase="Au Burkina Faso : leur menu, leurs prix, et l’avis de ceux qui y ont mangé.">On va où ?</Titre>
+      <Titre ton="bleu" photo="/ambiance/table.jpg" phrase="Au Burkina Faso : leur menu, leurs prix, et l’avis de ceux qui y ont mangé.">On va où ?</Titre>
       <ListeRestaurants restaurants={restaurants} />
     </>
   );

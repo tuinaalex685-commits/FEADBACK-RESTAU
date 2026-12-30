@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { lireStories, listerRestaurants } from "@/donnees/lire";
 import { ChoixRestaurant } from "@/features/plateforme/ChoixRestaurant";
+import { Defile } from "@/features/plateforme/Defile";
 import { lireFil } from "@/features/plateforme/fil";
-import { bouton, cadre, Photo, Titre } from "@/features/site/base";
+import { bouton } from "@/features/site/base";
 import { ilYa } from "@/features/site/format";
 import { cn } from "@/ui/cn";
 import { fiche, toutReel } from "@/site";
@@ -13,29 +14,29 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 const BASE = "/story";
 
+/** Une photo par écran, on passe à la suivante en glissant. « ?photo=… » ouvre directement la bonne. */
 export default async function Page({ searchParams }: PageProps<"/story">) {
+  const q = await searchParams;
   const restaurants = await listerRestaurants();
-  const { restaurant, n, suite } = lireFil(await searchParams, restaurants, BASE);
+  const { restaurant, n, suite } = lireFil(q, restaurants, BASE);
   const stories = await lireStories({ restaurantId: restaurant?.id, limite: n + 1 });
   const maintenant = new Date().toISOString();
+  const vues = stories.slice(0, n).map((s) => ({
+    id: `story-${s.id}`, photo: s.src, alt: `Photo de ${s.nom} chez ${s.restaurant.nom}`, portrait: s.hauteur > s.largeur,
+    auteur: { nom: s.nom, photo: s.avatar }, quand: ilYa(s.cree_le, maintenant), titre: s.legende,
+    lien: { href: `/r/${s.restaurant.slug}`, texte: s.restaurant.nom }, avis: `/r/${s.restaurant.slug}/avis`, partage: `${BASE}?photo=${s.id}`,
+  }));
   return (
-    <div className="bg-nuit text-white">
-      <Titre photo="/demo/gens/6210508.jpg" phrase="Des photos prises à table, par ceux qui y étaient.">#StoryTime</Titre>
-      <section aria-label="Photos des clients" className={cn(cadre, "pt-10 pb-20")}>
-        <ChoixRestaurant base={BASE} choisi={restaurant?.slug} restaurants={restaurants} />
-        {stories.length === 0 && <p className="py-14 text-xl font-normal">Pas encore de photo dans ce restaurant.</p>}
-        <ul className="mt-8 gap-4 sm:columns-2 lg:columns-3 lg:gap-5">
-          {stories.slice(0, n).map((s, i) => (
-            <li key={s.id} className="mb-8 break-inside-avoid">
-              <span className="relative block overflow-hidden rounded-bloc bg-bleu" style={{ aspectRatio: Math.max(0.8, s.largeur / s.hauteur) }}><Photo src={s.src} alt={`Photo de ${s.nom} chez ${s.restaurant.nom}`} sizes="(min-width: 1024px) 350px, (min-width: 640px) 48vw, 92vw" priority={i === 0} /></span>
-              <p className="mt-3 text-[1.3rem] leading-tight font-semibold tracking-tight [font-variation-settings:'wdth'_108]">{s.legende}</p>
-              <p className="mt-1.5 text-[0.95rem]"><strong>{s.nom}</strong> <span className="text-white/80">{ilYa(s.cree_le, maintenant)}</span></p>
-              <Link href={`/r/${s.restaurant.slug}`} className="inline-flex min-h-11 items-center font-medium">{s.restaurant.nom}</Link>
-            </li>
-          ))}
-        </ul>
-        {stories.length > n && suite && <Link href={suite} scroll={false} className={cn(bouton, "bg-jaune text-nuit")}>Voir d’autres photos</Link>}
-      </section>
-    </div>
+    <section aria-label="Photos des clients" className="relative bg-nuit pt-16 text-white">
+      <div className="absolute inset-x-4 top-19 z-10 flex items-center justify-between gap-4 lg:inset-x-10 lg:top-26 lg:block lg:w-60">
+        <h1 className="text-[1.25rem] text-shadow-lg lg:text-[2rem]">#StoryTime</h1>
+        <p className="mt-2 mb-5 hidden lg:block">Des photos prises à table, par ceux qui y étaient.</p>
+        <ChoixRestaurant base={BASE} choisi={restaurant?.slug} restaurants={restaurants} className="w-44 lg:w-full" />
+      </div>
+      {vues.length === 0
+        ? <p className="grid h-[calc(100svh-8rem)] place-items-center px-6 text-center text-xl">Pas encore de photo dans ce restaurant.</p>
+        : <Defile key={restaurant?.slug ?? "tous"} vues={vues} depart={Math.max(0, stories.findIndex((s) => s.id === q.photo))} etiquette="Photos des clients" className="h-[calc(100svh-8rem)] lg:h-[calc(100svh-4rem)]"
+          suite={stories.length > n && suite ? <Link href={suite} scroll={false} className={cn(bouton, "bg-jaune text-nuit")}>Voir d’autres photos</Link> : undefined} />}
+    </section>
   );
 }

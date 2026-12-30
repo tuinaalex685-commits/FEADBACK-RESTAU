@@ -54,7 +54,7 @@ export function FormulaireAvis({ jeton, plats, titre, onPublie }: { jeton: strin
         <div aria-hidden className="flex flex-1 gap-1.5">{TITRES.map((t, i) => <span key={t} className={cn("h-2 flex-1 rounded-full transition-colors duration-300", i <= n ? "bg-bleu" : "bg-filet")} />)}</div>
         <p className="font-medium">Étape {n + 1} sur 3</p>
       </div>
-      <h1 ref={titre} tabIndex={-1} className="titre-pub mt-6 text-[clamp(2.8rem,13vw,5.5rem)] leading-[1] outline-none">{TITRES[n]}</h1>
+      <h1 ref={titre} tabIndex={-1} className="titre-pub mt-6 text-[clamp(2rem,8vw,3.25rem)] leading-[1.05] outline-none">{TITRES[n]}</h1>
 
       {n === 0 && (
         <ul className="mt-8 grid gap-9">

@@ -103,7 +103,7 @@ function PriseDeService() {
         <Link href="/salle" className="inline-flex min-h-11 items-center font-semibold">{restaurant.nom}</Link>
         {qui ? (
           <form onSubmit={(ev) => { ev.preventDefault(); void entrer(); }} className="mt-2 max-w-md">
-            <h1 className="titre-pub text-[clamp(2.8rem,12vw,5rem)] leading-[0.9]">Bonjour {qui.nom.split(" ")[0]}</h1>
+            <h1 className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05]">Bonjour {qui.nom.split(" ")[0]}</h1>
             <div className="mt-8 grid gap-6 rounded-bloc bg-white p-6 text-nuit">
               {/* La personne vient de toucher son nom : le clavier s'ouvre sur le code. */}
               <Ligne label="Votre code" type="password" inputMode="numeric" autoComplete="current-password" maxLength={8} required autoFocus value={code} onChange={(ev) => { setCode(ev.target.value.replace(/\D/g, "")); setErreur(""); }} style={{ letterSpacing: "0.4em" }} />
@@ -114,7 +114,7 @@ function PriseDeService() {
           </form>
         ) : (
           <>
-            <h1 className="titre-pub mt-2 text-[clamp(2.8rem,12vw,5rem)] leading-[0.9]">Qui êtes-vous&nbsp;?</h1>
+            <h1 className="titre-pub mt-2 text-[clamp(2rem,8vw,3.25rem)] leading-[1.05]">Qui êtes-vous&nbsp;?</h1>
             <p className="mt-4 text-xl font-semibold">Réservé à l’équipe du restaurant.</p>
             <ul className="mt-9 grid gap-3 sm:grid-cols-2">
               {membres.filter((m) => m.actif).map((m) => (

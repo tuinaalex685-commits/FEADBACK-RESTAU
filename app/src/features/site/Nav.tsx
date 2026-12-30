@@ -7,12 +7,14 @@ import { useEffect, useRef, useState } from "react";
 import { useEtat, useMaintenant } from "@/magasin/magasin";
 import { cn } from "@/ui/cn";
 import { IconAssiette, IconBulle, IconCroix, IconItineraire, IconLoupe, IconMenu, IconPhoto, IconProfil, IconTicket } from "@/ui/icons";
-import { bouton, Photo } from "./base";
+import { bouton } from "./base";
 import { etatOuverture, lienItineraire, lienWhatsApp } from "./format";
 import { RUBRIQUES, RUBRIQUES_SALLE, type Rubriques } from "./rubriques";
 
 const RESSORT = { type: "spring", stiffness: 520, damping: 42, mass: 0.8 } as const;
 const ICONES = [IconBulle, IconPhoto, IconAssiette, IconItineraire];
+const COULEURS = ["bg-jaune text-nuit", "bg-nuit text-white", "bg-orange text-nuit", "bg-bleu text-white"];
+const icone = (i: number) => { const Icone = ICONES[i]; return <Icone size={30} strokeWidth={1.6} className="shrink-0" />; };
 
 /** `salle` : la navigation d'un seul restaurant ; sinon celle de la plateforme. */
 export function Nav({ salle }: { salle?: boolean }) {
@@ -25,16 +27,14 @@ export function Nav({ salle }: { salle?: boolean }) {
   const reduit = !!useReducedMotion();
   const actif = rubriques.findIndex((r) => chemin.startsWith(r.href) || (r.href === "/restaurants" && chemin.startsWith("/r/")));
 
-  // Les pages communes commencent toutes par du bleu nuit ou une photo : l'en-tête s'y pose sans fond.
-  const surPhoto = !salle && !/^\/(compte|membre)/.test(chemin);
+  // Blanc partout ; sur les photos plein écran de Story Time, il se fond dans le bleu nuit.
+  const sombre = chemin === "/story";
 
   // L'en-tête se range quand on descend et revient dès qu'on remonte.
   const { scrollY } = useScroll();
-  const [haut, setHaut] = useState(true);
   const [cache, setCache] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => {
     const avant = scrollY.getPrevious() ?? 0;
-    setHaut(y < 40);
     if (y < 160 || y < avant - 4) setCache(false);
     else if (y > avant + 6) setCache(true);
   });
@@ -62,18 +62,17 @@ export function Nav({ salle }: { salle?: boolean }) {
   return (
     <>
       <a href="#contenu" className="sr-only z-[90] rounded-full bg-jaune px-5 py-3 font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Aller au contenu</a>
-      <header data-cache={cache && !menu} style={{ viewTransitionName: "en-tete" }} className={cn("fixed inset-x-0 top-0 z-50 text-white transition-[transform,background-color] duration-500 ease-sortie data-[cache=true]:-translate-y-full focus-within:translate-y-0!", surPhoto && haut ? "bg-nuit/0" : "bg-nuit")}>
-        <span aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 bg-linear-to-b from-nuit/75 to-nuit/0 transition-opacity duration-500", surPhoto && haut ? "opacity-100" : "opacity-0")} />
-        <div className="mx-auto flex h-16 max-w-[96rem] items-center justify-between gap-4 pr-2.5 pl-5 lg:h-20 lg:px-14">
+      <header data-cache={cache && !menu} style={{ viewTransitionName: "en-tete" }} className={cn("fixed inset-x-0 top-0 z-50 transition-[transform,background-color,color] duration-500 ease-sortie data-[cache=true]:-translate-y-full focus-within:translate-y-0!", sombre ? "bg-nuit text-white" : "bg-white text-nuit")}>
+        <div className="mx-auto flex h-16 max-w-[96rem] items-center justify-between gap-4 pr-2.5 pl-5 lg:px-10">
           <Link href={accueil} className="flex min-h-11 min-w-0 items-center gap-2.5 no-underline">
-            <span aria-hidden className="size-3 shrink-0 rounded-full bg-jaune" />
+            <span aria-hidden className="size-3.5 shrink-0 rounded-full bg-orange" />
             <span className="truncate text-[1.15rem] font-medium tracking-tight [font-variation-settings:'wdth'_116]">{salle ? restaurant.nom : "TablePulse"}</span>
           </Link>
           <NavBureau rubriques={rubriques} actif={actif} reduit={reduit} />
           <div className="flex shrink-0 items-center lg:gap-1.5">
-            <Link href={recherche} aria-label="Chercher un repas" className="grid size-11 place-items-center rounded-full transition-colors hover:bg-white/15"><IconLoupe size={21} strokeWidth={1.7} /></Link>
-            <Link href="/compte" aria-label={session.clientId ? "Mon compte" : "Se connecter"} aria-current={chemin.startsWith("/compte") ? "page" : undefined} className={cn("grid size-11 place-items-center rounded-full transition-colors hover:bg-white/15", (session.clientId || chemin.startsWith("/compte")) && "text-jaune")}><IconProfil size={22} strokeWidth={1.7} /></Link>
-            <Link href="/avis" className={cn(bouton, "ml-3 min-h-11 bg-jaune px-5 text-nuit transition-colors hover:bg-white max-lg:hidden")}>Donner mon avis</Link>
+            <Link href={recherche} aria-label="Chercher un repas" className="grid size-11 place-items-center rounded-full transition-colors hover:bg-current/10"><IconLoupe size={21} strokeWidth={1.7} /></Link>
+            <Link href="/compte" aria-label={session.clientId ? "Mon compte" : "Se connecter"} aria-current={chemin.startsWith("/compte") ? "page" : undefined} className={cn("grid size-11 place-items-center rounded-full transition-colors hover:bg-current/10", (session.clientId || chemin.startsWith("/compte")) && (sombre ? "text-jaune" : "text-bleu"))}><IconProfil size={22} strokeWidth={1.7} /></Link>
+            <Link href="/avis" className={cn(bouton, "ml-3 min-h-11 bg-jaune px-5 text-nuit transition-colors hover:bg-orange max-lg:hidden")}>Donner mon avis</Link>
             <button ref={boutonMenu} type="button" onClick={() => setMenu(true)} aria-expanded={menu} aria-haspopup="dialog" aria-label="Ouvrir le menu" className="grid size-11 cursor-pointer place-items-center rounded-full lg:hidden"><IconMenu size={24} strokeWidth={1.7} /></button>
           </div>
         </div>
@@ -95,7 +94,7 @@ function NavBureau({ rubriques, actif, reduit }: { rubriques: Rubriques; actif: 
         {rubriques.map((r, i) => (
           <li key={r.href} className="relative">
             <Link href={r.href} aria-current={i === actif ? "page" : undefined} onPointerEnter={() => setSurvol(i)} className="flex h-12 items-center no-underline">{r.libelle}</Link>
-            {i === cible && <motion.span layoutId="nav-trait" transition={reduit ? { duration: 0 } : RESSORT} className="absolute inset-x-0 bottom-1.5 h-0.5 bg-jaune" />}
+            {i === cible && <motion.span layoutId="nav-trait" transition={reduit ? { duration: 0 } : RESSORT} className="absolute inset-x-0 bottom-1.5 h-0.75 rounded-full bg-orange" />}
           </li>
         ))}
       </ul>
@@ -109,8 +108,8 @@ function Dock({ rubriques, actif, avis }: { rubriques: Rubriques; actif: number;
     const r = rubriques[i], Icone = ICONES[i];
     return (
       <li key={r.href} className="flex-1">
-        <Link href={r.href} aria-current={i === actif ? "page" : undefined} className="relative flex h-16 flex-col items-center justify-center gap-1 text-[0.78rem] text-white no-underline transition-transform duration-200 active:scale-92">
-          {i === actif && <motion.span layoutId="dock-trait" transition={RESSORT} className="absolute inset-x-4 top-0 h-0.5 bg-jaune" />}
+        <Link href={r.href} aria-current={i === actif ? "page" : undefined} className="relative flex h-16 flex-col items-center justify-center gap-1 text-[0.78rem] text-taupe no-underline aria-[current]:font-medium aria-[current]:text-nuit transition-transform duration-200 active:scale-92">
+          {i === actif && <motion.span layoutId="dock-trait" transition={RESSORT} className="absolute inset-x-4 top-0 h-0.75 rounded-full bg-orange" />}
           <Icone size={21} strokeWidth={1.7} />
           {r.court}
         </Link>
@@ -118,7 +117,7 @@ function Dock({ rubriques, actif, avis }: { rubriques: Rubriques; actif: number;
     );
   };
   return (
-    <nav aria-label="Raccourcis" style={{ viewTransitionName: "dock" }} className="fixed inset-x-0 bottom-0 z-40 bg-nuit pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label="Raccourcis" style={{ viewTransitionName: "dock" }} className="fixed inset-x-0 bottom-0 z-40 border-t border-filet bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="mx-auto flex max-w-lg items-center px-2">
         {lien(0)}
         {lien(1)}
@@ -132,7 +131,7 @@ function Dock({ rubriques, actif, avis }: { rubriques: Rubriques; actif: number;
   );
 }
 
-/** Menu du téléphone : un rideau descend, chaque rubrique est une photo. <dialog> natif : focus gardé, Échap ferme. */
+/** Menu du téléphone : un rideau descend, chaque rubrique a sa couleur. <dialog> natif : focus gardé, Échap ferme. */
 function Menu({ rubriques, salle, actif, reduit, onFermer }: { rubriques: Rubriques; salle?: boolean; actif: number; reduit: boolean; onFermer: () => void }) {
   const { restaurant } = useEtat();
   const ouverture = etatOuverture(restaurant.horaires, useMaintenant());
@@ -154,14 +153,12 @@ function Menu({ rubriques, salle, actif, reduit, onFermer }: { rubriques: Rubriq
         <span>{salle ? ouverture.texte : "TablePulse"}</span>
         <button type="button" onClick={onFermer} aria-label="Fermer le menu" className="grid size-11 cursor-pointer place-items-center rounded-full"><IconCroix size={24} strokeWidth={1.7} /></button>
       </div>
-      <ul className="flex flex-1 flex-col gap-1">
+      <ul className="flex flex-1 flex-col">
         {rubriques.map((r, i) => (
-          <li key={r.href} className="relative min-h-24 flex-1 overflow-hidden">
-            <motion.span aria-hidden className="absolute inset-0" initial={reduit ? false : { scale: 1.25 }} animate={{ scale: 1 }} transition={{ duration: 1.1, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}><Photo src={r.photo} alt="" sizes="100vw" /></motion.span>
-            <span aria-hidden className="absolute inset-0 bg-linear-to-r from-nuit via-nuit/70 to-nuit/20" />
-            <Link href={r.href} onClick={onFermer} aria-current={i === actif ? "page" : undefined} className="absolute inset-0 flex flex-col justify-center px-5 no-underline -outline-offset-4">
-              <span className={cn("titre-pub text-[1.9rem] leading-none", i === actif && "text-jaune")}>{r.libelle}</span>
-              <span className="mt-2">{r.phrase}</span>
+          <li key={r.href} className="relative min-h-20 flex-1 overflow-hidden">
+            <Link href={r.href} onClick={onFermer} aria-current={i === actif ? "page" : undefined} className={cn("absolute inset-0 flex items-center gap-4 px-5 no-underline -outline-offset-4", COULEURS[i])}>
+              {icone(i)}
+              <span><span className={cn("block text-[1.5rem] leading-tight font-medium", i === actif && "underline")}>{r.libelle}</span><span className="block leading-snug">{r.phrase}</span></span>
             </Link>
           </li>
         ))}
