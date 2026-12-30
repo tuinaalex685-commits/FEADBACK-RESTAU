@@ -1,37 +1,21 @@
-"use client";
-
-import { useDeferredValue, useEffect, useRef, useState } from "react";
-import { chercher } from "@/domain/recherche";
-import { cadre } from "@/features/site/base";
+import Link from "next/link";
+import { bouton, cadre } from "@/features/site/base";
 import { pluriel } from "@/features/site/format";
 import { cn } from "@/ui/cn";
-import { IconLoupe } from "@/ui/icons";
 import { CarteRestaurant, type RestaurantCarte } from "./CarteRestaurant";
+import { ChampRecherche } from "./ChampRecherche";
 
-export function ListeRestaurants({ restaurants }: { restaurants: RestaurantCarte[] }) {
-  const [saisie, setSaisie] = useState("");
-  const champ = useRef<HTMLInputElement>(null);
-  // Ce qui a été tapé avant que la page soit prête (connexion lente) compte aussi.
-  useEffect(() => {
-    if (champ.current?.value) setSaisie(champ.current.value);
-  }, []);
-  const requete = useDeferredValue(saisie).trim();
-  const vus = requete ? chercher(restaurants.map((r) => ({ ...r, description: `${r.quartier} ${r.ville} ${r.accroche}` })), requete) : restaurants;
+export function ListeRestaurants({ restaurants, demande, suite, encore }: { restaurants: RestaurantCarte[]; demande: string; suite: string | null; encore: boolean }) {
   return (
     <div className="bg-azur"><div className={cn(cadre, "py-7 lg:py-9")}>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="relative max-w-2xl">
-        <label htmlFor="chercher" className="sr-only">Chercher un restaurant, un quartier ou une ville</label>
-        <IconLoupe size={24} strokeWidth={2.2} className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2" />
-        <input ref={champ} id="chercher" type="search" autoComplete="off" value={saisie} onChange={(e) => setSaisie(e.target.value)} placeholder="Un nom, un quartier, une ville" className="h-14 w-full rounded-full border border-nuit/40 bg-white pr-6 pl-14 text-lg placeholder:text-taupe" />
-      </form>
-      <p role="status" className="mt-4 font-normal text-taupe">{vus.length ? pluriel(vus.length, "restaurant") : requete ? `Aucun restaurant pour « ${requete} ». Essayez un quartier ou une ville.` : "Les premiers restaurants arrivent bientôt."}</p>
+      <ChampRecherche base="/restaurants" demande={demande} etiquette="Chercher un restaurant, un quartier ou une ville" invite="Un nom, un quartier, une ville" />
+      <p role="status" className="mt-4 font-normal text-taupe">{encore ? `Les ${restaurants.length} premiers restaurants` : restaurants.length ? pluriel(restaurants.length, "restaurant") : demande ? `Aucun restaurant pour « ${demande} ». Essayez un quartier ou une ville.` : "Les premiers restaurants arrivent bientôt."}</p>
       <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {vus.map((r, i) => (
-          <li key={r.id}>
-            <CarteRestaurant r={r} priority={i < 2} />
-          </li>
-        ))}
+        {restaurants.map((r, i) => <li key={r.id}><CarteRestaurant r={r} priority={i < 2} /></li>)}
       </ul>
+      {encore && (suite
+        ? <Link href={suite} replace scroll={false} className={cn(bouton, "mt-10 w-full bg-nuit text-white sm:w-fit")}>Voir d’autres restaurants</Link>
+        : <p className="mt-10 max-w-[44ch] text-lg">Il y en a encore. Cherchez un nom, un quartier ou une ville pour aller plus vite.</p>)}
     </div></div>
   );
 }

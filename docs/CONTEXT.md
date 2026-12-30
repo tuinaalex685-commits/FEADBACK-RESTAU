@@ -1,22 +1,22 @@
 # TablePulse : état actuel du projet
 
 **À lire en premier à chaque reprise de session.**
-Dernière mise à jour : 2026-12-30, étape 2 terminée, référencement en place, refonte du design sur `dev`
+Dernière mise à jour : 2026-12-30, design refait et en ligne, lectures prêtes pour des milliers de restaurants
 
 ## Où on en est
-- Nouvelle orientation : plateforme multi-restaurants (décisions D-32 à D-40 dans [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md)).
+- Nouvelle orientation : plateforme multi-restaurants (décisions D-32 à D-54 dans [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md)).
 - **Étape 1, base : installée en ligne et vérifiée** (lecture publique seule, tables privées fermées). Migrations dans `app/supabase/migrations/`, tests d'intrusion dans `app/tests/unit/base.test.ts`.
 - **Étape 2, pages publiques : faite.** Accueil commun `/`, fils `/commentaires`, `/story`, `/repas`, liste `/restaurants` et profils `/r/{slug}` lisent la base par `app/src/donnees/lire.ts`. Les cinq migrations et les trois restaurants d'exemple sont en ligne.
-- Équité entre restaurants : `app/src/domain/equite.ts` alterne les restaurants dans les fils, sans aucun classement (D-01).
+- Équité entre restaurants : rotation dans la base (`restaurants_a_tour_de_role`, `repas_a_tour_de_role`), alternance dans les fils (`app/src/domain/equite.ts`), sans aucun classement (D-01, D-44).
+- **Montée en charge** : migration `20261230130000_echelle.sql`. Recherche, tri et rotation se font dans la base par fonctions ; les listes vivent dans l'adresse (`?q=&ville=&tri=&n=`, `features/plateforme/fil.ts`) ; `/api/repas` et `/api/restaurants` servent le guide et le choix d'un restaurant. **Cette migration doit être en ligne avant le code qui l'appelle.**
 - L'ancien site d'un seul restaurant vit sous `/salle`. Le parcours QR, le compte et l'équipe s'en servent encore, avec les données du navigateur (`app/src/magasin/`). À retirer quand l'étape 3 les aura reliés à la base.
-- Limites connues : pas de cœurs sur les fils communs (aucune opération en base). Les lectures communes se font page par page (`app/src/domain/lots.ts`).
+- Limites connues : pas de cœurs sur les fils communs (aucune opération en base). Le plan du site s’arrête à 45 000 lignes par table : il l’écrit dans les journaux, il faudra alors le découper.
 
 ## Design (refonte du 30/12)
-- **Sur `dev` seulement : à montrer au fondateur, accord obligatoire avant `main`.**
+- **En ligne sur `main` depuis le 30/12** (dbc6b45), à la demande du fondateur.
 - Plus aucune 3D (trop lourde sur téléphone). L'ancienne se retrouve dans Git au commit `806d69a`.
-- Principe : la photo du restaurant prend tout l'écran, TablePulse s'efface. Bleu nuit = écrin, jaune = bijou. Mêmes couleurs qu'avant.
-- Geste signature : le disque jaune au bout des boutons (`action` et `Disque` dans `app/src/features/site/base.tsx`).
-- Accueil : `Tables.tsx` (restaurants plein écran), `GrandsRepas.tsx`, paroles, StoryTime, villes. Profil : `Reperes.tsx` (barre des catégories). La photo de la carte devient celle de la page (`ViewTransition`).
+- Aplats francs jaune, bleu, orange, nuit et blanc. Geste signature : le disque au bout des boutons (`action` et `Disque` dans `app/src/features/site/base.tsx`).
+- Accueil : `Vitrine.tsx`, `Guide.tsx` (« Deux questions »), restaurants, Story Time, avis. Un plat sans photo s'affiche en liste écrite, jamais en case vide (`GrilleRepas.tsx`).
 - Photos d'ambiance libres dans `app/public/ambiance/`, créditées sur `/credits`.
 - Limite : les photos des restaurants d'exemple sont inégales ; les remplacer demande un SQL collé par le fondateur.
 
@@ -38,7 +38,7 @@ Dernière mise à jour : 2026-12-30, étape 2 terminée, référencement en plac
 - Une migration appliquée ne se modifie plus : on en ajoute une nouvelle.
 
 ## Prochaine tâche exacte
-**Étape 3 : comptes et QR reliés à la base.** Création de compte, avis après visite, cœurs, publication Story Time, signalements, contestation, photos ; puis retirer `/salle`. Dans la même migration : **limiter le nombre de repas actifs par restaurant** (déclencheur à l'ajout et au retour au menu), avant d'ouvrir l'écriture aux gérants.
+**Étape 3 : comptes et QR reliés à la base.** Création de compte, avis après visite, cœurs, publication Story Time, signalements, contestation, photos ; puis retirer `/salle`. Règles : D-47 à D-52.
 
 Ensuite : 4 tableau de bord du gérant (menu et prix d'abord) · 5 administration · 6 application installable et finitions · 7 audit de sécurité · 8 pilote.
 
@@ -56,4 +56,5 @@ Création de compte, publication Story Time, cœurs, signalement privé, contest
 - Next 16 : lire `app/node_modules/next/dist/docs/` avant d'utiliser une API Next.
 
 ## Tests exécutés (30/12)
-Vitest 68/68 · types, lint et build OK · Playwright, suite complète : ordinateur 50/50 (1 sauté, menu du téléphone), Android 51/51 ; iPhone : pages communes et référencement 28/28, parcours `/salle`, compte, équipe et QR non relancés. Les tests navigateur utilisent une base jetable (`tests/e2e/base-locale.mjs`).
+Vitest 85/85, dont la base sous attaque · types, lint et build OK · Playwright, suite complète : iPhone 59/59, Android 59/59, ordinateur 58/58 (1 sauté, menu du téléphone). `npm audit` : aucune alerte.
+Mesures (`node mesures/lectures.mjs`, 5 000 restaurants, 60 000 plats, 60 000 avis) : lectures courantes de 1 à 35 ms, recherche de 5 à 85 ms, résumé des villes 150 ms (gardé 5 minutes). Avant : jusqu'à 2 800 ms et 44 Mo pour la page Repas.

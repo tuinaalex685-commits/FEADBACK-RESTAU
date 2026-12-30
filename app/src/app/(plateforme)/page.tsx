@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { tourDeRole, unParRestaurant } from "@/domain/equite";
+import { unParRestaurant } from "@/domain/equite";
 import { organisation, site } from "@/domain/structure";
-import { parVille } from "@/domain/villes";
-import { lireAvis, lireStories, listerRepas, listerRestaurants } from "@/donnees/lire";
+import { catalogueReel, lireAvis, lireStories, platsEnPhoto, restaurantsDuMoment, resumerVilles } from "@/donnees/lire";
 import { BandeStory } from "@/features/plateforme/BandeStory";
 import { CarteAvis } from "@/features/plateforme/CarteAvis";
 import { CarteRestaurant, enCarte } from "@/features/plateforme/CarteRestaurant";
@@ -12,27 +11,29 @@ import { Structure } from "@/features/plateforme/Structure";
 import { Vitrine, type PlatVitrine } from "@/features/plateforme/Vitrine";
 import { action, cadre, Disque, grand, titrePage } from "@/features/site/base";
 import { prix } from "@/features/site/format";
-import { absolu, fiche, toutReel } from "@/site";
+import { absolu, fiche } from "@/site";
 import { cn } from "@/ui/cn";
 import { IconLoupe } from "@/ui/icons";
 
 export const dynamic = "force-dynamic";
 const section = "py-12 lg:py-16";
+const EN_AVANT = 6, VITRINE = 4;
 const entete = "flex flex-wrap items-end justify-between gap-x-8 gap-y-4";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return fiche({ titre: "TablePulse : restaurants du Burkina Faso, menus, prix et avis vérifiés", description: "Où manger à Ouagadougou et au Burkina Faso ? Les menus, les prix en francs CFA et les avis de clients qui ont vraiment mangé sur place.", chemin: "/", indexer: toutReel(await listerRestaurants()) });
+  return fiche({ titre: "TablePulse : restaurants du Burkina Faso, menus, prix et avis vérifiés", description: "Où manger à Ouagadougou et au Burkina Faso ? Les menus, les prix en francs CFA et les avis de clients qui ont vraiment mangé sur place.", chemin: "/", indexer: await catalogueReel() });
 }
 
 export default async function Page() {
   const maintenant = new Date().toISOString();
-  const [tous, repas, avis, stories] = await Promise.all([listerRestaurants(), listerRepas(), lireAvis({ limite: 30 }), lireStories({ limite: 30 })]);
+  const [enAvant, villes, avis, stories] = await Promise.all([restaurantsDuMoment(maintenant, EN_AVANT, VITRINE), resumerVilles(), lireAvis({ limite: 30 }), lireStories({ limite: 30 })]);
+  const ids = enAvant.slice(0, VITRINE).map((r) => r.id);
   // Du plus cher au moins cher : l'avis d'une table parle d'abord du plat principal, pas de l'accompagnement.
-  const enPhoto = repas.filter((p) => p.photo && p.disponible).sort((a, b) => b.prix - a.prix);
+  const [enPhoto, leursAvis] = await Promise.all([platsEnPhoto(ids), ids.length ? lireAvis({ restaurantId: ids, limite: 60 }) : []]);
   // Chaque restaurant montre un plat, avec l'avis d'un client qui a aimé ce plat précis quand il y en a un.
-  const vitrine = tourDeRole(tous, maintenant, 4).flatMap((r): PlatVitrine[] => {
+  const vitrine = enAvant.slice(0, VITRINE).flatMap((r): PlatVitrine[] => {
     const ici = enPhoto.filter((p) => p.restaurant.slug === r.slug);
-    const a = avis.find((x) => x.restaurant.slug === r.slug && x.commentaire.length < 150 && x.plats.some((c) => (c.note ?? 0) >= 4 && ici.some((p) => p.slug === c.slug)));
+    const a = leursAvis.find((x) => x.restaurant.slug === r.slug && x.commentaire.length < 150 && x.plats.some((c) => (c.note ?? 0) >= 4 && ici.some((p) => p.slug === c.slug)));
     const p = ici.find((x) => a?.plats.some((c) => c.slug === x.slug && (c.note ?? 0) >= 4)) ?? ici[0];
     return p ? [{ href: `/r/${r.slug}/${p.slug}`, nom: p.nom, prix: prix(p.prix), photo: p.photo!, chez: `${r.nom}, ${r.ville}`, avis: a && { nom: a.nom, avatar: a.avatar, texte: a.commentaire } }] : [];
   });
@@ -50,21 +51,21 @@ export default async function Page() {
               <input id="envie" name="q" type="search" enterKeyHint="search" autoComplete="off" maxLength={60} placeholder="Poulet, tô, alloco…" className="h-15 w-full rounded-full bg-white pr-34 pl-13 text-lg placeholder:text-taupe" />
               <button type="submit" className="absolute top-1.5 right-1.5 h-12 cursor-pointer rounded-full bg-nuit px-6 font-medium text-white transition-colors hover:bg-bleu active:scale-95">Chercher</button>
             </form>
-            {tous.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-4">Ou par ville : {parVille(tous).map((v) => <Link key={v.slug} href={`/restaurants/${v.slug}`} className="inline-flex min-h-11 items-center font-semibold">{v.nom}</Link>)}</p>}
+            {villes.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-4">Ou par ville : {villes.slice(0, 5).sort((a, b) => a.nom.localeCompare(b.nom, "fr")).map((v) => <Link key={v.slug} href={`/restaurants/${v.slug}`} className="inline-flex min-h-11 items-center font-semibold">{v.nom}</Link>)}</p>}
           </div>
           {vitrine.length > 0 && <Vitrine plats={vitrine} />}
         </div>
       </header>
 
-      {repas.length > 0 && <Guide repas={repas} />}
+      {villes.some((v) => v.servis) && <Guide villes={villes} />}
 
       <section aria-labelledby="t-restos" className={cn("bg-azur", section)}>
         <div className={cadre}>
           <div className={entete}>
-            <div><h2 id="t-restos" className={grand}>On va où ?</h2><p className="mt-2">{tous.length ? "Entrez, regardez les assiettes, lisez les avis." : "Les premières tables arrivent bientôt."}</p></div>
-            {tous.length > 0 && <Link href="/restaurants" className={cn(action, "bg-bleu text-white")}>Voir les restaurants<Disque /></Link>}
+            <div><h2 id="t-restos" className={grand}>On va où ?</h2><p className="mt-2">{enAvant.length ? "Entrez, regardez les assiettes, lisez les avis." : "Les premières tables arrivent bientôt."}</p></div>
+            {enAvant.length > 0 && <Link href="/restaurants" className={cn(action, "bg-bleu text-white")}>Voir les restaurants<Disque /></Link>}
           </div>
-          <ul className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{tourDeRole(tous, maintenant, 6).map((r) => <li key={r.id}><CarteRestaurant r={enCarte(r, maintenant)} /></li>)}</ul>
+          <ul className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{enAvant.map((r) => <li key={r.id}><CarteRestaurant r={enCarte(r, maintenant)} /></li>)}</ul>
         </div>
       </section>
 

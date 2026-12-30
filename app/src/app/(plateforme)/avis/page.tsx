@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { tourDeRole } from "@/domain/equite";
-import { listerRepas } from "@/donnees/lire";
+import { platsEnPhoto, restaurantsDuMoment } from "@/donnees/lire";
 import { Essai } from "@/features/plateforme/Essai";
 import { action, cadre, Disque } from "@/features/site/base";
 import { absolu, fiche } from "@/site";
@@ -17,8 +16,7 @@ const BON_A_SAVOIR = [
 
 export default async function Page() {
   // La page explique, elle ne dépend pas des menus : sans eux, elle montre une assiette du site.
-  const repas = await listerRepas().catch(() => []);
-  const [plat] = tourDeRole(repas.filter((p) => p.photo && p.disponible), new Date().toISOString(), 1);
+  const [plat] = await restaurantsDuMoment(new Date().toISOString(), 4, 1).then((l) => platsEnPhoto(l.map((r) => r.id))).catch(() => []);
   return (
     <>
       <Essai plat={plat ? { nom: plat.nom, photo: plat.photo! } : { nom: "Le plat du jour", photo: "/ambiance/assiette.jpg" }} qr={tracerQr(absolu("/avis"))} />

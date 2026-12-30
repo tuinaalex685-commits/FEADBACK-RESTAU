@@ -4,6 +4,8 @@ import { creerTicket, saine, surveiller } from "./outils";
 async function entrer(page: Page, role: string) {
   await page.goto("/equipe");
   const quitter = page.getByRole("button", { name: "Quitter" });
+  // La page se souvient peut-être de la dernière connexion : attendre de savoir avant de choisir.
+  await expect(quitter.or(page.getByRole("listitem").filter({ hasText: role })).first()).toBeVisible();
   if (await quitter.isVisible()) await quitter.click();
   await page.getByRole("listitem").filter({ hasText: role }).first().getByRole("button").click();
   await page.getByLabel("Votre code").fill("2468");

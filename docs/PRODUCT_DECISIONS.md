@@ -59,6 +59,20 @@ Elles remplacent « une installation = un restaurant » et, en cas de conflit, l
 | D-38 | Numéro vérifié par **WhatsApp**, SMS en secours plafonné. Aucun prestataire payant sans accord |
 | D-39 | Points **séparés par restaurant**, jamais transférables. Essai gratuit d'un mois, puis abonnement. Un abonnement expiré bloque les nouveaux tickets sans effacer l'historique public |
 | D-40 | **But actuel : un prototype pour prospecter** (avec la vidéo), où un propriétaire se projette facilement. La base est la **définitive** : elle passera en offre payante sur le même compte quand des restaurants auront validé |
+| D-41 | **B2B2C** : les restaurants paient un abonnement, les clients utilisent TablePulse gratuitement et sans plafond. Vocation panafricaine : pays et ville portés par chaque restaurant |
+| D-42 | Capacité **visée** : des milliers de restaurants et des centaines de milliers de clients, sans reconstruire et sans surdimensionner. Ce sont des objectifs, jamais des chiffres à afficher |
+| D-43 | Aucune lecture publique ne parcourt une table entière : recherche dans la base, réponses bornées, totaux tenus à l'écriture. Mesuré par `app/mesures` |
+| D-44 | Quand la place manque, les restaurants passent **à tour de rôle** (accueil et guide : chaque heure ; page d'une ville : chaque jour). Jamais selon une note ni un paiement |
+| D-45 | Garde-fous par restaurant : 300 repas au menu, 40 catégories, 50 récompenses proposées |
+| D-46 | Le nom d'un client n'est lisible que s'il signe un avis ou une photo publics |
+| D-47 | **Une visite confirmée donne les points même sans avis**, une fois par jour au plus ; un avis négatif n'empêche jamais les points. À tester explicitement |
+| D-48 | Le **QR de découverte** (affiché) est distinct du QR du ticket : il ne prouve pas une visite et ne donne aucun point |
+| D-49 | Récompenses encadrées : date de fin, quantité limitée, validation unique en salle. Points valables 6 mois après la dernière visite |
+| D-50 | Connexion des clients par **Google ou e-mail** ; téléphone facultatif. Précise D-38 |
+| D-51 | Essai d'environ 30 jours, **renouvelable par l'administration** |
+| D-52 | Étapes clés (scan, avis, inscription, visite, récompense) enregistrées en **ajout seul** ; activités anormales repérées |
+| D-53 | Administration : croissance, activité, finances et commercial, par période et par lieu. **Aucun chiffre fictif présenté comme réel** ; dépenses saisies à la main |
+| D-54 | Un restaurant s'installe **sans développeur**, étape par étape |
 
 ## B. Propositions (historique)
 

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { CREDITS_DEMO } from "@/demo/photos";
-import { listerRepas } from "@/donnees/lire";
+import { lireCredits } from "@/donnees/lire";
 import { cadre, Titre } from "@/features/site/base";
 
 export const metadata: Metadata = { title: "Crédits photos", robots: { index: false, follow: true } };
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const repas = (await listerRepas()).flatMap((p) => (p.credit ? [{ photo: p.photo ?? p.id, nom: p.nom, ...p.credit }] : []));
+  const repas = (await lireCredits()).map((p) => ({ photo: p.photo ?? p.id, nom: p.nom, ...p.credit }));
   // Les photos des menus, plus celles qui restent dans le parcours du QR, une seule fois chacune.
   const credits = [...new Map([...CREDITS_DEMO, ...repas].map((c) => [c.source, c])).values()];
   return (

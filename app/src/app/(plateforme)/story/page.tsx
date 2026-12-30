@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { lireStories, listerRestaurants } from "@/donnees/lire";
+import { catalogueReel, lireStories, trouverRestaurant } from "@/donnees/lire";
 import { ChoixRestaurant } from "@/features/plateforme/ChoixRestaurant";
 import { Defile } from "@/features/plateforme/Defile";
 import { lireFil } from "@/features/plateforme/fil";
 import { bouton } from "@/features/site/base";
 import { ilYa } from "@/features/site/format";
 import { cn } from "@/ui/cn";
-import { fiche, toutReel } from "@/site";
+import { fiche } from "@/site";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return fiche({ titre: "Story Time : photos de repas dans les restaurants du Burkina Faso", description: "Des photos prises à table par des clients, dans les restaurants de TablePulse au Burkina Faso.", chemin: "/story", indexer: toutReel(await listerRestaurants()) });
+  return fiche({ titre: "Story Time : photos de repas dans les restaurants du Burkina Faso", description: "Des photos prises à table par des clients, dans les restaurants de TablePulse au Burkina Faso.", chemin: "/story", indexer: await catalogueReel() });
 }
 const BASE = "/story";
 
 /** Une photo par écran, on passe à la suivante en glissant. « ?photo=… » ouvre directement la bonne. */
 export default async function Page({ searchParams }: PageProps<"/story">) {
   const q = await searchParams;
-  const restaurants = await listerRestaurants();
-  const { restaurant, n, suite } = lireFil(q, restaurants, BASE);
+  const restaurant = await trouverRestaurant(q.restaurant);
+  const { n, suite } = lireFil(q, BASE, restaurant);
   const stories = await lireStories({ restaurantId: restaurant?.id, limite: n + 1 });
   const maintenant = new Date().toISOString();
   const vues = stories.slice(0, n).map((s) => ({
@@ -31,7 +31,7 @@ export default async function Page({ searchParams }: PageProps<"/story">) {
       <div className="absolute inset-x-4 top-19 z-10 flex items-center justify-between gap-4 lg:inset-x-10 lg:top-26 lg:block lg:w-60">
         <h1 className="text-[1.25rem] text-shadow-lg lg:text-[2rem]">#StoryTime</h1>
         <p className="mt-2 mb-5 hidden lg:block">Des photos prises à table, par ceux qui y étaient.</p>
-        <ChoixRestaurant base={BASE} choisi={restaurant?.slug} restaurants={restaurants} className="w-44 lg:w-full" />
+        <ChoixRestaurant base={BASE} key={restaurant?.slug ?? "tous"} choisi={restaurant} className="w-44 lg:w-full" />
       </div>
       {vues.length === 0
         ? <p className="grid h-[calc(100svh-8rem)] place-items-center px-6 text-center text-xl">Pas encore de photo dans ce restaurant.</p>

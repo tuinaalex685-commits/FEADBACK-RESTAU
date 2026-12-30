@@ -75,12 +75,68 @@ test("les commentaires se lisent par restaurant, et la suite s'ouvre", async ({ 
   await expect(avis).toHaveCount(12);
   await page.getByRole("link", { name: "Lire la suite" }).click();
   await expect(avis).toHaveCount(24);
-  await page.getByLabel("Choisir un restaurant").selectOption({ label: "La Terrasse de Gounghin" });
+  const choix = page.getByRole("combobox", { name: "Choisir un restaurant" }), trouves = page.getByRole("dialog", { name: "Restaurants trouvés" });
+  await choix.click();
+  await expect(trouves.getByRole("link")).toHaveCount(3);
+  await choix.fill("terasse");
+  await expect(trouves.getByRole("link")).toHaveCount(1);
+  await trouves.getByRole("link", { name: /La Terrasse de Gounghin/ }).click();
   await expect(page).toHaveURL(/restaurant=la-terrasse-de-gounghin/);
   await expect(avis).toHaveCount(8);
   await expect(avis.getByRole("link", { name: "La Braise de Koko" })).toHaveCount(0);
+  await page.getByRole("link", { name: /Revenir à tous les restaurants/ }).click();
+  await expect(avis).toHaveCount(12);
   await page.goto("/commentaires?restaurant=%27%3Bdrop&n=-5");
   await expect(avis).toHaveCount(12);
+});
+
+test("les repas : la suite, le tri par prix et la recherche vivent dans l'adresse", async ({ page }) => {
+  await page.goto("/repas");
+  const repas = page.getByRole("main").getByRole("listitem").filter({ hasText: /FCFA|Pas aujourd’hui/ });
+  await expect(repas).toHaveCount(24);
+  await page.getByRole("link", { name: "Voir d’autres repas" }).click();
+  await expect(page).toHaveURL(/n=48/);
+  await expect.poll(() => repas.count()).toBeGreaterThan(24);
+  await page.getByRole("link", { name: "Les moins chers d’abord" }).click();
+  await expect(page).toHaveURL(/tri=prix/);
+  await page.getByRole("searchbox").fill("poluet");
+  await expect(page).toHaveURL(/q=poluet&tri=prix|tri=prix&q=poluet/);
+  await expect(repas.first()).toContainText(/poulet/i);
+  // La loupe du menu, depuis cette page même, repart sur une nouvelle recherche.
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("searchbox")).toHaveValue("");
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  await page.goto("/repas?ville=bobo-dioulasso&q=poluet&tri=prix");
+  await expect(page.getByRole("status").first()).toContainText("à Bobo-Dioulasso");
+  await page.getByRole("link", { name: "Toutes les villes" }).click();
+  await expect(page).toHaveURL(/\/repas\?q=poluet&tri=prix$/);
+  // Une adresse partagée redonne la même page ; une adresse trafiquée ne casse rien.
+  await page.reload();
+  await expect(repas.first()).toContainText(/poulet/i);
+  expect((await page.goto("/repas?q=%25%27%22%3B--&tri=x&n=99999999"))?.status()).toBe(200);
+});
+
+test("les adresses de recherche refusent les demandes invalides et ne livrent rien de privé", async ({ request }) => {
+  for (const c of ["/api/repas?max=abc", "/api/repas?max=-1", "/api/repas?ville=..%2F..", "/api/repas?ville=a%27%20or%201"]) expect((await request.get(c)).status(), c).toBe(400);
+  const repas = await (await request.get("/api/repas?ville=ouagadougou&max=1500")).json();
+  expect(repas.length).toBeGreaterThan(0);
+  expect(repas.length).toBeLessThanOrEqual(6);
+  for (const p of repas) expect([p.restaurant.ville, p.prix <= 1500, p.disponible]).toEqual(["Ouagadougou", true, true]);
+  const noms = await (await request.get("/api/restaurants?q=koko")).json();
+  expect(noms).toEqual([{ slug: "la-braise-de-koko", nom: "La Braise de Koko", ville: "Bobo-Dioulasso" }]);
+  expect((await request.get(`/api/restaurants?q=${"a".repeat(5000)}`)).status()).toBeLessThan(500);
+});
+
+test("le guide de l'accueil dit quand la connexion coupe, et reprend", async ({ page }) => {
+  await page.goto("/");
+  const guide = page.getByRole("region", { name: /Deux questions/ });
+  await page.route("**/api/repas*", (r) => r.abort());
+  await guide.getByRole("button", { name: /Partout/ }).click();
+  await guide.getByRole("button", { name: /Peu importe/ }).click();
+  await expect(guide.getByRole("alert")).toContainText("La connexion a coupé");
+  await page.unroute("**/api/repas*");
+  await guide.getByRole("button", { name: "Réessayer" }).click();
+  await expect(guide.getByRole("listitem").filter({ hasText: "FCFA" })).toHaveCount(6);
 });
 
 test("Story Time : une photo par écran, on glisse, on aime, et c'est gardé", async ({ page }) => {

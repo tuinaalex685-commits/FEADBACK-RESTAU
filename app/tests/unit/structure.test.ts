@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { avis, enTexte, platRacontable, restaurant } from "@/domain/structure";
-import { parVille, slugVille } from "@/domain/villes";
+import { slugVille } from "@/domain/villes";
 import type { AvisPublic, Profil } from "@/donnees/lire";
-import { toutReel } from "@/site";
 
 const url = (c: string) => `https://exemple.bf${c}`;
 const unAvis: AvisPublic = { id: "a", restaurant: { slug: "chez-a", nom: "Chez A", exemple: false, photo: null }, nom: "Awa", anonyme: false, globale: 2, avatar: null, commentaire: "Trop salé.", cree_le: "2026-12-01T12:00:00Z", plats: [], reponse: null };
@@ -40,18 +39,13 @@ describe("données structurées", () => {
 });
 
 describe("ce qui va dans les moteurs", () => {
-  it("un seul exemple suffit à fermer une page commune ; une page vide aussi", () => {
-    expect(toutReel([{ exemple: false }, { exemple: false }])).toBe(true);
-    expect(toutReel([{ exemple: false }, { exemple: true }])).toBe(false);
-    expect(toutReel([])).toBe(false);
-  });
   it("un plat réduit à son nom et son prix n'a pas de page dans les moteurs", () => {
     expect(platRacontable({ description: "", photo: null, aime: null })).toBe(false);
     expect(platRacontable({ description: "Pâte de mil", photo: null, aime: null })).toBe(true);
   });
-  it("réunit une ville écrite de plusieurs façons", () => {
+  it("donne la même adresse à une ville écrite de plusieurs façons", () => {
     expect(slugVille("Bobo-Dioulasso")).toBe("bobo-dioulasso");
     expect(slugVille(" Pô ")).toBe("po");
-    expect(parVille([{ ville: "ouagadougou" }, { ville: "Ouagadougou " }, { ville: "Banfora" }]).map((v) => [v.slug, v.restaurants.length])).toEqual([["banfora", 1], ["ouagadougou", 2]]);
+    expect(slugVille("ouagadougou")).toBe(slugVille("Ouagadougou "));
   });
 });
