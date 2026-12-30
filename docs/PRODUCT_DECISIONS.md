@@ -44,6 +44,22 @@ Statuts : ✅ Décidée (fondateur) · 🟡 Proposition en attente de validation
 | D-30 | **Connexion client par numéro de téléphone + code** (28/12). Simulée dans la maquette ; l'envoi réel de SMS aura un coût en production, à chiffrer plus tard |
 | D-31 | **`/` = vitrine TablePulse pour les restaurateurs** avec accès au restaurant de démonstration (28/12). **Administration générale de TablePulse : plus tard**, hors maquette |
 
+## A3. Décisions du fondateur du 2026-12-30 (plateforme multi-restaurants)
+
+Elles remplacent « une installation = un restaurant » et, en cas de conflit, les décisions plus anciennes.
+
+| ID | Décision |
+|---|---|
+| D-32 | **Plateforme centralisée** : fils publics communs, un profil `/r/{slug}` par restaurant, un compte client unique, une administration TablePulse. Aucun classement des restaurants entre eux (D-01 maintenue) |
+| D-33 | **Chaque restaurant saisit lui-même son menu et ses prix**, visibles en premier en ouvrant son profil. Cette saisie sert aussi à la page Repas, aux tickets et aux avis |
+| D-34 | **Un seul compte gérant** par restaurant, plus un « mode service » limité à la création de tickets. Remplace les rôles de D-19 |
+| D-35 | Avis possible **sans compte avec un QR valable**, sans points ni Story Time. Assouplit D-05 |
+| D-36 | Un restaurant **ne retire jamais un avis** : il répond ou le signale, TablePulse décide. Il valide ou refuse les photos Story Time, avec motif. Remplace D-28 sur ce point |
+| D-37 | Story Time en **photos au lancement**, vidéo courte plus tard (données déjà prêtes) |
+| D-38 | Numéro vérifié par **WhatsApp**, SMS en secours plafonné. Aucun prestataire payant sans accord |
+| D-39 | Points **séparés par restaurant**, jamais transférables. Essai gratuit d'un mois, puis abonnement. Un abonnement expiré bloque les nouveaux tickets sans effacer l'historique public |
+| D-40 | **But actuel : un prototype pour prospecter** (avec la vidéo), où un propriétaire se projette facilement. La base est la **définitive** : elle passera en offre payante sur le même compte quand des restaurants auront validé |
+
 ## B. Propositions (historique)
 
 D-P1, D-P3 et D-P5 : validées (voir D-17, D-21, D-18). Les autres propositions sont acceptées implicitement avec le plan, sauf mention contraire du fondateur.
