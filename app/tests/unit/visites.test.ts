@@ -381,11 +381,61 @@ describe("registres, administration et droits", () => {
   it("liste fermée : ce qu'un visiteur sans compte peut appeler, et rien d'autre", async () => {
     const appelables = async (role: string, schema: string) => (await sql<{ n: string }>(
       "select p.proname n from pg_proc p where p.pronamespace = $2::regnamespace and has_function_privilege($1, p.oid, 'execute') order by 1", [role, schema])).map((x) => x.n);
-    expect(await appelables("anon", "public")).toEqual(["annuler_ticket", "creer_ticket", "ecrire_au_restaurant", "envoyer_avis", "lire_visite", "rechercher_repas", "rechercher_restaurants",
+    expect(await appelables("anon", "public")).toEqual(["annuler_ticket", "creer_ticket", "ecrire_au_restaurant", "envoyer_avis", "lire_service", "lire_visite", "rechercher_repas", "rechercher_restaurants", "refaire_qr",
       "repas_a_tour_de_role", "restaurant_suivant", "restaurants_a_tour_de_role", "resumer_villes", "utiliser_recompense"]);
     const internes = ["est_admin", "horaires_valides", "mon_client", "mon_restaurant", "normaliser", "tracer_plat"];
     expect(await appelables("anon", "prive")).toEqual(internes);
     expect(await appelables("authenticated", "prive")).toEqual(internes);
     expect(await sql("select relname from pg_class where relnamespace in ('public'::regnamespace, 'prive'::regnamespace) and relkind = 'r' and not relrowsecurity")).toEqual([]);
+  });
+});
+
+describe("ce que lisent les écrans", () => {
+  it("la salle voit son menu et ses tickets, jamais ceux d'un autre, et rien sans clé", async () => {
+    const [{ cle }] = await lire<{ cle: string }>(GERANT_A, "select ouvrir_service() cle");
+    const t = await ticket(2, null, POULET_A, cle);
+    await ticket(2, GERANT_B, POULET_B);
+    await confirmer(AWA, t.jeton);
+    const [{ s }] = await lire<{ s: { nom: string; actif: boolean; menu: unknown; tickets: unknown[] } }>(null, "select lire_service($1) s", [cle]);
+    expect(s).toMatchObject({ nom: "Chez A", actif: true, menu: [{ nom: "Grillades", plats: [{ id: POULET_A, nom: "Poulet braisé" }] }] });
+    expect(s.tickets).toEqual([expect.objectContaining({ id: t.experience_id, table: "4", couverts: 2, reponses: 1, annule: false, plats: [{ nom: "Poulet braisé", quantite: 1 }] })]);
+    expect(JSON.stringify(s)).not.toContain("Awa");
+    await expect(lire(null, "select lire_service('fausse')")).rejects.toThrow(/Connectez-vous/);
+    await expect(lire(AWA, "select lire_service()")).rejects.toThrow(/Connectez-vous/);
+  });
+  it("refaire un QR coupe l'ancien ; un autre restaurant ne le peut pas", async () => {
+    const t = await ticket();
+    await expect(lire(GERANT_B, "select refaire_qr($1)", [t.experience_id])).rejects.toThrow(/plus valable/);
+    const [{ j }] = await lire<{ j: string }>(GERANT_A, "select refaire_qr($1) j", [t.experience_id]);
+    await expect(confirmer(AWA, t.jeton)).rejects.toThrow(/plus valable/);
+    expect((await confirmer(AWA, j)).points_gagnes).toBe(10);
+  });
+  it("le compte ne montre que ses propres points et avis", async () => {
+    const t = await ticket(3);
+    await avis(AWA, t.jeton, 4, "Très bon");
+    await avis(MOUSSA, t.jeton, 1, "Trop salé");
+    const [{ c }] = await lire<{ c: Record<string, unknown[]> }>(AWA, "select mon_compte() c");
+    expect(c).toMatchObject({ nom: "Awa K.", restaurants: [{ nom: "Chez A", solde: 10, visites: 1, recompenses: [{ nom: "Jus offert", points: 10 }] }], mouvements: [{ points: 10, motif: "visite" }], avis: [{ commentaire: "Très bon", plats: ["Poulet braisé"], conteste: false }] });
+    expect(JSON.stringify(c)).not.toMatch(/salé|Moussa/);
+    expect((await lire<{ c: null }>(NOUVEAU, "select mon_compte() c"))[0].c).toBeNull();
+    await expect(lire(null, "select mon_compte()")).rejects.toThrow(/permission denied/);
+  });
+  it("le nombre de places restantes suit les réponses ; le nom se change, pas n'importe comment", async () => {
+    const t = await ticket(2);
+    await avis(null, t.jeton);
+    expect((await lire<{ v: unknown }>(null, "select lire_visite($1) v", [t.jeton]))[0].v).toMatchObject({ statut: "ouverte", places: 1 });
+    await lire(AWA, "select changer_mon_nom('  Awa   Kaboré ')");
+    expect(await sql("select nom_public from clients where id = $1", [C_AWA])).toEqual([{ nom_public: "Awa Kaboré" }]);
+    await expect(lire(AWA, "select changer_mon_nom('7')")).rejects.toThrow(/nom à afficher/);
+    await expect(lire(null, "select changer_mon_nom('Pirate')")).rejects.toThrow(/permission denied/);
+    await sql("update clients set nom_public = 'Awa K.' where id = $1", [C_AWA]);
+  });
+  it("le fichier des accès de la salle rend un lien qui marche", async () => {
+    const { readFileSync } = await import("node:fs");
+    await sql("update restaurants set exemple = true where id = $1", [A]);
+    const liens = await sql<{ nom: string; lien_de_la_salle: string }>(readFileSync("supabase/acces-salle.sql", "utf8"));
+    expect(liens.map((l) => l.nom)).toEqual(["Chez A"]);
+    expect((await lire<{ s: { nom: string } }>(null, "select lire_service($1) s", [liens[0].lien_de_la_salle.split("#")[1]]))[0].s.nom).toBe("Chez A");
+    await sql("update restaurants set exemple = false where id = $1", [A]);
   });
 });

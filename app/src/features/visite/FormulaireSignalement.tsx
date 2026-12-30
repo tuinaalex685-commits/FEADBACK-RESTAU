@@ -3,8 +3,8 @@
 import { useState, type RefObject } from "react";
 import { bouton } from "@/features/site/base";
 import { choix, Erreur, Ligne, saisie, Zone } from "@/features/site/Formulaire";
-import { envoyerSignalement } from "@/magasin/actions";
 import { cn } from "@/ui/cn";
+import { prevenirDirection } from "./actions";
 
 const SUJETS = ["Attente", "Plat", "Accueil", "Addition", "Propreté", "Autre"];
 
@@ -16,7 +16,7 @@ export function FormulaireSignalement({ jeton, titre, onEnvoye }: { jeton: strin
   const [envoi, setEnvoi] = useState(false);
   const envoyer = async () => {
     setEnvoi(true);
-    const r = await envoyerSignalement(jeton, { sujet, message, contact });
+    const r = await prevenirDirection(jeton, { sujet, message, contact }).catch(() => ({ ok: false as const, erreur: "Pas de réponse. Vérifiez votre connexion et réessayez." }));
     if (r.ok) return onEnvoye();
     setEnvoi(false);
     setErreur(r.erreur);

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { CREDITS_DEMO } from "@/demo/photos";
 import { lireCredits } from "@/donnees/lire";
 import { cadre, Titre } from "@/features/site/base";
 
@@ -8,8 +7,7 @@ export const revalidate = 3600;
 
 export default async function Page() {
   const repas = (await lireCredits()).map((p) => ({ photo: p.photo ?? p.id, nom: p.nom, ...p.credit }));
-  // Les photos des menus, plus celles qui restent dans le parcours du QR, une seule fois chacune.
-  const credits = [...new Map([...CREDITS_DEMO, ...repas].map((c) => [c.source, c])).values()];
+  const credits = [...new Map(repas.map((c) => [c.source, c])).values()];
   return (
     <>
       <Titre phrase="Les photographes dont le travail illustre ce site.">Crédits photos</Titre>

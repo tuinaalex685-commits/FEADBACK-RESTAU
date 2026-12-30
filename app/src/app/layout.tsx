@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Martian_Mono } from "next/font/google";
 import { ToucherTot } from "@/features/site/ToucherTot";
-import { installation } from "@/installation";
 import { URL_SITE } from "@/site";
 import "./globals.css";
 
@@ -21,15 +20,14 @@ const martian = Martian_Mono({
   display: "swap",
 });
 
-const { restaurant } = installation;
 export const metadata: Metadata = {
   metadataBase: new URL(URL_SITE),
   // Preuve de propriété pour Google Search Console : publique par nature, à garder en ligne.
   verification: { google: "028jNk9XtZ7Zz7ry8IfJHcOw6oGJsBC3_8sCI8zbG3o" },
-  title: { default: `${restaurant.nom}, ${restaurant.ville}`, template: `%s, ${restaurant.nom}` },
-  description: `${restaurant.accroche} Avis vérifiés, photos des clients et repas à découvrir.`,
-  // Contenus d'exemple : le site n'entre pas dans les moteurs de recherche avant l'ouverture réelle.
-  robots: installation.demo ? { index: false, follow: false } : undefined,
+  title: { default: "TablePulse", template: "%s, TablePulse" },
+  description: "Les avis de ceux qui ont vraiment mangé, restaurant par restaurant.",
+  // Une page n'entre dans les moteurs de recherche que si elle le demande (`fiche({ indexer: true })`).
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

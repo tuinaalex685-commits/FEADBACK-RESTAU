@@ -1,28 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { bouton } from "@/features/site/base";
 import { Canari } from "@/features/site/Canari";
-import { heureDe, initiales, lienWhatsApp, pluriel } from "@/features/site/format";
-import { prochaine } from "@/features/site/points";
-import { lireVisite, soldePoints, type EtatVisite } from "@/magasin/actions";
-import { useEtat, useMaintenant, usePret } from "@/magasin/magasin";
+import { Erreur } from "@/features/site/Formulaire";
+import { heureDe, initiales, pluriel } from "@/features/site/format";
 import { cn } from "@/ui/cn";
 import { IconAlerte, IconBulle } from "@/ui/icons";
+import { garderMesPoints } from "./actions";
 import { FormulaireAvis } from "./FormulaireAvis";
 import { FormulaireCompte } from "./FormulaireCompte";
 import { FormulaireSignalement } from "./FormulaireSignalement";
+import type { Gain, Visite } from "./type";
 
-type Etape = "choix" | "avis" | "signaler" | "merci" | "prevenu" | "points";
+type Etape = "choix" | "avis" | "signaler" | "compte" | "merci" | "prevenu" | "points";
+const titreEtape = "titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05] outline-none";
 
 /** Ce que voit la personne qui scanne le QR de son ticket. Aucun compte n'est demandé avant l'envoi. */
-export function Parcours({ jeton }: { jeton: string }) {
-  const e = useEtat();
-  const pret = usePret();
-  const maintenant = useMaintenant();
+export function Parcours({ jeton, visite }: { jeton: string; visite: Visite }) {
+  const { restaurant, moi, plats, places } = visite;
   const [etape, setEtape] = useState<Etape>("choix");
-  const [gagnes, setGagnes] = useState(0);
+  const [gain, setGain] = useState<Gain | null>(null);
+  // Le compte peut s'ouvrir pendant le parcours : la page ne se recharge pas pour autant.
+  const [connecte, setConnecte] = useState(moi.compte);
+  const [erreur, setErreur] = useState("");
+  const [attente, lancer] = useTransition();
   const titre = useRef<HTMLHeadingElement>(null);
   const arrivee = useRef(true);
 
@@ -35,73 +38,85 @@ export function Parcours({ jeton }: { jeton: string }) {
     titre.current?.focus({ preventScroll: true });
   }, [etape]);
 
-  if (!pret) return <main className="min-h-svh bg-jaune" aria-busy="true"><h1 className="sr-only">Votre repas</h1></main>;
-  const { statut, visite, places } = lireVisite(e, jeton, maintenant);
-  const enCours = etape !== "choix";
-  if (!visite || (statut !== "ouverte" && !enCours)) return <Ferme statut={statut} />;
+  const chez = `/r/${restaurant.slug}`;
+  if (etape === "choix") {
+    if (moi.avis) return <QrFerme statut="fait" restaurant={restaurant} />;
+    if (visite.statut !== "ouverte") return <QrFerme statut={visite.statut} restaurant={restaurant} />;
+  }
 
-  const serveur = e.membres.find((m) => m.id === visite.serveurId)?.nom;
-  const plats = visite.lignes.flatMap((l) => e.plats.find((p) => p.id === l.platId) ?? []);
-  const solde = e.session.clientId ? soldePoints(e, e.session.clientId) : 0;
-
-  const publie = (points: number) => {
-    setGagnes(points);
-    setEtape("merci");
+  const recevoir = (g: Gain | null) => {
+    setConnecte(true);
+    setGain(g);
+    setEtape(g && g.points > 0 ? "points" : "merci");
   };
+  const garder = () => lancer(async () => {
+    setErreur("");
+    const r = await garderMesPoints(jeton);
+    if (r.ok) recevoir(r.valeur.points ? r.valeur : { ...r.valeur, note: "Vos points d’aujourd’hui sont déjà dans votre compte." });
+    else setErreur(r.erreur);
+  });
 
-  if (etape === "points") {
+  if (etape === "points" && gain) {
     return (
       <main>
-        <Entete nom={e.restaurant.nom} />
-        <Canari gain={`+${pluriel(gagnes, "point")}`} phrase={prochaine(e, solde).phrase}>
-          <Link href="/compte" className={cn(bouton, "bg-jaune text-nuit")}>Voir mon compte</Link>
-          <Link href="/salle/commentaires" className={cn(bouton, "bg-white text-nuit")}>Lire les commentaires</Link>
+        <Entete restaurant={restaurant} />
+        <Canari gain={`+${pluriel(gain.points, "point")}`} phrase={`Vous avez maintenant ${pluriel(gain.solde, "point")} chez ${restaurant.nom}.`}>
+          <Link href="/compte" className={cn(bouton, "bg-nuit text-white")}>Voir mon compte</Link>
+          <Link href={`${chez}/avis`} className={cn(bouton, "bg-white text-nuit")}>Lire les avis</Link>
         </Canari>
       </main>
     );
   }
 
-  const fond = { choix: "bg-jaune", avis: "bg-white", signaler: "bg-azur", merci: "bg-orange", prevenu: "bg-azur" }[etape];
+  const fond = { choix: "bg-jaune", avis: "bg-white", signaler: "bg-azur", compte: "bg-jaune", merci: "bg-orange", prevenu: "bg-azur", points: "bg-jaune" }[etape];
   return (
     <main className={cn("relative min-h-svh text-nuit", fond)}>
-      <Entete nom={e.restaurant.nom} retour={etape === "avis" || etape === "signaler" ? () => setEtape("choix") : undefined} />
+      <Entete restaurant={restaurant} retour={etape === "avis" || etape === "signaler" || etape === "compte" ? () => setEtape("choix") : undefined} />
       <div className="mx-auto w-full max-w-3xl px-5 pt-28 pb-16">
         {etape === "choix" && (
           <>
-            <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05] outline-none">Alors, c’était comment&nbsp;?</h1>
-            <p className="mt-5 text-xl font-normal">Table {visite.table}, servie à {heureDe(visite.servieLe)}{serveur ? ` par ${serveur}` : ""}. {plats.map((p) => p.nom).join(", ")}.</p>
+            <h1 ref={titre} tabIndex={-1} className={titreEtape}>Alors, c’était comment&nbsp;?</h1>
+            <p className="mt-5 text-xl font-normal">Table {visite.table}, servie à {heureDe(visite.servie_le)}. {plats.map((p) => p.nom).join(", ")}.</p>
             <div className="mt-9 grid gap-4 sm:grid-cols-2">
-              <Carte icone={<IconBulle size={34} strokeWidth={2} />} titre="Donner mon avis" texte="Un mot par plat. Votre avis sera public." className="bg-bleu text-white" onClick={() => { setEtape("avis"); }} />
+              <Carte icone={<IconBulle size={34} strokeWidth={2} />} titre="Donner mon avis" texte="Un mot par plat. Votre avis sera public." className="bg-bleu text-white" onClick={() => setEtape("avis")} />
               <Carte icone={<IconAlerte size={34} strokeWidth={2} />} titre="Signaler un problème" texte="En privé. Seule la direction le lira." className="bg-white" onClick={() => setEtape("signaler")} />
             </div>
-            <p className="mt-6 font-normal">{places > 1 ? `Chacun peut répondre avec ce même QR : il reste ${pluriel(places, "avis", "avis")}. Pas besoin de compte.`.replace(" :", "\u00a0:") : "Pas besoin de compte."}</p>
+            {!moi.confirmee && !moi.maison && (
+              <p className="mt-5"><button type="button" disabled={attente} onClick={connecte ? garder : () => setEtape("compte")} className="min-h-11 cursor-pointer text-lg font-medium underline">Pas d’avis, je garde juste mes {pluriel(restaurant.points_par_visite, "point")}</button></p>
+            )}
+            <div className="mt-3"><Erreur>{erreur}</Erreur></div>
+            <p className="mt-4 font-normal">{places > 1 ? <>Chacun peut répondre avec ce même QR&nbsp;: il reste {pluriel(places, "place")}. Pas besoin de compte.</> : "Pas besoin de compte."}</p>
           </>
         )}
-        {etape === "avis" && <FormulaireAvis jeton={jeton} plats={plats} titre={titre} onPublie={publie} />}
+        {etape === "avis" && <FormulaireAvis jeton={jeton} restaurant={restaurant} plats={plats} connecte={connecte} titre={titre} onPublie={(points) => { setGain(points ? { points, solde: 0 } : null); setEtape("merci"); }} />}
         {etape === "signaler" && <FormulaireSignalement jeton={jeton} titre={titre} onEnvoye={() => setEtape("prevenu")} />}
+        {etape === "compte" && (
+          <>
+            <h1 ref={titre} tabIndex={-1} className={titreEtape}>Vos points vous attendent</h1>
+            <FormulaireCompte points={restaurant.points_par_visite} jeton={jeton} onConnecte={recevoir} />
+          </>
+        )}
         {etape === "prevenu" && (
           <>
-            <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05] outline-none">La direction est prévenue</h1>
+            <h1 ref={titre} tabIndex={-1} className={titreEtape}>La direction est prévenue</h1>
             <p className="mt-5 max-w-[44ch] text-xl font-normal">Votre message reste entre vous et elle. Si vous avez laissé un contact, on vous répondra dessus.</p>
             <p className="mt-3 max-w-[44ch] text-lg">Vous êtes encore à table&nbsp;? Appelez quelqu’un de l’équipe, on peut sûrement arranger ça tout de suite.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              {statut === "ouverte" && <button type="button" onClick={() => { setEtape("avis"); }} className={cn(bouton, "bg-bleu text-white")}>Donner aussi mon avis</button>}
-              <Link href="/salle" className={cn(bouton, "bg-white")}>Voir le restaurant</Link>
+              {visite.statut === "ouverte" && !moi.avis && <button type="button" onClick={() => setEtape("avis")} className={cn(bouton, "bg-bleu text-white")}>Donner aussi mon avis</button>}
+              <Link href={chez} className={cn(bouton, "bg-white")}>Voir le restaurant</Link>
             </div>
           </>
         )}
         {etape === "merci" && (
           <>
-            <h1 ref={titre} tabIndex={-1} className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05] outline-none">Merci, c’est servi&nbsp;!</h1>
-            <p className="mt-5 max-w-[40ch] text-xl font-normal">Votre avis est en ligne. Les photos, s’il y en a, apparaissent après un contrôle de l’équipe.</p>
-            {gagnes > 0 ? (
-              <button type="button" onClick={() => setEtape("points")} className={cn(bouton, "mt-8 bg-nuit text-white")}>Voir ce que j’ai gagné</button>
-            ) : e.session.clientId ? null : (
-              <FormulaireCompte points={e.restaurant.fidelite.pointsParVisite} onConnecte={(p) => { setGagnes(p); if (p > 0) setEtape("points"); }} />
-            )}
+            <h1 ref={titre} tabIndex={-1} className={titreEtape}>Merci, c’est servi&nbsp;!</h1>
+            <p className="mt-5 max-w-[40ch] text-xl font-normal">{gain?.note ?? "Votre avis est en ligne sur la page du restaurant."}</p>
+            {gain && gain.points > 0 && <p className="mt-6 text-2xl font-semibold">+{pluriel(gain.points, "point")} dans votre compte</p>}
+            {!connecte && <FormulaireCompte points={restaurant.points_par_visite} jeton={jeton} onConnecte={recevoir} />}
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/salle/commentaires" className={cn(bouton, "bg-white")}>Voir mon avis en ligne</Link>
-              {places > 0 && <button type="button" onClick={() => { setGagnes(0); setEtape("choix"); }} className={cn(bouton, "border-2 border-nuit")}>Passer à la personne suivante</button>}
+              <Link href={`${chez}/avis`} className={cn(bouton, "bg-white")}>Lire les avis du restaurant</Link>
+              {connecte ? <Link href="/compte" className={cn(bouton, "bg-nuit text-white")}>Voir mon compte</Link>
+                : visite.statut === "ouverte" && places > 0 && <button type="button" onClick={() => { setGain(null); setEtape("choix"); }} className={cn(bouton, "border-2 border-nuit")}>Passer à la personne suivante</button>}
             </div>
           </>
         )}
@@ -110,11 +125,12 @@ export function Parcours({ jeton }: { jeton: string }) {
   );
 }
 
-function Entete({ nom, retour }: { nom: string; retour?: () => void }) {
+function Entete({ restaurant, retour }: { restaurant?: { nom: string; slug: string }; retour?: () => void }) {
+  const nom = restaurant?.nom ?? "TablePulse";
   return (
     <header className="absolute inset-x-0 top-0 z-20 px-3 pt-3">
       <div className="mx-auto flex h-14 max-w-3xl items-center gap-2.5 rounded-full bg-white p-1.5 pr-3 text-nuit shadow-flottant">
-        <Link href="/salle" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full no-underline">
+        <Link href={restaurant ? `/r/${restaurant.slug}` : "/"} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full no-underline">
           <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-jaune font-semibold tracking-tight">{initiales(nom)}</span>
           <span className="truncate font-semibold tracking-tight [font-variation-settings:'wdth'_108]">{nom}</span>
         </Link>
@@ -134,24 +150,25 @@ function Carte({ icone, titre, texte, className, onClick }: { icone: ReactNode; 
   );
 }
 
-const MESSAGES: Record<Exclude<EtatVisite, "ouverte">, [string, string]> = {
-  inconnue: ["Ce QR ne marche pas", "Le lien est incomplet. Scannez à nouveau le QR, ou demandez au serveur de l’afficher."],
+const MESSAGES = {
+  inconnue: ["Ce QR ne marche pas", "Le lien est incomplet ou a été remplacé. Scannez à nouveau le QR, ou demandez au serveur de l’afficher."],
+  panne: ["La page n’a pas pu s’ouvrir", "Vérifiez votre connexion, puis scannez à nouveau le QR."],
   expiree: ["Ce ticket est passé", "Un ticket reste valable cinq heures après le repas. Au prochain passage, demandez votre QR avant de partir."],
   annulee: ["Ce ticket a été annulé", "Le serveur l’a remplacé ou retiré. Demandez-lui le bon QR."],
-  complete: ["Toute la table a répondu", "Chaque personne servie a déjà donné son avis avec ce ticket. Merci à vous."],
-};
-function Ferme({ statut }: { statut: EtatVisite }) {
-  const { restaurant } = useEtat();
-  const [titre, texte] = MESSAGES[statut === "ouverte" ? "inconnue" : statut];
+  complete: ["Toute la table a répondu", "Chaque personne servie est déjà comptée avec ce ticket. Merci à vous."],
+  fait: ["Votre avis est en ligne", "Vous avez déjà répondu pour ce repas. Merci, et à la prochaine."],
+} as const;
+export function QrFerme({ statut, restaurant }: { statut: keyof typeof MESSAGES; restaurant?: { nom: string; slug: string } }) {
+  const [titre, texte] = MESSAGES[statut];
   return (
     <main className="min-h-svh bg-azur text-nuit">
-      <Entete nom={restaurant.nom} />
+      <Entete restaurant={restaurant} />
       <div className="mx-auto w-full max-w-3xl px-5 pt-32 pb-16">
-        <h1 className="titre-pub text-[clamp(2rem,8vw,3.25rem)] leading-[1.05]">{titre}</h1>
+        <h1 className={titreEtape}>{titre}</h1>
         <p className="mt-5 max-w-[42ch] text-xl font-normal">{texte}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/salle/commentaires" className={cn(bouton, "bg-nuit text-white")}>Lire les commentaires</Link>
-          {statut === "expiree" && <a href={lienWhatsApp(restaurant)} target="_blank" rel="noopener noreferrer" className={cn(bouton, "bg-white")}>Écrire au restaurant</a>}
+          <Link href={restaurant ? `/r/${restaurant.slug}/avis` : "/commentaires"} className={cn(bouton, "bg-nuit text-white")}>Lire les avis</Link>
+          {statut === "fait" && <Link href="/compte" className={cn(bouton, "bg-white")}>Voir mon compte</Link>}
         </div>
       </div>
     </main>

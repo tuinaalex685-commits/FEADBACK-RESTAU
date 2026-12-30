@@ -14,7 +14,7 @@ const anciennes: [page: string, sous: string, cles: string[]][] = [
 ];
 
 const nextConfig: NextConfig = {
-  redirects: async () => anciennes.flatMap(([source, sous, cles]) => cles.map((key) => ({ source, has: [{ type: "query" as const, key }], destination: `${source.replace(/\(.*\)$/, "")}/${sous}`, permanent: false }))),
+  redirects: async () => [{ source: "/salle/:p*", destination: "/restaurants", permanent: false }, ...anciennes.flatMap(([source, sous, cles]) => cles.map((key) => ({ source, has: [{ type: "query" as const, key }], destination: `${source.replace(/\(.*\)$/, "")}/${sous}`, permanent: false })))],
   images: {
     // AVIF d'abord : 30 à 50 % plus léger que WebP pour les photos.
     formats: ["image/avif", "image/webp"],

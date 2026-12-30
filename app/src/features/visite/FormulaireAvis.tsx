@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState, type RefObject } from "react";
 import { bouton, Photo } from "@/features/site/base";
-import { choix, ChoixPhotos, Erreur, Ligne, Mots, saisie, Zone } from "@/features/site/Formulaire";
-import type { Id, Note, Plat } from "@/domain/types";
-import { envoyerAvis, soldePoints } from "@/magasin/actions";
-import { lireEtat, useEtat } from "@/magasin/magasin";
+import { choix, Erreur, Ligne, Mots, saisie, Zone } from "@/features/site/Formulaire";
+import type { Id, Note } from "@/domain/types";
 import { cn } from "@/ui/cn";
+import { envoyerAvis } from "./actions";
+import type { Visite } from "./type";
 
 const TITRES = ["Un mot par plat", "Et la maison\u00a0?", "Racontez"];
 
-export function FormulaireAvis({ jeton, plats, titre, onPublie }: { jeton: string; plats: Plat[]; titre: RefObject<HTMLHeadingElement | null>; onPublie: (pointsGagnes: number) => void }) {
-  const e = useEtat();
-  const moi = e.clients.find((c) => c.id === e.session.clientId);
+type Props = { jeton: string; restaurant: Visite["restaurant"]; plats: Visite["plats"]; connecte: boolean; titre: RefObject<HTMLHeadingElement | null>; onPublie: (points: number) => void };
+export function FormulaireAvis({ jeton, restaurant, plats, connecte, titre, onPublie }: Props) {
   const [n, setN] = useState(0);
   const [notes, setNotes] = useState<Record<Id, Note | null>>({});
   const [accueil, setAccueil] = useState<Note | null>(null);
@@ -21,7 +20,6 @@ export function FormulaireAvis({ jeton, plats, titre, onPublie }: { jeton: strin
   const [globale, setGlobale] = useState<Note | null>(null);
   const [recommande, setRecommande] = useState<boolean | null>(null);
   const [texte, setTexte] = useState("");
-  const [photos, setPhotos] = useState<string[]>([]);
   const [pseudo, setPseudo] = useState("");
   const [erreur, setErreur] = useState("");
   const [envoi, setEnvoi] = useState(false);
@@ -35,17 +33,12 @@ export function FormulaireAvis({ jeton, plats, titre, onPublie }: { jeton: strin
   const suite = async () => {
     setErreur("");
     if (n < 2) return setN(n + 1);
-    const avant = moi ? soldePoints(lireEtat(), moi.id) : 0;
     setEnvoi(true);
-    const r = await envoyerAvis(jeton, {
-      notesPlats: plats.map((p) => ({ platId: p.id, note: notes[p.id] ?? null, criteres: {}, commentaire: null })),
-      service, accueil, globale, recommande, commentaire: texte, pseudo, photos: photos.map((src) => ({ src, platId: null })),
-    });
-    if (!r.ok) {
-      setEnvoi(false);
-      return setErreur(r.erreur);
-    }
-    onPublie(moi ? soldePoints(lireEtat(), moi.id) - avant : 0);
+    const r = await envoyerAvis(jeton, restaurant.slug, { notes: plats.map((p) => ({ plat_id: p.id, note: notes[p.id] ?? null })), service, accueil, globale, recommande, commentaire: texte, prenom: pseudo })
+      .catch(() => ({ ok: false as const, erreur: "Pas de réponse. Vérifiez votre connexion et réessayez." }));
+    if (r.ok) return onPublie(r.valeur.points);
+    setEnvoi(false);
+    setErreur(r.erreur);
   };
 
   return (
@@ -92,18 +85,14 @@ export function FormulaireAvis({ jeton, plats, titre, onPublie }: { jeton: strin
               </>
             )}
           </Zone>
-          <div>
-            <p className="mb-2 text-lg font-medium">Des photos&nbsp;?</p>
-            <ChoixPhotos photos={photos} onChange={setPhotos} label="Ajouter" />
-          </div>
-          {moi ? <p className="text-lg">Publié sous le nom <strong>{moi.nomAffichage}</strong>.</p> : <Ligne label="Votre prénom" aide="Laissez vide pour rester anonyme." value={pseudo} onChange={(ev) => setPseudo(ev.target.value)} maxLength={30} autoComplete="given-name" />}
+          {connecte ? <p className="text-lg">Publié sous le nom de votre compte.</p> : <Ligne label="Votre prénom" aide="Laissez vide pour rester anonyme." value={pseudo} onChange={(ev) => setPseudo(ev.target.value)} maxLength={30} autoComplete="given-name" />}
         </div>
       )}
 
       <div className="mt-10 grid gap-4">
         <Erreur>{erreur}</Erreur>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={envoi} className={cn(bouton, "grow bg-bleu text-white sm:grow-0 sm:px-12")}>{n < 2 ? "Continuer" : "Publier mon avis"}</button>
+          <button type="submit" disabled={envoi} className={cn(bouton, "grow bg-bleu text-white sm:grow-0 sm:px-12")}>{n < 2 ? "Continuer" : envoi ? "Envoi…" : "Publier mon avis"}</button>
           {n > 0 && <button type="button" onClick={() => { setErreur(""); setN(n - 1); }} className="min-h-13 cursor-pointer px-3 font-medium underline">Étape précédente</button>}
         </div>
         <p className="text-taupe">{n < 2 ? "Vous pouvez laisser une ligne vide." : <>En publiant, vous acceptez les <Link href="/regles" target="_blank">règles des avis</Link>.</>}</p>

@@ -171,20 +171,30 @@ begin
   return c;
 end $$;
 
+create function prive.nom_affichable(p_nom text) returns text language plpgsql immutable set search_path = '' as $$
+declare nom text := regexp_replace(trim(coalesce(p_nom, '')), '\s+', ' ', 'g');
+begin
+  if length(nom) not between 2 and 40 or nom !~ '[[:alpha:]]' then raise exception 'Indiquez le nom à afficher, entre 2 et 40 lettres.'; end if;
+  return nom;
+end $$;
+
 -- Après une connexion réussie. Appelée deux fois, elle rend le même compte.
 create function public.ouvrir_mon_compte(p_nom text) returns uuid language plpgsql security definer set search_path = '' as $$
-declare u uuid := (select auth.uid()); c uuid; nom text := regexp_replace(trim(coalesce(p_nom, '')), '\s+', ' ', 'g');
+declare u uuid := (select auth.uid()); c uuid; nom text;
 begin
   if u is null then raise exception 'Connectez-vous d’abord.'; end if;
   perform pg_advisory_xact_lock(hashtextextended('compte' || u, 0));
   select client_id into c from public.clients_prives where user_id = u;
   if c is not null then return c; end if;
-  if length(nom) not between 2 and 40 or nom !~ '[[:alpha:]]' then raise exception 'Indiquez le nom à afficher, entre 2 et 40 lettres.'; end if;
+  nom := prive.nom_affichable(p_nom);
   insert into public.clients (nom_public) values (nom) returning id into c;
   insert into public.clients_prives (client_id, user_id) values (c, u);
   perform prive.evenement('inscription', null, c);
   return c;
 end $$;
+
+create function public.changer_mon_nom(p_nom text) returns void language sql security definer set search_path = '' as
+$$ update public.clients set nom_public = prive.nom_affichable(p_nom) where id = prive.exiger_client() $$;
 
 -- Le client modifie lui-même son nom affiché et ses coordonnées, jamais ceux d'un autre.
 grant update (nom_public, profil_visible) on public.clients to authenticated;
@@ -313,7 +323,7 @@ begin
     'statut', case when e.annulee_le is not null then 'annulee' when e.expire_le <= now() then 'expiree'
       when not la and prive.places_prises(e.id) >= e.couverts then 'complete' else 'ouverte' end,
     'restaurant', jsonb_build_object('id', r.id, 'nom', r.nom, 'slug', r.slug, 'points_par_visite', r.points_par_visite),
-    'table', e.table_no, 'servie_le', e.servie_le, 'expire_le', e.expire_le,
+    'table', e.table_no, 'servie_le', e.servie_le, 'expire_le', e.expire_le, 'places', greatest(e.couverts - prive.places_prises(e.id), 0),
     'moi', jsonb_build_object('compte', c is not null, 'confirmee', la, 'avis', exists (select 1 from public.avis a where a.experience_id = e.id and a.client_id = c),
       'maison', coalesce(prive.mon_restaurant() = e.restaurant_id, false)),
     'plats', (select jsonb_agg(jsonb_build_object('id', p.id, 'nom', p.nom, 'photo', p.photo, 'quantite', l.quantite) order by p.nom)
@@ -453,6 +463,32 @@ begin
   perform prive.noter(r, 'Ticket annulé', 'N° ' || e.numero || ', table ' || e.table_no);
 end $$;
 
+-- L'écran de la salle, en une lecture : les plats servis aujourd'hui et les tickets encore valables.
+create function public.lire_service(p_cle text default null) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare r uuid := prive.qui_sert(p_cle);
+begin
+  return (select jsonb_build_object('nom', x.nom, 'slug', x.slug, 'actif', prive.statut_abonnement(r) in ('essai', 'actif'),
+    'menu', (select coalesce(jsonb_agg(jsonb_build_object('nom', m.nom, 'plats', m.plats) order by m.ordre, m.nom), '[]') from (
+      select c.nom, c.ordre, jsonb_agg(jsonb_build_object('id', p.id, 'nom', p.nom) order by p.cree_le, p.nom) plats
+      from public.categories c join public.plats p on p.categorie_id = c.id and p.retire_le is null and p.disponible where c.restaurant_id = r group by c.id) m),
+    'tickets', (select coalesce(jsonb_agg(t.o order by t.numero desc), '[]') from (
+      select e.numero, jsonb_build_object('id', e.id, 'numero', e.numero, 'table', e.table_no, 'couverts', e.couverts, 'servie_le', e.servie_le, 'expire_le', e.expire_le,
+        'annule', e.annulee_le is not null, 'reponses', prive.places_prises(e.id),
+        'plats', (select coalesce(jsonb_agg(jsonb_build_object('nom', p.nom, 'quantite', l.quantite) order by p.nom), '[]') from public.experience_plats l join public.plats p on p.id = l.plat_id where l.experience_id = e.id)) o
+      from public.experiences e where e.restaurant_id = r and e.servie_le > now() - interval '5 hours' and e.expire_le > now() order by e.servie_le desc limit 100) t))
+    from public.restaurants x where x.id = r);
+end $$;
+
+-- La base ne garde pas le secret d'un QR : sur un autre téléphone, on en fait un neuf, et l'ancien ne marche plus.
+create function public.refaire_qr(p_experience uuid, p_cle text default null) returns text language plpgsql security definer set search_path = '' as $$
+declare r uuid := prive.qui_sert(p_cle); secret text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''); n int;
+begin
+  update public.experiences set jeton_empreinte = prive.empreinte(secret) where id = p_experience and restaurant_id = r and annulee_le is null and expire_le > now() returning numero into n;
+  if n is null then raise exception 'Ce ticket n’est plus valable.'; end if;
+  perform prive.noter(r, 'QR refait', 'N° ' || n);
+  return secret;
+end $$;
+
 -- ── 6. Récompenses : une fin, une quantité, une seule utilisation (D-49) ───
 alter table public.recompenses add column fin_le date, add column stock int check (stock between 1 and 100000);
 grant insert (fin_le, stock), update (fin_le, stock) on public.recompenses to authenticated;
@@ -588,6 +624,26 @@ begin
   perform prive.noter(r, 'Avis signalé à TablePulse', p_motif);
 end $$;
 
+-- Tout ce que montre la page « Mon compte », en une lecture. Chaque liste est bornée. Nul si la personne n'a pas encore de compte.
+create function public.mon_compte() returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('nom', c.nom_public,
+    'restaurants', (select coalesce(jsonb_agg(jsonb_build_object('id', m.restaurant_id, 'nom', m.nom, 'slug', m.slug, 'photo', m.photo, 'visites', m.visites, 'solde', m.solde,
+        'valable_jusquau', m.valable_jusquau, 'recompenses', (select coalesce(jsonb_agg(jsonb_build_object('nom', g.nom, 'points', g.points) order by g.points, g.nom), '[]')
+          from public.recompenses g where g.restaurant_id = m.restaurant_id and g.actif and g.points > 0 and (g.fin_le is null or g.fin_le >= (now() at time zone 'Africa/Ouagadougou')::date)))
+        order by m.derniere_visite desc nulls last, m.nom), '[]') from public.mes_restaurants() m),
+    'cadeaux', (select coalesce(jsonb_agg(x.o order by x.le desc), '[]') from (select a.attribuee_le le, jsonb_build_object('id', a.id, 'nom', g.nom, 'restaurant', r.nom, 'code', a.code,
+        'expire_le', a.expire_le, 'utilisee_le', a.utilisee_le) o from public.attributions a join public.recompenses g on g.id = a.recompense_id join public.restaurants r on r.id = a.restaurant_id
+        where a.client_id = c.id order by a.attribuee_le desc limit 30) x),
+    'mouvements', (select coalesce(jsonb_agg(x.o order by x.le desc), '[]') from (select p.cree_le le, jsonb_build_object('id', p.id, 'points', p.points, 'motif', p.motif, 'detail', p.detail,
+        'restaurant', r.nom, 'le', p.cree_le) o from public.points p join public.restaurants r on r.id = p.restaurant_id where p.client_id = c.id order by p.cree_le desc limit 50) x),
+    'avis', (select coalesce(jsonb_agg(x.o order by x.le desc), '[]') from (select a.cree_le le, jsonb_build_object('id', a.id, 'restaurant', r.nom, 'slug', r.slug, 'le', a.cree_le,
+        'commentaire', a.commentaire, 'moderation', a.moderation, 'motif', a.retrait_motif,
+        'conteste', exists (select 1 from public.moderations m where m.cible_type = 'avis' and m.cible_id = a.id and m.auteur = c.id),
+        'plats', (select coalesce(jsonb_agg(p.nom order by p.nom), '[]') from public.avis_plats n join public.plats p on p.id = n.plat_id where n.avis_id = a.id and n.note is not null)) o
+        from public.avis a join public.restaurants r on r.id = a.restaurant_id where a.client_id = c.id order by a.cree_le desc limit 50) x))
+  from public.clients c where c.id = (select prive.mon_client())
+$$;
+
 -- ── 8. Administration : prolonger un essai (D-51) ──────────────────────────
 create function public.prolonger_essai(p_restaurant uuid, p_jours int default 30) returns timestamptz language plpgsql security definer set search_path = '' as $$
 declare fin timestamptz;
@@ -614,15 +670,15 @@ create policy gerant_ou_admin on public.evenements for select to authenticated
 
 revoke all on function prive.ville_officielle(), prive.mot_visible(text), prive.suivre_mots(text[], text[]), prive.mots_du_menu(), prive.mots_du_restaurant(),
   prive.refaire_vocabulaire(), prive.ajout_seul(), prive.evenement(text, uuid, uuid, uuid), prive.exiger_client(), prive.numero_change(), prive.derniere_visite(uuid, uuid),
-  prive.places_prises(uuid), prive.refuser_son_restaurant(uuid), prive.qui_sert(text), prive.effacer_coeurs() from public, anon, authenticated;
-revoke all on function public.ouvrir_mon_compte(text), public.supprimer_mon_compte(), public.confirmer_visite(text, text), public.lire_visite(text),
+  prive.places_prises(uuid), prive.refuser_son_restaurant(uuid), prive.qui_sert(text), prive.effacer_coeurs(), prive.nom_affichable(text) from public, anon, authenticated;
+revoke all on function public.ouvrir_mon_compte(text), public.changer_mon_nom(text), public.mon_compte(), public.lire_service(text), public.refaire_qr(uuid, text), public.supprimer_mon_compte(), public.confirmer_visite(text, text), public.lire_visite(text),
   public.envoyer_avis(text, jsonb, int, int, int, boolean, text, text), public.mes_restaurants(), public.autoriser_contact(uuid, boolean), public.ouvrir_service(),
   public.fermer_service(), public.creer_ticket(text, int, jsonb, int, text), public.annuler_ticket(uuid, text), public.utiliser_recompense(text, text),
   public.aimer(text, uuid, boolean), public.supprimer_ma_publication(text, uuid), public.ecrire_au_restaurant(text, text, text, text),
   public.signaler_a_tablepulse(text, uuid, text), public.prolonger_essai(uuid, int) from public, anon, authenticated;
 -- Sans compte : le secret du QR, ou la clé de la salle, sert de preuve.
 grant execute on function public.lire_visite(text), public.envoyer_avis(text, jsonb, int, int, int, boolean, text, text), public.ecrire_au_restaurant(text, text, text, text),
-  public.creer_ticket(text, int, jsonb, int, text), public.annuler_ticket(uuid, text), public.utiliser_recompense(text, text) to anon, authenticated;
-grant execute on function public.ouvrir_mon_compte(text), public.supprimer_mon_compte(), public.confirmer_visite(text, text), public.mes_restaurants(),
+  public.creer_ticket(text, int, jsonb, int, text), public.annuler_ticket(uuid, text), public.utiliser_recompense(text, text), public.lire_service(text), public.refaire_qr(uuid, text) to anon, authenticated;
+grant execute on function public.ouvrir_mon_compte(text), public.changer_mon_nom(text), public.mon_compte(), public.supprimer_mon_compte(), public.confirmer_visite(text, text), public.mes_restaurants(),
   public.autoriser_contact(uuid, boolean), public.ouvrir_service(), public.fermer_service(), public.aimer(text, uuid, boolean), public.supprimer_ma_publication(text, uuid),
   public.signaler_a_tablepulse(text, uuid, text), public.prolonger_essai(uuid, int) to authenticated;

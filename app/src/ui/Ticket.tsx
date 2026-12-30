@@ -7,11 +7,12 @@ type TicketProps = {
   restaurant: string;
   numero: string;
   table: string;
-  serveur: string;
+  /** Absent : la salle partage un seul accès, le nom du serveur n'est pas connu. */
+  serveur?: string;
   heure: string;
   date: string;
   lignes: LigneTicket[];
-  /** Adresse encodée dans le QR (démonstration : jamais un vrai jeton). */
+  /** Adresse encodée dans le QR. */
   lienQr: string;
   /** Code court lisible, affiché sous le QR. */
   codeCourt: string;
@@ -70,11 +71,11 @@ export function Ticket({
             <dt className="text-taupe">Table</dt>
             <dd className="mt-0.5 text-base font-semibold text-encre">{table}</dd>
           </div>
-          <div>
+          {serveur && <div>
             <dt className="text-taupe">Servi par</dt>
             <dd className="mt-0.5 text-base font-semibold text-encre">{serveur}</dd>
-          </div>
-          <div className="text-right">
+          </div>}
+          <div className={cn("text-right", !serveur && "col-span-2")}>
             <dt className="text-taupe">{date}</dt>
             <dd className="mt-0.5 text-base font-semibold text-encre chiffres">{heure}</dd>
           </div>
