@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { bouton, cadre, Titre } from "@/features/site/base";
+import { fiche } from "@/site";
 
-export const metadata: Metadata = { title: "Donner mon avis" };
+export const metadata: Metadata = fiche({ titre: "Donner son avis sur un restaurant avec TablePulse", description: "À la fin du repas, scannez le QR de votre ticket, dites un mot par plat, et c’est publié. Sans compte et sans rien installer.", chemin: "/avis", indexer: true });
 const ETAPES = [
   ["Demandez votre ticket", "À la fin du repas, le serveur vous montre un QR sur son écran, ou vous l’imprime."],
   ["Scannez-le", "Ouvrez l’appareil photo de votre téléphone et visez le QR. Rien à installer."],

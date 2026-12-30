@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { cadre, Titre } from "@/features/site/base";
 import { MOTIFS_RETRAIT } from "@/domain/appreciations";
+import { fiche } from "@/site";
 
-export const metadata: Metadata = { title: "Règles des avis" };
+export const metadata: Metadata = fiche({ titre: "Règles des avis TablePulse", description: "Qui peut écrire un avis, pourquoi un avis négatif reste en ligne, et les seuls motifs de retrait.", chemin: "/regles", indexer: true });
 export default function Page() {
   return (
     <>

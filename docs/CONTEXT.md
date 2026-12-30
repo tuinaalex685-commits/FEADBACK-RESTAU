@@ -1,7 +1,7 @@
 # TablePulse : état actuel du projet
 
 **À lire en premier à chaque reprise de session.**
-Dernière mise à jour : 2026-12-30, étape 2 terminée (pages publiques)
+Dernière mise à jour : 2026-12-30, étape 2 terminée (pages publiques) et référencement en place
 
 ## Où on en est
 - Nouvelle orientation : plateforme multi-restaurants (décisions D-32 à D-40 dans [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md)).
@@ -10,6 +10,15 @@ Dernière mise à jour : 2026-12-30, étape 2 terminée (pages publiques)
 - Équité entre restaurants : `app/src/domain/equite.ts` alterne les restaurants dans les fils, sans aucun classement (D-01).
 - L'ancien site d'un seul restaurant vit sous `/salle`. Le parcours QR, le compte et l'équipe s'en servent encore, avec les données du navigateur (`app/src/magasin/`). À retirer quand l'étape 3 les aura reliés à la base.
 - Limites connues : pas de cœurs sur les fils communs (aucune opération en base) . Les lectures communes se font page par page (`app/src/domain/lots.ts`).
+
+## Référencement (moteurs et assistants IA)
+- Pages : fiche d'un repas `/r/{slug}/{repas}`, avis `/r/{slug}/avis?page=N`, ville `/restaurants/{ville}`, présentation `/a-propos`. Titres, adresses officielles et partage : `app/src/site.ts` (`fiche`). Données déclarées (schema.org) : `app/src/domain/structure.ts`. Plan du site et accès des robots : `app/src/app/sitemap.ts`, `robots.ts` (tout ouvert sauf `/x/`).
+- **Règle des exemples** : un restaurant `exemple = true` est en `noindex`, absent du plan et sans données déclarées. Un vrai restaurant est ouvert aux moteurs dès sa création. Les pages communes et les villes s'ouvrent quand elles ne montrent plus aucun exemple.
+- **Règle des notes** : une note n'est déclarée que si elle est visible sur la page, à partir de 5 avis (`AVIS_MIN`). Ni classement ni étoiles.
+- Adresse officielle : variable `SITE_URL`, sinon `tablepulse-three.vercel.app`. À changer le jour où un nom de domaine est choisi.
+- Après une mise en ligne sur `main` : `node scripts/prevenir-moteurs.mjs` (option `--essai` pour voir sans envoyer).
+- Pas de `llms.txt` : Google dit ne pas s'en servir. Les robots d'entraînement des IA sont acceptés ; choix à revoir dans `robots.ts` si besoin.
+- À ajouter à l'étape 4 : type de cuisine, et date de mise à jour du menu.
 
 ## Principes de la base
 - Toute ligne d'un restaurant porte `restaurant_id` ; les clés composées empêchent de mélanger deux restaurants.
@@ -37,4 +46,4 @@ Création de compte, publication Story Time, cœurs, signalement privé, contest
 - Next 16 : lire `app/node_modules/next/dist/docs/` avant d'utiliser une API Next.
 
 ## Tests exécutés (30/12)
-Vitest 60/60 · types, lint et build OK · Playwright : pages communes 18/18 sur iPhone, Android et ordinateur ; parcours `/salle`, compte, équipe et QR OK sur ordinateur et Android, non relancés sur iPhone. Les tests navigateur utilisent une base jetable (`tests/e2e/base-locale.mjs`).
+Vitest 68/68 · types, lint et build OK · Playwright, suite complète : ordinateur 50/50 (1 sauté, menu du téléphone), Android 51/51 ; iPhone : pages communes et référencement 28/28, parcours `/salle`, compte, équipe et QR non relancés. Les tests navigateur utilisent une base jetable (`tests/e2e/base-locale.mjs`).

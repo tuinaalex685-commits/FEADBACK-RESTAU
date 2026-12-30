@@ -7,8 +7,11 @@ import { bouton, cadre, Photo } from "@/features/site/base";
 import { ilYa } from "@/features/site/format";
 import { Entree } from "@/features/site/Story";
 import { cn } from "@/ui/cn";
+import { fiche, toutReel } from "@/site";
 
-export const metadata: Metadata = { title: "Story Time" };
+export async function generateMetadata(): Promise<Metadata> {
+  return fiche({ titre: "Story Time : photos de repas dans les restaurants du Burkina Faso", description: "Des photos prises à table par des clients, dans les restaurants de TablePulse au Burkina Faso.", chemin: "/story", indexer: toutReel(await listerRestaurants()) });
+}
 const BASE = "/story";
 
 export default async function Page({ searchParams }: PageProps<"/story">) {
@@ -25,7 +28,7 @@ export default async function Page({ searchParams }: PageProps<"/story">) {
         <ul className="mt-8 gap-4 sm:columns-2 lg:columns-3 lg:gap-5">
           {stories.slice(0, n).map((s, i) => (
             <li key={s.id} className="mb-8 break-inside-avoid">
-              <span className="relative block overflow-hidden rounded-[1.75rem] bg-bleu" style={{ aspectRatio: Math.max(0.8, s.largeur / s.hauteur) }}><Photo src={s.src} alt={`Photo de ${s.nom}`} sizes="(min-width: 1024px) 350px, (min-width: 640px) 48vw, 92vw" priority={i === 0} /></span>
+              <span className="relative block overflow-hidden rounded-[1.75rem] bg-bleu" style={{ aspectRatio: Math.max(0.8, s.largeur / s.hauteur) }}><Photo src={s.src} alt={`Photo de ${s.nom} chez ${s.restaurant.nom}`} sizes="(min-width: 1024px) 350px, (min-width: 640px) 48vw, 92vw" priority={i === 0} /></span>
               <p className="mt-3 text-[1.3rem] leading-tight font-extrabold tracking-tight [font-variation-settings:'wdth'_86]">{s.legende}</p>
               <p className="mt-1.5 text-[0.95rem]"><strong>{s.nom}</strong> <span className="text-white/80">{ilYa(s.cree_le, maintenant)}</span></p>
               <Link href={`/r/${s.restaurant.slug}`} className="inline-flex min-h-11 items-center font-bold">{s.restaurant.nom}</Link>

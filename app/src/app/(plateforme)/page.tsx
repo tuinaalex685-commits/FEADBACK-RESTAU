@@ -1,17 +1,26 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { tourDeRole, unParRestaurant } from "@/domain/equite";
+import { organisation, site } from "@/domain/structure";
+import { parVille } from "@/domain/villes";
 import { lireAvis, lireStories, listerRepas, listerRestaurants } from "@/donnees/lire";
 import { BandeStory } from "@/features/plateforme/BandeStory";
 import { CarteAvis } from "@/features/plateforme/CarteAvis";
 import { CarteRestaurant, enCarte } from "@/features/plateforme/CarteRestaurant";
+import { Structure } from "@/features/plateforme/Structure";
 import { bouton, cadre } from "@/features/site/base";
 import { prix } from "@/features/site/format";
 import { ListeRepas } from "@/features/site/ListeRepas";
 import { PlatVedette } from "@/features/site/PlatVedette";
+import { absolu, fiche, toutReel } from "@/site";
 import { cn } from "@/ui/cn";
 
 export const dynamic = "force-dynamic";
 const grand = "titre-pub text-[clamp(2.9rem,12vw,7.5rem)] leading-[0.88]";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return fiche({ titre: "TablePulse : restaurants du Burkina Faso, menus, prix et avis vérifiés", description: "Où manger à Ouagadougou et au Burkina Faso ? Les menus, les prix en francs CFA et les avis de clients qui ont vraiment mangé sur place.", chemin: "/", indexer: toutReel(await listerRestaurants()) });
+}
 
 export default async function Page() {
   const maintenant = new Date().toISOString();
@@ -19,12 +28,13 @@ export default async function Page() {
   // Chaque restaurant présente son repas le plus aimé : les restaurants ne sont pas comparés entre eux.
   const vedettes = tourDeRole(tous, maintenant, 5).flatMap((r) => {
     const p = repas.filter((x) => x.restaurant.slug === r.slug && x.disponible && x.photo).sort((a, b) => (b.aime?.bons ?? 0) - (a.aime?.bons ?? 0))[0];
-    return p ? [{ href: `/r/${r.slug}#plat-${p.slug}`, nom: p.nom, sous: `${r.nom}, ${prix(p.prix)}`, photo: p.photo! }] : [];
+    return p ? [{ href: `/r/${r.slug}/${p.slug}`, nom: p.nom, sous: `${r.nom}, ${prix(p.prix)}`, photo: p.photo! }] : [];
   });
   return (
     <>
+      <Structure noeuds={[organisation(absolu), site(absolu)]} />
       <PlatVedette avant="TablePulse,">
-        <p className="max-w-[26ch] text-xl leading-snug font-semibold">Les avis de ceux qui ont vraiment mangé.</p>
+        <p className="max-w-[30ch] text-xl leading-snug font-semibold">Les restaurants du Burkina Faso, racontés par ceux qui y ont vraiment mangé.</p>
         <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5">
           <Link href="/restaurants" className={cn(bouton, "bg-jaune text-nuit")}>Voir les restaurants</Link>
           <Link href="/commentaires" className={cn(bouton, "bg-white text-nuit max-lg:hidden")}>Lire les commentaires</Link>
@@ -39,6 +49,9 @@ export default async function Page() {
           </div>
           <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
             {tourDeRole(tous, maintenant, 6).map((r) => <li key={r.id}><CarteRestaurant r={enCarte(r, maintenant)} /></li>)}
+          </ul>
+          <ul aria-label="Restaurants par ville" className="mt-12 flex flex-wrap gap-2.5">
+            {parVille(tous).map((v) => <li key={v.slug}><Link href={`/restaurants/${v.slug}`} className={cn(bouton, "bg-azur text-nuit")}>Manger à {v.nom}</Link></li>)}
           </ul>
         </section>
       )}

@@ -3,7 +3,7 @@ import { CREDITS_DEMO } from "@/demo/photos";
 import { listerRepas } from "@/donnees/lire";
 import { cadre, Titre } from "@/features/site/base";
 
-export const metadata: Metadata = { title: "Crédits photos" };
+export const metadata: Metadata = { title: "Crédits photos", robots: { index: false, follow: true } };
 export const dynamic = "force-dynamic";
 
 export default async function Page() {

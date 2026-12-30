@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Martian_Mono } from "next/font/google";
 import { installation } from "@/installation";
+import { URL_SITE } from "@/site";
 import "./globals.css";
 
 // Archivo : titres et corps, une seule police variable.
@@ -21,6 +22,7 @@ const martian = Martian_Mono({
 
 const { restaurant } = installation;
 export const metadata: Metadata = {
+  metadataBase: new URL(URL_SITE),
   title: { default: `${restaurant.nom}, ${restaurant.ville}`, template: `%s, ${restaurant.nom}` },
   description: `${restaurant.accroche} Avis vérifiés, photos des clients et repas à découvrir.`,
   // Contenus d'exemple : le site n'entre pas dans les moteurs de recherche avant l'ouverture réelle.

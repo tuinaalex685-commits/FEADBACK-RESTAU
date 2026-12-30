@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { AVIS_MIN, pourcent } from "@/domain/structure";
+import { slugVille } from "@/domain/villes";
 import type { PlatMenu, Profil } from "@/donnees/lire";
 import { bouton, cadre, Photo } from "@/features/site/base";
 import { etatOuverture, heure, lienItineraire, lienWhatsApp, nomJour, pluriel, prix, telephoneLisible } from "@/features/site/format";
@@ -14,6 +17,7 @@ export function ProfilRestaurant({ r, maintenant }: { r: Profil; maintenant: str
   const whatsapp = r.whatsapp && lienWhatsApp({ whatsapp: r.whatsapp, nom: r.nom });
   const itineraire = r.lat !== null && r.lng !== null ? lienItineraire({ coordonnees: { lat: r.lat, lng: r.lng } }) : null;
   const rubriques = [["#menu", "Menu et prix"], r.avis.length && ["#avis", "Avis"], r.stories.length && ["#story", "Story Time"], ["#venir", "Venir"]].filter((x): x is string[] => !!x);
+  const montants = r.menu.flatMap((c) => c.plats).map((p) => p.prix);
   const credits = r.menu.flatMap((c) => c.plats).filter((p) => p.credit);
   return (
     <>
@@ -23,13 +27,13 @@ export function ProfilRestaurant({ r, maintenant }: { r: Profil; maintenant: str
           <div>
             <h1 className="titre-pub text-[clamp(2.9rem,12vw,6.2rem)] leading-[0.88] break-words">{r.nom}</h1>
             <p className="mt-5 max-w-[32ch] text-xl leading-snug font-semibold">{r.accroche}</p>
-            <p className="mt-4 text-lg font-semibold">{r.quartier}, {r.ville}. {ouverture.texte}.</p>
+            <p className="mt-4 text-lg font-semibold">{r.quartier}, <Link href={`/restaurants/${slugVille(r.ville)}`}>{r.ville}</Link>. {ouverture.texte}.</p>
             <div className="mt-7 flex flex-wrap gap-2.5">
               <a href="#menu" className={cn(bouton, "bg-jaune text-nuit")}>Voir le menu</a>
               {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={cn(bouton, "bg-white text-nuit")}>Écrire sur WhatsApp</a>}
             </div>
           </div>
-          {r.photo && <span className="relative block aspect-[4/3] overflow-hidden rounded-bloc bg-nuit max-lg:order-first"><Photo src={r.photo} alt="" sizes="(min-width: 1024px) 490px, 92vw" priority /></span>}
+          {r.photo && <span className="relative block aspect-[4/3] overflow-hidden rounded-bloc bg-nuit max-lg:order-first"><Photo src={r.photo} alt={`${r.nom}, ${r.ville}`} sizes="(min-width: 1024px) 490px, 92vw" priority /></span>}
         </div>
       </header>
 
@@ -41,11 +45,12 @@ export function ProfilRestaurant({ r, maintenant }: { r: Profil; maintenant: str
 
       <section id="menu" aria-labelledby="t-menu" className={cn(cadre, "scroll-mt-16 py-14 lg:py-20")}>
         <h2 id="t-menu" className={grand}>Le menu</h2>
+        {montants.length > 0 && <p className="mt-4 text-xl font-semibold">{pluriel(montants.length, "repas", "repas")}, de {prix(Math.min(...montants))} à {prix(Math.max(...montants))}</p>}
         {r.menu.length === 0 && <p className="mt-6 text-xl font-semibold">Le restaurant prépare son menu. Revenez bientôt.</p>}
         {r.menu.map((c) => (
           <section key={c.id} aria-label={c.nom} className="mt-12 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-x-12">
             <h3 className="mb-3 text-[1.9rem] lg:sticky lg:top-24 lg:self-start">{c.nom}</h3>
-            <ul className="divide-y divide-filet border-y border-filet">{c.plats.map((p) => <LignePlat key={p.id} p={p} />)}</ul>
+            <ul className="divide-y divide-filet border-y border-filet">{c.plats.map((p) => <LignePlat key={p.id} p={p} chez={r.slug} />)}</ul>
           </section>
         ))}
       </section>
@@ -75,6 +80,8 @@ export function ProfilRestaurant({ r, maintenant }: { r: Profil; maintenant: str
             <div className="lg:sticky lg:top-28 lg:self-start">
               <h2 id="t-avis" className={grand}>Ça parle à table</h2>
               <p className="mt-5 max-w-[34ch] text-xl leading-snug font-semibold">Chaque avis part du QR d’un ticket servi en salle. Le restaurant peut répondre, il ne peut rien effacer.</p>
+              {r.recommandation.nombre >= AVIS_MIN && <p className="mt-3 text-xl font-extrabold">Recommandé par {r.recommandation.oui} clients sur {r.recommandation.nombre} ({pourcent(r.recommandation)} %)</p>}
+              <Link href={`/r/${r.slug}/avis`} className={cn(bouton, "mt-7 bg-nuit text-white")}>Lire tous les avis ({r.nbAvis})</Link>
             </div>
             <ul className="grid gap-3">
               {r.avis.map((a) => <li key={a.id} className="rounded-[1.75rem] bg-white px-4 sm:px-6"><CarteAvis a={a} maintenant={maintenant} /></li>)}
@@ -121,13 +128,13 @@ export function ProfilRestaurant({ r, maintenant }: { r: Profil; maintenant: str
 }
 
 /** Une ligne de menu : le prix se lit d'un coup d'œil, toujours au même endroit. */
-function LignePlat({ p }: { p: PlatMenu }) {
+function LignePlat({ p, chez }: { p: PlatMenu; chez: string }) {
   return (
-    <li id={`plat-${p.slug}`} className={cn("flex scroll-mt-32 items-center gap-4 rounded-3xl py-4 transition-colors data-vise:bg-jaune data-vise:px-4 data-vise:text-nuit [&[data-vise]_p]:text-nuit lg:gap-6 lg:py-5", !p.disponible && "text-taupe")}>
+    <li id={`plat-${p.slug}`} className={cn("group relative flex scroll-mt-32 items-center gap-4 rounded-3xl py-4 transition-colors data-vise:bg-jaune data-vise:px-4 data-vise:text-nuit [&[data-vise]_p]:text-nuit lg:gap-6 lg:py-5", !p.disponible && "text-taupe")}>
       {p.photo && <span className={cn("relative size-22 shrink-0 overflow-hidden rounded-3xl bg-azur lg:h-28 lg:w-36", !p.disponible && "grayscale")}><Photo src={p.photo} alt="" sizes="144px" /></span>}
       <div className="min-w-0 flex-1 lg:flex lg:items-baseline lg:justify-between lg:gap-8">
         <div className="min-w-0">
-          <h4 className="text-[1.3rem] leading-tight lg:text-[1.6rem]">{p.nom}</h4>
+          <h4 className="text-[1.3rem] leading-tight lg:text-[1.6rem]"><Link href={`/r/${chez}/${p.slug}`} className="no-underline group-hover:underline after:absolute after:inset-0">{p.nom}</Link></h4>
           <p className="mt-1 leading-snug text-taupe">{p.description}</p>
           {p.aime && p.aime.nombre > 0 && <p className="mt-1 text-[0.95rem] font-semibold">Aimé par {p.aime.bons} clients sur {p.aime.nombre}</p>}
         </div>

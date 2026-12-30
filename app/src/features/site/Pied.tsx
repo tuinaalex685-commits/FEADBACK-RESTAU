@@ -11,7 +11,7 @@ export function Pied({ salle }: { salle?: boolean }) {
       <div className={`${cadre} flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between`}>
         <p className="font-bold">{salle ? `${restaurant.nom}, ${restaurant.quartier}` : "TablePulse, les avis de ceux qui ont vraiment mangé"}</p>
         <ul className="flex flex-wrap gap-x-6 text-[0.98rem]">
-          {[["/regles", "Règles des avis"], ["/confidentialite", "Vie privée"], ["/credits", "Crédits photos"], ["/equipe", "Espace de l’équipe"]].map(([href, nom]) => (
+          {[["/a-propos", "C’est quoi, TablePulse ?"], ["/regles", "Règles des avis"], ["/confidentialite", "Vie privée"], ["/credits", "Crédits photos"], ["/equipe", "Espace de l’équipe"]].map(([href, nom]) => (
             <li key={href}><Link href={href} className="inline-flex min-h-11 items-center underline">{nom}</Link></li>
           ))}
         </ul>

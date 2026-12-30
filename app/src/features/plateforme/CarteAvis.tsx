@@ -13,13 +13,13 @@ export function CarteAvis({ a, maintenant, situer, className }: { a: AvisPublic;
       <Avatar nom={a.nom} src={a.avatar} />
       <div className="min-w-0">
         <p className="leading-snug font-extrabold">{a.nom}</p>
-        <p className="flex flex-wrap items-center gap-x-2.5 text-[0.88rem]"><VisiteVerifiee /><time dateTime={a.cree_le} className="text-taupe">{ilYa(a.cree_le, maintenant)}</time></p>
+        <p className="flex flex-wrap items-center gap-x-2.5 text-[0.88rem]"><VisiteVerifiee />{a.globale && <span className="font-semibold">En tout : {motDe(a.globale)}</span>}<time dateTime={a.cree_le} className="text-taupe">{ilYa(a.cree_le, maintenant)}</time></p>
         {situer && <Link href={chez} className="inline-flex min-h-11 items-center font-bold">{a.restaurant.nom}</Link>}
         <p className={cn("text-[1.18rem] leading-relaxed break-words", !situer && "mt-2.5")}>{a.commentaire}</p>
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {a.plats.map((p) => (
             <li key={p.slug} className="min-w-0">
-              <Link href={`${chez}#plat-${p.slug}`} className="inline-flex min-h-9 flex-wrap items-center gap-x-1.5 rounded-full bg-azur px-3.5 py-1 text-[0.92rem] leading-tight no-underline transition-colors hover:bg-jaune">{p.nom}{p.note && <strong>{motDe(p.note)}</strong>}</Link>
+              <Link href={p.retire ? chez : `${chez}/${p.slug}`} className="inline-flex min-h-9 flex-wrap items-center gap-x-1.5 rounded-full bg-azur px-3.5 py-1 text-[0.92rem] leading-tight no-underline transition-colors hover:bg-jaune">{p.nom}{p.note && <strong>{motDe(p.note)}</strong>}</Link>
             </li>
           ))}
         </ul>

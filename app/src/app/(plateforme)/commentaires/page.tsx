@@ -6,8 +6,11 @@ import { ChoixRestaurant } from "@/features/plateforme/ChoixRestaurant";
 import { lireFil } from "@/features/plateforme/fil";
 import { bouton, cadre, Titre } from "@/features/site/base";
 import { cn } from "@/ui/cn";
+import { fiche, toutReel } from "@/site";
 
-export const metadata: Metadata = { title: "Commentaires" };
+export async function generateMetadata(): Promise<Metadata> {
+  return fiche({ titre: "Avis de clients sur des restaurants du Burkina Faso", description: "Les derniers avis de clients servis en salle, restaurant par restaurant, avec les plats qu’ils ont mangés et les réponses des restaurants.", chemin: "/commentaires", indexer: toutReel(await listerRestaurants()) });
+}
 const BASE = "/commentaires";
 
 export default async function Page({ searchParams }: PageProps<"/commentaires">) {
