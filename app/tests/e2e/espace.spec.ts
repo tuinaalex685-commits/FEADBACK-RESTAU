@@ -76,6 +76,8 @@ test("un restaurant s'inscrit, remplit son menu, est validé, sert un client et 
   await chef.locator("form").getByRole("button", { name: "Me connecter" }).click();
   await expect(chef.locator("form")).toHaveCount(0);
   await chef.goto("/administration");
+  await expect(chef.getByText(/^https:\/\/.+\/mon-restaurant$/)).toBeVisible();
+  await expect(chef.getByRole("link", { name: "Envoyer sur WhatsApp" })).toHaveAttribute("href", /mon-restaurant$/);
   await chef.getByRole("listitem").filter({ hasText: nom }).getByRole("button", { name: /mois d’essai/ }).click();
   await expect(chef.getByRole("link", { name: nom })).toBeVisible();
   await vue(chef, "09-administration");
