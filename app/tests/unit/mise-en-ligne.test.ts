@@ -30,4 +30,12 @@ it("l'espace du restaurant s'ajoute sans rien changer à ce qui marche déjà", 
   expect(await q(null, "select lire_service($1) s", [cle])).toEqual(salle);
   await db.query("insert into auth.users (id) values ($1)", [u(1)]);
   expect((await q<{ s: string }>(u(1), "select creer_restaurant('Le Bon Coin', 'Koudougou', 'Centre', '70000000') s"))[0].s).toBe("le-bon-coin");
+  // Étape 5, sur cette même base déjà remplie : le site en ligne garde ses réponses, et le tableau de bord s'ouvre.
+  const ensuite = await q(null, "select id, slug, nom, valide_le from restaurants order by id");
+  await db.exec(`begin;\n${sql("migrations/20261231120000_administration.sql")}\ncommit;`);
+  expect(await q(null, "select id, slug, nom, valide_le from restaurants order by id")).toEqual(ensuite);
+  expect(await q(null, "select lire_service($1) s", [cle])).toEqual(salle);
+  await db.query("insert into administrateurs values ($1)", [u(1)]);
+  expect((await q<{ n: number }>(u(1), "select jsonb_array_length(restaurants_a_valider()) n"))[0].n).toBeGreaterThan(0);
+  expect((await q<{ t: { parcours: { inscrits: number } } }>(u(1), "select admin_tableau() t"))[0].t.parcours.inscrits).toBe(1);
 }, 60_000);

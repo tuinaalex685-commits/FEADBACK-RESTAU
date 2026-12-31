@@ -9,9 +9,11 @@ export const nomJour = (j: number) => JOURS[j];
 export const heure = (h: string) => h.replace(":", "\u00a0h\u00a0").replace(/\u00a0h\u00a000$/, "\u00a0h");
 
 const dateFr = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "Africa/Ouagadougou" });
+const dateAnFr = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Ouagadougou" });
 const moisFr = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "Africa/Ouagadougou" });
 const heureFr = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Ouagadougou" });
 export const dateCourte = (iso: string) => dateFr.format(new Date(iso));
+export const dateLongue = (iso: string) => dateAnFr.format(new Date(iso));
 export const moisAnnee = (iso: string) => moisFr.format(new Date(iso));
 export const heureDe = (iso: string) => heureFr.format(new Date(iso)).replace(":", "\u00a0h\u00a0");
 

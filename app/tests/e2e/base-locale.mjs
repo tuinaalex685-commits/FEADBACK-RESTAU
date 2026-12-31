@@ -24,6 +24,9 @@ await db.exec(`update restaurants set exemple = false where slug = 'la-braise-de
 // Une administratrice TablePulse, pour valider les restaurants créés pendant les tests.
 const ADMIN = "00000000-0000-4000-8000-0000000000ad";
 await db.exec(`insert into auth.users values ('${ADMIN}'); insert into administrateurs values ('${ADMIN}');`);
+// Un avis signalé par appareil de test, pour le trancher depuis l'administration.
+for (const appareil of ["desktop-chrome", "mobile-android"]) await db.query(`insert into moderations (restaurant_id, cible_type, cible_id, origine, motif)
+  select restaurant_id, 'avis', id, 'restaurant', $1 from avis a where not exists (select 1 from moderations m where m.cible_id = a.id) order by id limit 1`, [`Signalé ${appareil}`]);
 
 const nom = (x) => { if (!/^[a-z_]+$/.test(x)) throw new Error(`nom refusé : ${x}`); return x; };
 const texte = (x) => `'${x.replaceAll("'", "''")}'`;

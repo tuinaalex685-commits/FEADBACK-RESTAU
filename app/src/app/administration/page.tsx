@@ -1,15 +1,10 @@
-import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import { monJeton, operer } from "@/donnees/ecrire";
-import { AValiderListe } from "@/features/espace/AValider";
-import type { AValider } from "@/features/espace/type";
+import { Accueil } from "@/features/administration/Accueil";
+import { exigerAdmin, lireAdmin, un } from "@/features/administration/lire";
+import type { Tableau } from "@/features/administration/type";
 import { absolu } from "@/site";
 
-export const metadata: Metadata = { title: "Restaurants" };
-/** La base réserve cette liste à TablePulse. Pour toute autre personne, la page n'existe pas. */
-export default async function Page() {
-  if (!(await monJeton())) redirect("/compte");
-  const r = await operer<AValider[]>("restaurants_a_valider", {});
-  if (!r.ok) notFound();
-  return <AValiderListe restaurants={r.valeur} lien={absolu("/mon-restaurant")} />;
+export default async function Page({ searchParams }: PageProps<"/administration">) {
+  const p = await searchParams, ville = un(p.ville);
+  const [attentes, t] = await Promise.all([exigerAdmin(), lireAdmin<Tableau>("admin_tableau", { p_jours: Number(un(p.jours, 3)) === 7 ? 7 : Number(un(p.jours, 3)) === 90 ? 90 : 30, p_ville: ville || null })]);
+  return <Accueil t={t} attentes={attentes} ville={ville} lien={absolu("/mon-restaurant")} />;
 }

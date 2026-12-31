@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { bouton } from "@/features/site/base";
-import { dateCourte, pluriel } from "@/features/site/format";
+import { dateLongue, pluriel } from "@/features/site/format";
 import { cn } from "@/ui/cn";
 import { IconCoche, IconFleche } from "@/ui/icons";
 import { Tete } from "./base";
@@ -18,7 +18,7 @@ export function Accueil({ e, t }: { e: Espace; t: Tableau }) {
   const reste = etapes.filter(([fait]) => !fait).length;
   return (
     <>
-      <Tete titre={reste || !e.visible ? "Préparez votre ouverture" : "Bonjour"}>
+      <Tete titre={e.statut !== "suspendu" && (reste || !e.visible) ? "Préparez votre ouverture" : "Bonjour"}>
         {e.visible && <Link href={`/r/${e.slug}`} className={cn(bouton, "bg-azur text-nuit")}>Voir ma page</Link>}
       </Tete>
       <Etat e={e} />
@@ -55,8 +55,8 @@ const Attend = ({ href, n, mot }: { href: string; n: number; mot: string }) => (
 function Etat({ e }: { e: Espace }) {
   const [fond, texte] = {
     en_attente: ["bg-jaune", "Votre page n’est pas encore visible. TablePulse vérifie chaque nouveau restaurant, puis ouvre votre mois d’essai. Préparez votre menu en attendant."],
-    essai: ["bg-azur", `Votre page est en ligne. Mois d’essai jusqu’au ${e.fin && dateCourte(e.fin)}.`],
-    actif: ["bg-azur", `Votre page est en ligne. Abonnement jusqu’au ${e.fin && dateCourte(e.fin)}.`],
+    essai: ["bg-azur", `Votre page est en ligne. Mois d’essai jusqu’au ${e.fin && dateLongue(e.fin)}.`],
+    actif: ["bg-azur", `Votre page est en ligne. Abonnement jusqu’au ${e.fin && dateLongue(e.fin)}.`],
     expire: ["bg-bissap-pale", "Votre période est terminée. Contactez TablePulse pour créer de nouveaux tickets."],
     suspendu: ["bg-bissap-pale", "Votre abonnement est suspendu. Contactez TablePulse."],
   }[e.statut];

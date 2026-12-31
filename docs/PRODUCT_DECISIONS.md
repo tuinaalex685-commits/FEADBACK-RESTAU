@@ -73,6 +73,8 @@ Elles remplacent « une installation = un restaurant » et, en cas de conflit, l
 | D-52 | Étapes clés (scan, avis, inscription, visite, récompense) enregistrées en **ajout seul** ; activités anormales repérées |
 | D-53 | Administration : croissance, activité, finances et commercial, par période et par lieu. **Aucun chiffre fictif présenté comme réel** ; dépenses saisies à la main |
 | D-54 | Un restaurant s'installe **sans développeur**, étape par étape |
+| D-55 | Un paiement ou une dépense s'**annule**, ne s'efface pas. Un paiement s'ajoute après les jours déjà acquis ; seul le plus récent peut être annulé |
+| D-56 | **Suspendre** retire la page du site et bloque les tickets, sans rien effacer ; rétablir rend tout. Le motif est obligatoire |
 
 ## B. Propositions (historique)
 

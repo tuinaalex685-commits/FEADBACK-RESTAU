@@ -6,8 +6,9 @@ import type { Note } from "@/domain/types";
 import { cn } from "@/ui/cn";
 import { IconCroix, IconPhoto } from "@/ui/icons";
 import { preparerPhoto } from "@/ui/photos";
+import { saisie } from "./base";
 
-export const saisie = "w-full rounded-tuile border-2 border-nuit bg-white px-4 text-lg font-medium text-nuit placeholder:text-taupe";
+export { saisie };
 export const choix = "flex min-h-12 cursor-pointer items-center justify-center rounded-full border-2 border-nuit px-4 font-medium transition-colors has-checked:bg-jaune has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-bleu";
 
 export const Erreur = ({ children }: { children?: ReactNode }) => (children ? <p role="alert" className="rounded-tuile bg-bissap-pale px-4 py-3 font-normal text-bissap">{children}</p> : null);

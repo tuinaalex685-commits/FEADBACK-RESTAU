@@ -103,12 +103,3 @@ export async function changerPhoto(slug: string, photo: string | null): Promise<
 /** La clé n'est montrée qu'ici, une fois : la base n'en garde que l'empreinte. */
 export const ouvrirSalle = async () => faire<string>("ouvrir_service", {}, espace);
 export const fermerSalle = async () => faire("fermer_service", {}, espace);
-
-/** TablePulse seulement : la base le vérifie. */
-export async function validerRestaurant(slug: string, id: string, prolonger: boolean): Promise<Resultat<string>> {
-  return faire<string>(prolonger ? "prolonger_essai" : "activer_essai", { p_restaurant: id }, () => {
-    publier(slug);
-    revalidatePath("/restaurants/[ville]", "page");
-    revalidatePath("/administration");
-  });
-}

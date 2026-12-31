@@ -12,4 +12,3 @@ export type ClientFidele = { id: string; nom: string; visites: number; derniere:
 export type Cadeau = { id: string; nom: string; description: string; points: number; actif: boolean; fin_le: string | null; stock: number | null; donnes: number };
 export type Cadeaux = { points_par_visite: number; proposes: Cadeau[]; donnes: { id: string; nom: string; client: string; code: string; le: string; utilisee_le: string | null; expire_le: string }[] };
 export type FicheGeree = { nom: string; slug: string; photo: string | null; accroche: string; description: string; ville: string; quartier: string; adresse: string; lat: number | null; lng: number | null; telephone: string | null; whatsapp: string | null; horaires: Horaire[]; points_par_visite: number; salle_ouverte_le: string | null };
-export type AValider = { id: string; nom: string; slug: string; ville: string; quartier: string; telephone: string | null; le: string; statut: Espace["statut"]; plats: number };

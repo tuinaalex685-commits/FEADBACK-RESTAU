@@ -6,6 +6,8 @@ import { initiales } from "./format";
 
 export const bouton =
   "inline-flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-[1rem] font-medium no-underline transition-transform duration-150 ease-sortie active:scale-95 disabled:cursor-default disabled:opacity-60";
+/** Ici et non dans Formulaire : une page du serveur ne peut pas lire un texte exporté par un fichier « use client ». */
+export const saisie = "w-full rounded-tuile border-2 border-nuit bg-white px-4 text-lg font-medium text-nuit placeholder:text-taupe";
 export const cadre = "mx-auto w-full max-w-7xl px-5 lg:px-10";
 
 const FONDS = ["bg-jaune text-nuit", "bg-bleu text-white", "bg-orange text-nuit", "bg-nuit text-white"];

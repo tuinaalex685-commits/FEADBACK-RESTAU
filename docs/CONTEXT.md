@@ -1,7 +1,7 @@
 # TablePulse : état actuel du projet
 
 **À lire en premier à chaque reprise de session.**
-Dernière mise à jour : 2026-12-30, design refait et en ligne, lectures prêtes pour des milliers de restaurants
+Dernière mise à jour : 2026-12-31, étape 5 (tableau de bord de TablePulse) construite sur `dev`
 
 ## Où on en est
 - Nouvelle orientation : plateforme multi-restaurants (décisions D-32 à D-54 dans [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md)).
@@ -11,6 +11,12 @@ Dernière mise à jour : 2026-12-30, design refait et en ligne, lectures prêtes
 - **Montée en charge** : migration `20261230130000_echelle.sql`. Recherche, tri et rotation se font dans la base par fonctions ; les listes vivent dans l'adresse (`?q=&ville=&tri=&n=`, `features/plateforme/fil.ts`) ; `/api/repas` et `/api/restaurants` servent le guide et le choix d'un restaurant. Installée en ligne le 30/12.
 - L'ancien site d'un seul restaurant vit sous `/salle`. Le parcours QR, le compte et l'équipe s'en servent encore, avec les données du navigateur (`app/src/magasin/`). À retirer quand l'étape 3 les aura reliés à la base.
 - Limites connues : pas de cœurs sur les fils communs (aucune opération en base). Le plan du site s’arrête à 45 000 lignes par table : il l’écrit dans les journaux, il faudra alors le découper.
+
+- **Étape 3 (tickets, avis, comptes, points) et étape 4 (espace restaurant `/mon-restaurant`, premier écran visiteur ou client) : en ligne**, validées par le fondateur.
+- **Étape 5, tableau de bord `/administration`** : migration `20261231120000_administration.sql`, écrans dans `app/src/features/administration/`. Accueil (à faire, chiffres par période et par ville), restaurants (activer, prolonger, paiement, suspendre, note), contenus signalés, argent. Le SQL doit être collé AVANT de mettre ces écrans en ligne.
+- Toute action d'administration refait les pages publiques par `revalidatePath("/(plateforme)", "layout")` : le nom du groupe fait partie de l'étiquette, sans lui rien n'est refait. Pas de préparation d'avance (`prefetch={false}`) vers une page qu'on peut suspendre.
+- `base-locale.mjs` contient un signalement par appareil : le test des signalements demande une base neuve.
+- Laissés de côté par le fondateur : mot de passe oublié, photo en plein écran.
 
 ## Design (refonte du 30/12)
 - **En ligne sur `main` depuis le 30/12** (dbc6b45), à la demande du fondateur.
