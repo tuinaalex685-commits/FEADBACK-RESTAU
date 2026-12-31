@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Avatar, bouton, cadre } from "@/features/site/base";
 import { dateCourte, pluriel } from "@/features/site/format";
 import { Erreur, Ligne, saisie, Zone } from "@/features/site/Formulaire";
+import { useOperation } from "@/features/site/useOperation";
 import { cn } from "@/ui/cn";
 import { changerNom, contesterRetrait, sortir, supprimerAvis, supprimerCompte } from "./actions";
 import { Confirmer } from "./Confirmer";
@@ -94,19 +95,6 @@ function CarnetRestaurant({ r }: { r: MonCompte["restaurants"][number] }) {
       {r.solde > 0 && r.valable_jusquau && <p className="mt-1 text-taupe">Valables jusqu’au {dateCourte(r.valable_jusquau)}. Chaque visite prolonge de six mois.</p>}
     </article>
   );
-}
-
-/** Lance une opération et garde son refus à l'écran. */
-function useOperation() {
-  const [erreur, setErreur] = useState("");
-  const [attente, lancer] = useTransition();
-  const faire = (f: () => Promise<{ ok: true } | { ok: false; erreur: string }>, apres?: () => void) => lancer(async () => {
-    setErreur("");
-    const r = await f().catch(() => ({ ok: false as const, erreur: "Pas de réponse. Vérifiez votre connexion et réessayez." }));
-    if (r.ok) apres?.();
-    else setErreur(r.erreur);
-  });
-  return { erreur, attente, faire };
 }
 
 function MesAvis({ avis }: { avis: MonCompte["avis"] }) {

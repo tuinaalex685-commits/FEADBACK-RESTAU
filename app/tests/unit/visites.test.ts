@@ -385,7 +385,7 @@ describe("registres, administration et droits", () => {
       "repas_a_tour_de_role", "restaurant_suivant", "restaurants_a_tour_de_role", "resumer_villes", "utiliser_recompense"]);
     const internes = ["est_admin", "horaires_valides", "mon_client", "mon_restaurant", "normaliser", "tracer_plat"];
     expect(await appelables("anon", "prive")).toEqual(internes);
-    expect(await appelables("authenticated", "prive")).toEqual(internes);
+    expect(await appelables("authenticated", "prive")).toEqual([...internes, "peut_deposer"].sort());
     expect(await sql("select relname from pg_class where relnamespace in ('public'::regnamespace, 'prive'::regnamespace) and relkind = 'r' and not relrowsecurity")).toEqual([]);
   });
 });

@@ -22,7 +22,7 @@ export function CarteRestaurant({ r, priority }: { r: RestaurantCarte; priority?
         <ViewTransition name={`resto-${r.slug}`} share="morph" default="none"><span className="-mt-9 block shrink-0 self-start rounded-full ring-4 ring-white"><Avatar nom={r.nom} src={r.photo} taille="size-16" /></span></ViewTransition>
         <span className="min-w-0">
           <span className="block text-[1.2rem] leading-tight font-semibold underline-offset-4 group-hover:underline">{r.nom}</span>
-          <span className="mt-1 block text-[0.95rem] leading-snug">{r.quartier}, {r.ville}</span>
+          <span className="mt-1 block text-[0.95rem] leading-snug">{[r.quartier, r.ville].filter(Boolean).join(", ")}</span>
           <span className="mt-0.5 flex items-center gap-2 text-[0.95rem]"><Ouverture horaires={r.horaires} page={r.page} point /></span>
           {r.prix && <span className="mt-0.5 block text-[0.95rem] text-taupe">{pluriel(r.nbPlats, "repas", "repas")}, de {prix(r.prix.min)} à {prix(r.prix.max)}</span>}
         </span>

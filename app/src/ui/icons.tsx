@@ -112,6 +112,12 @@ export const IconPartager = (p: IconProps) => (
 export const IconGrille = (p: IconProps) => (
   <Base {...p}><rect x="4" y="4" width="6.5" height="16" rx="1.2" /><rect x="13.5" y="4" width="6.5" height="16" rx="1.2" /></Base>
 );
+export const IconReglages = (p: IconProps) => (
+  <Base {...p}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></Base>
+);
+export const IconMaison = (p: IconProps) => (
+  <Base {...p}><path d="M4 11.5 12 4.5l8 7M6 10v9.5h12V10M10 19.5v-5h4v5" /></Base>
+);
 export const IconPause = (p: IconProps) => (
   <Base {...p}><path d="M9 6v12M15 6v12" /></Base>
 );

@@ -10,11 +10,20 @@ import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 const db = new PGlite({ extensions: { pg_trgm, fuzzystrmatch } });
 await db.exec(`create role anon nologin; create role authenticated nologin; grant usage on schema public to anon;
   create schema auth; create table auth.users (id uuid primary key);
-  create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;`);
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
+  grant usage on schema public, auth to anon, authenticated;
+  alter default privileges in schema public grant all on tables to anon, authenticated;
+  create schema storage; grant usage on schema storage to anon, authenticated;
+  create table storage.buckets (id text primary key, name text not null, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text);
+  alter table storage.objects enable row level security; grant select, insert on storage.objects to anon, authenticated;`);
 for (const f of readdirSync("supabase/migrations").sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
 await db.exec(`begin; ${readFileSync("supabase/exemples.sql", "utf8")}; commit;`);
 // Un des trois restaurants passe pour réel : les tests vérifient les deux cas, montré ou caché aux moteurs.
-await db.exec(`update restaurants set exemple = false where slug = 'la-braise-de-koko'; set role anon;`);
+await db.exec(`update restaurants set exemple = false where slug = 'la-braise-de-koko';`);
+// Une administratrice TablePulse, pour valider les restaurants créés pendant les tests.
+const ADMIN = "00000000-0000-4000-8000-0000000000ad";
+await db.exec(`insert into auth.users values ('${ADMIN}'); insert into administrateurs values ('${ADMIN}');`);
 
 const nom = (x) => { if (!/^[a-z_]+$/.test(x)) throw new Error(`nom refusé : ${x}`); return x; };
 const texte = (x) => `'${x.replaceAll("'", "''")}'`;
@@ -63,16 +72,62 @@ function traduire(chemin, p) {
   return `select ${simples}${liens.length ? ` || jsonb_build_object(${liens})` : ""} l from ${source} t${ou.length ? ` where ${ou.join(" and ")}` : ""}${tri("t", p.order)}${bornes(p)}`;
 }
 
+/** Ce que le site écrit : connexion, opérations et photos. Mêmes rôles et mêmes règles d'accès qu'en ligne. */
+const comptes = new Map([["admin@tablepulse.test", { id: ADMIN, motDePasse: "motdepasse" }]]), fichiers = new Map();
+const comme = (uid, f) => db.transaction(async (tx) => {
+  await tx.query("select set_config('request.uid', $1, true)", [uid ?? ""]);
+  await tx.exec(`set local role ${uid ? "authenticated" : "anon"}`);
+  return f(tx);
+});
+const b64 = (x) => Buffer.from(JSON.stringify(x)).toString("base64url");
+const session = (id) => ({ access_token: `${b64({})}.${b64({ sub: id, exp: Math.floor(Date.now() / 1000) + 3600 })}.x`, refresh_token: id, user: {} });
+const lireCorps = async (req) => { const m = []; for await (const c of req) m.push(c); return Buffer.concat(m); };
+async function ecrire(req, res, chemin) {
+  const dire = (statut, corps) => res.writeHead(statut, { "content-type": "application/json" }).end(corps === undefined ? "" : JSON.stringify(corps));
+  const corps = await lireCorps(req), porteur = req.headers.authorization?.split(".")[1], uid = porteur ? JSON.parse(Buffer.from(porteur, "base64url")).sub : null;
+  if (chemin.startsWith("/auth/v1/")) {
+    if (chemin.endsWith("/logout")) return dire(200, {});
+    const { email, password, refresh_token } = JSON.parse(corps);
+    if (refresh_token) return dire(200, session(refresh_token));
+    const connu = comptes.get(email);
+    if (chemin.endsWith("/token")) return connu?.motDePasse === password ? dire(200, session(connu.id)) : dire(400, { error_code: "invalid_credentials" });
+    if (connu) return dire(422, { error_code: "user_already_exists" });
+    const id = crypto.randomUUID();
+    await db.query("insert into auth.users values ($1)", [id]);
+    comptes.set(email, { id, motDePasse: password });
+    return dire(200, session(id));
+  }
+  try {
+    const photo = chemin.match(/^\/storage\/v1\/object\/photos\/(.+)$/)?.[1];
+    if (photo) {
+      await comme(uid, (tx) => tx.query("insert into storage.objects (bucket_id, name) values ('photos', $1)", [photo]));
+      fichiers.set(photo, corps);
+      return dire(200, {});
+    }
+    const f = nom(chemin.split("/").pop()), args = Object.entries(JSON.parse(corps));
+    const appel = `public.${f}(${args.map(([k, v]) => `${nom(k)} => ${v === null ? "null" : texte(typeof v === "object" ? JSON.stringify(v) : String(v))}`)})`;
+    const { rows: [{ table, vide }] } = await db.query("select proretset as table, prorettype = 'void'::regtype as vide from pg_proc where proname = $1 and pronamespace = 'public'::regnamespace", [f]);
+    const { rows } = await comme(uid, (tx) => tx.query(table ? `select to_jsonb(t) l from ${appel} t` : vide ? `select ${appel}` : `select to_jsonb(${appel}) l`));
+    return vide ? res.writeHead(204).end() : dire(200, table ? rows.map((r) => r.l) : rows[0].l);
+  } catch (e) {
+    if (e.code !== "P0001") console.error(chemin, e.message);
+    return dire(400, { code: e.code, message: e.message });
+  }
+}
+
 createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/") return res.writeHead(200).end();
+  if (req.method === "POST") return ecrire(req, res, url.pathname);
+  const image = url.pathname.match(/\/object\/public\/photos\/(.+)$/)?.[1];
+  if (image) return fichiers.has(image) ? res.writeHead(200).end(fichiers.get(image)) : res.writeHead(404).end();
   try {
     const sql = traduire(url.pathname, Object.fromEntries(url.searchParams));
     if (!sql) return res.writeHead(404).end();
-    const { rows } = await db.query(sql);
+    const { rows } = await comme(null, (tx) => tx.query(sql));
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(rows.map((r) => r.l)));
   } catch (e) {
     console.error(req.url, e.message);
     res.writeHead(400).end(e.message);
   }
-}).listen(3199, "127.0.0.1", () => console.log("Base de test prête"));
+}).listen(Number(process.env.PORT_BASE ?? 3199), "127.0.0.1", () => console.log("Base de test prête"));

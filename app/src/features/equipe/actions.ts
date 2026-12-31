@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { cookie, COOKIES } from "@/donnees/connexion";
-import { JETON, operer, opererUn, refus, type Resultat } from "@/donnees/ecrire";
+import { JETON, operer, opererUn, refus, type Resultat, texte } from "@/donnees/ecrire";
 import type { Salle } from "./type";
 
 /** La clé de la salle reste dans un cookie que la page ne peut pas lire. La base la vérifie à chaque appel. */
@@ -44,3 +44,5 @@ export async function annulerTicket(id: string): Promise<Resultat> {
 }
 
 export const refaireQr = async (id: string): Promise<Resultat<string>> => operer<string>("refaire_qr", { p_experience: String(id), p_cle: await cle() });
+
+export const validerCadeau = async (code: string): Promise<Resultat<{ recompense: string; client: string }>> => opererUn("utiliser_recompense", { p_code: texte(code, 20), p_cle: await cle() });

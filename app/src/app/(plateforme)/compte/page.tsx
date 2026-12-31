@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { monJeton, operer } from "@/donnees/ecrire";
 import { Compte } from "@/features/compte/Compte";
 import { Connexion } from "@/features/compte/Connexion";
@@ -9,5 +10,8 @@ export default async function Page() {
   if (!(await monJeton())) return <Connexion />;
   const r = await operer<MonCompte | null>("mon_compte", {});
   if (!r.ok) throw new Error("Compte illisible");
-  return r.valeur ? <Compte moi={r.valeur} /> : <Connexion />;
+  if (r.valeur) return <Compte moi={r.valeur} />;
+  const espace = await operer<object | null>("mon_espace", {});
+  if (espace.ok && espace.valeur) redirect("/mon-restaurant");
+  return <Connexion />;
 }

@@ -9,5 +9,5 @@ export const metadata: Metadata = { title: "Service", robots: { index: false, fo
 export default async function Page() {
   const cle = (await cookies()).get(COOKIES.salle)?.value;
   const r = await operer<Salle>("lire_service", { p_cle: cle ?? null });
-  return <Equipe salle={r.ok ? r.valeur : null} refuse={!r.ok && cle ? r.erreur : null} />;
+  return <Equipe salle={r.ok ? r.valeur : null} refuse={!r.ok && cle ? r.erreur : null} parLien={!!cle} />;
 }

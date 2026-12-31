@@ -1,0 +1,132 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/** Le restaurant crée tout lui-même, de l'inscription au cadeau remis à un client. */
+const vue = (page: Page, nom: string) => (process.env.VUES ? page.screenshot({ path: `${process.env.VUES}/${test.info().project.name}-${nom}.png` }) : null);
+
+test("un restaurant s'inscrit, remplit son menu, est validé, sert un client et lui offre un cadeau", async ({ browser, page }) => {
+  test.setTimeout(150_000);
+  const suffixe = `${test.info().project.name}-${Date.now()}`, nom = `Chez Awa ${Date.now() % 100000}`;
+  await page.goto("/mon-restaurant");
+  await expect(page).toHaveURL(/entrer/);
+  await vue(page, "01-entree");
+  await page.getByRole("button", { name: "Créer un compte" }).click();
+  await page.getByLabel("Adresse e-mail").fill(`patron-${suffixe}@tablepulse.test`);
+  await page.getByLabel("Mot de passe", { exact: true }).fill("motdepasse");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await page.getByLabel("Nom du restaurant").fill(nom);
+  await page.getByLabel("Quartier").fill("Dassasgho");
+  await page.getByLabel("Téléphone du restaurant").fill("70 11 22 33");
+  await vue(page, "02-creation");
+  await page.getByRole("button", { name: "Créer mon restaurant" }).click();
+  await expect(page.getByRole("heading", { name: "Préparez votre ouverture" })).toBeVisible();
+  await vue(page, "03-accueil");
+
+  await page.getByRole("link", { name: /Remplir le menu/ }).click();
+  await page.getByRole("button", { name: "Ajouter un plat" }).click();
+  await page.locator("dialog input[type=file]").setInputFiles("public/demo/plats/riz-gras-poulet.jpg");
+  await expect(page.getByAltText("Photo 1")).toBeVisible();
+  await page.getByLabel("Nom du plat").fill("Riz gras");
+  await page.getByLabel("Prix en FCFA").fill("1 500");
+  await vue(page, "04-plat");
+  await page.getByRole("button", { name: /en ajouter un autre/ }).click();
+  await expect(page.getByText("est au menu. Au suivant.")).toBeVisible();
+  await page.getByLabel("Nom du plat").fill("Bissap");
+  await page.getByLabel("Prix en FCFA").fill("500");
+  await page.getByLabel("Catégorie", { exact: true }).selectOption({ label: "Boissons" });
+  await page.getByRole("button", { name: "Mettre au menu", exact: true }).click();
+  await expect(page.locator("dialog")).toHaveCount(0);
+  await expect(page.getByText(/1.500.FCFA/)).toBeVisible();
+  const image = page.locator("main ul img").first();
+  await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+  await vue(page, "05-menu");
+  const service = page.getByRole("switch", { name: /Bissap/ });
+  await service.click();
+  await expect(service).toHaveAttribute("aria-checked", "false");
+  await service.click();
+  await expect(service).toHaveAttribute("aria-checked", "true");
+
+  await page.goto("/mon-restaurant/reglages");
+  await page.locator("input[type=file]").setInputFiles("public/ambiance/table.jpg");
+  await expect(page.getByAltText("Photo 1")).toBeVisible();
+  await page.getByLabel("En une phrase").fill("Le riz gras du quartier");
+  await page.getByLabel("Adresse ou repère").fill("Face à la pharmacie");
+  await page.getByLabel("Points donnés").fill("10");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByText("C’est enregistré.")).toBeVisible();
+  await vue(page, "06-reglages");
+  await page.getByRole("button", { name: "Créer le lien" }).click();
+  await expect(page.getByRole("img", { name: "QR du lien des serveurs" })).toBeVisible();
+  await vue(page, "07-lien");
+
+  await page.goto("/mon-restaurant/cadeaux");
+  await page.getByRole("button", { name: "Nouveau cadeau" }).click();
+  await page.getByLabel("Le cadeau").fill("Un jus offert");
+  await page.getByLabel("Points à atteindre").fill("10");
+  await page.getByRole("button", { name: "Proposer ce cadeau" }).click();
+  await expect(page.locator("dialog")).toHaveCount(0);
+
+  // Personne d'autre que TablePulse n'ouvre un restaurant.
+  expect((await page.goto("/administration"))!.status()).toBe(404);
+  const options = { ...test.info().project.use };
+  const chef = await (await browser.newContext(options)).newPage();
+  await chef.goto("/compte");
+  await chef.getByLabel("Adresse e-mail").fill("admin@tablepulse.test");
+  await chef.getByLabel("Mot de passe", { exact: true }).fill("motdepasse");
+  await vue(chef, "08-compte-client");
+  await chef.locator("form").getByRole("button", { name: "Me connecter" }).click();
+  await expect(chef.locator("form")).toHaveCount(0);
+  await chef.goto("/administration");
+  await chef.getByRole("listitem").filter({ hasText: nom }).getByRole("button", { name: /mois d’essai/ }).click();
+  await expect(chef.getByRole("link", { name: nom })).toBeVisible();
+  await vue(chef, "09-administration");
+  await chef.getByRole("link", { name: nom }).click();
+  await expect(chef.getByRole("heading", { name: nom })).toBeVisible();
+  await chef.getByText("Riz gras", { exact: true }).first().scrollIntoViewIfNeeded();
+  const publique = chef.locator("main img[src*='photos']").last();
+  await expect.poll(() => publique.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+  await expect(chef.getByText("Bissap", { exact: true }).first()).toBeVisible();
+  await vue(chef, "10-page-publique");
+  await chef.context().close();
+
+  await page.goto("/equipe");
+  await page.getByLabel("Table").first().fill("4");
+  await page.getByRole("button", { name: "Plus : Riz gras" }).click();
+  await page.getByRole("button", { name: /Créer le ticket/ }).click();
+  const lien = await page.getByRole("link", { name: "Ouvrir la page du client" }).getAttribute("href");
+  const client = await (await browser.newContext(options)).newPage();
+  await client.goto(new URL(lien!).pathname);
+  await client.getByRole("button", { name: /Donner mon avis/ }).click();
+  await client.getByText("Excellent", { exact: true }).click();
+  await client.getByRole("button", { name: "Continuer" }).click();
+  await client.getByRole("button", { name: "Continuer" }).click();
+  await client.getByLabel("Votre commentaire").fill("Le riz était parfait");
+  await client.getByRole("button", { name: "Publier mon avis" }).click();
+  await client.getByLabel("Nom affiché").fill("Issa");
+  await client.getByLabel("Adresse e-mail").fill(`client-${suffixe}@tablepulse.test`);
+  await client.getByLabel("Mot de passe").fill("motdepasse");
+  await client.getByRole("button", { name: "Garder mes points" }).click();
+  await client.getByRole("button", { name: /Ouvrir le canari/ }).click();
+  await expect(client.getByText(/Vous avez maintenant 10/)).toBeVisible();
+  await client.context().close();
+
+  await page.goto("/mon-restaurant");
+  await vue(page, "11-tableau");
+  await page.getByRole("link", { name: /avis sans réponse/ }).click();
+  await page.getByRole("button", { name: "Répondre" }).click();
+  await page.getByLabel("Votre réponse").fill("Merci Issa, à bientôt.");
+  await vue(page, "12-avis");
+  await page.getByRole("button", { name: "Publier la réponse" }).click();
+  await expect(page.getByText("Vous avez répondu à tout le monde.")).toBeVisible();
+
+  await page.goto("/mon-restaurant/clients");
+  await page.getByRole("button", { name: /Offrir/ }).click();
+  await vue(page, "13-offrir");
+  await page.getByRole("button", { name: /Un jus offert/ }).click();
+  await expect(page.getByText("Voici son code")).toBeVisible();
+  const code = await page.locator("dialog .font-data").innerText();
+  await page.goto("/equipe");
+  await page.getByLabel("Son code").fill(code);
+  await page.getByRole("button", { name: "Valider le cadeau" }).click();
+  await expect(page.getByText("Un jus offert, pour Issa.")).toBeVisible();
+  await vue(page, "14-equipe");
+});

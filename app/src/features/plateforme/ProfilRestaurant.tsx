@@ -34,7 +34,7 @@ export function ProfilRestaurant({ r, suivant, maintenant }: { r: Profil; suivan
           <ViewTransition name={`resto-${r.slug}`} share="morph" default="none"><span className="block self-start rounded-full ring-4 ring-white"><Avatar nom={r.nom} src={r.photo} taille="size-26 text-[2rem] lg:size-40" /></span></ViewTransition>
           <div className="min-w-0">
             <h1 className={cn(titrePage, "break-words")}>{r.nom}</h1>
-            <p className="mt-1.5">{r.quartier}, <Link href={`/restaurants/${slugVille(r.ville)}`}>{r.ville}</Link>. <Ouverture horaires={r.horaires} page={maintenant} />.</p>
+            <p className="mt-1.5">{r.quartier && `${r.quartier}, `}<Link href={`/restaurants/${slugVille(r.ville)}`}>{r.ville}</Link>. <Ouverture horaires={r.horaires} page={maintenant} />.</p>
             <ul className="mt-4 flex justify-center gap-x-8 lg:justify-start">{chiffres.map(([n, nom]) => <li key={nom}><strong className="chiffres block text-[1.25rem] leading-tight font-semibold whitespace-nowrap">{n}</strong> <span className="text-[0.92rem]">{nom}</span></li>)}</ul>
             <p className="mx-auto mt-4 max-w-[46ch] text-[1.05rem] leading-snug lg:mx-0">{r.accroche}</p>
             {r.recommandation.nombre >= AVIS_MIN && <p className="mt-1 font-semibold">Recommandé par {r.recommandation.oui} clients sur {r.recommandation.nombre} ({pourcent(r.recommandation)} %)</p>}
@@ -113,7 +113,7 @@ export function ProfilRestaurant({ r, suivant, maintenant }: { r: Profil; suivan
         <Link href={`/r/${suivant.slug}`} prefetch className="group block bg-azur no-underline -outline-offset-4">
           <span className={cn(page, "flex items-center gap-4 px-5 py-5")}>
             <ViewTransition name={`resto-${suivant.slug}`} share="morph" default="none"><span className="block shrink-0 rounded-full"><Avatar nom={suivant.nom} src={suivant.photo} taille="size-16" /></span></ViewTransition>
-            <span className="min-w-0 flex-1"><span className="block text-[0.92rem] text-taupe">Une autre table</span><span className="block text-[1.2rem] leading-tight font-semibold group-hover:underline">{suivant.nom}</span><span className="block text-[0.95rem]">{suivant.quartier}, {suivant.ville}</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-[0.92rem] text-taupe">Une autre table</span><span className="block text-[1.2rem] leading-tight font-semibold group-hover:underline">{suivant.nom}</span><span className="block text-[0.95rem]">{[suivant.quartier, suivant.ville].filter(Boolean).join(", ")}</span></span>
             <IconFleche size={22} strokeWidth={2} className="shrink-0 transition-transform duration-300 ease-sortie group-hover:translate-x-1.5" />
           </span>
         </Link>

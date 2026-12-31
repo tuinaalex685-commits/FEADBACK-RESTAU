@@ -30,12 +30,16 @@ export function ilYa(iso: string, maintenant: string) {
 /** Ouvert maintenant ? (Ouagadougou = UTC, pas d'heure d'été.) */
 export function etatOuverture(horaires: Horaire[], maintenant: string): { ouvert: boolean; texte: string } {
   const d = new Date(maintenant);
-  const h = horaires.find((x) => x.jour === d.getUTCDay());
   const minutes = d.getUTCHours() * 60 + d.getUTCMinutes();
-  if (!h || "ferme" in h) return { ouvert: false, texte: `Fermé le ${nomJour(d.getUTCDay())}` };
   const enMinutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  const du = (jour: number) => horaires.find((x) => x.jour === jour);
+  // Une fermeture plus petite que l'ouverture tombe le lendemain : la soirée d'hier peut durer encore.
+  const hier = du((d.getUTCDay() + 6) % 7);
+  if (hier && !("ferme" in hier) && enMinutes(hier.fermeture) <= enMinutes(hier.ouverture) && minutes < enMinutes(hier.fermeture)) return { ouvert: true, texte: `Ouvert jusqu’à ${heure(hier.fermeture)}` };
+  const h = du(d.getUTCDay());
+  if (!h || "ferme" in h) return { ouvert: false, texte: `Fermé le ${nomJour(d.getUTCDay())}` };
   if (minutes < enMinutes(h.ouverture)) return { ouvert: false, texte: `Ouvre à ${heure(h.ouverture)}` };
-  if (minutes >= enMinutes(h.fermeture)) return { ouvert: false, texte: "Fermé pour ce soir" };
+  if (minutes >= enMinutes(h.fermeture) && enMinutes(h.fermeture) > enMinutes(h.ouverture)) return { ouvert: false, texte: "Fermé pour ce soir" };
   return { ouvert: true, texte: `Ouvert jusqu’à ${heure(h.fermeture)}` };
 }
 

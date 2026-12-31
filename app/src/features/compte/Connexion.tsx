@@ -1,21 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { cadre, titrePage } from "@/features/site/base";
-import { FormulaireCompte } from "@/features/visite/FormulaireCompte";
-import { cn } from "@/ui/cn";
+import { Photo } from "@/features/site/base";
+import { Acces, EcranAcces } from "./Acces";
+import { entrer } from "./actions";
 
 export function Connexion() {
   const router = useRouter();
   return (
-    <div className="min-h-svh bg-bleu text-white">
-      <div className={cn(cadre, "grid gap-x-16 pt-28 pb-20 lg:grid-cols-2 lg:pt-40")}>
-        <div>
-          <h1 className={titrePage}>Vos repas rapportent</h1>
-          <p className="mt-5 max-w-[36ch] text-xl font-normal">Chaque visite ajoute des points, quel que soit votre avis. Ils donnent droit à des plats offerts, restaurant par restaurant.</p>
-        </div>
-        <FormulaireCompte onConnecte={() => { window.scrollTo(0, 0); router.refresh(); }} />
-      </div>
-    </div>
+    <EcranAcces entete={<div className="h-16" />} photo={<Photo src="/ambiance/table.jpg" alt="" sizes="50vw" />}>
+      <Acces
+        titres={{ ancien: "Bon retour à table", nouveau: "Vos repas rapportent" }}
+        phrases={{ ancien: "Retrouvez vos points et vos cadeaux.", nouveau: "Chaque visite ajoute des points. Ils donnent droit à des cadeaux, restaurant par restaurant." }}
+        nom={{ label: "Nom affiché", aide: "Il signera vos avis." }}
+        onEntrer={(s) => entrer(s)}
+        onFait={() => { window.scrollTo(0, 0); router.refresh(); }}
+      >
+        <p className="mt-8 border-t border-filet pt-5">Vous tenez un restaurant&nbsp;? <Link href="/mon-restaurant" className="inline-flex min-h-11 items-center font-medium text-bleu">Ouvrir l’espace restaurant</Link></p>
+      </Acces>
+    </EcranAcces>
   );
 }

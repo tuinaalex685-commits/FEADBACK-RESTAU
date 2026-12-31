@@ -7,17 +7,18 @@ import { createPortal } from "react-dom";
 import { bouton, titrePage } from "@/features/site/base";
 import { Erreur, Ligne } from "@/features/site/Formulaire";
 import { dateCourte, heureDe, initiales, pluriel } from "@/features/site/format";
+import { useOperation } from "@/features/site/useOperation";
 import { cn } from "@/ui/cn";
 import { IconMoins, IconPlus } from "@/ui/icons";
 import { Ticket, tracerQr } from "@/ui/Ticket";
-import { annulerTicket, creerTicket, ouvrirSalle, quitterSalle, refaireQr } from "./actions";
+import { annulerTicket, creerTicket, ouvrirSalle, quitterSalle, refaireQr, validerCadeau } from "./actions";
 import { garderJeton, jetonDe } from "./qr";
 import type { Salle, TicketSalle } from "./type";
 
 const PANNE = { ok: false as const, erreur: "Pas de réponse. Vérifiez votre connexion et réessayez." };
 
 /** L'écran du service : créer le ticket d'une table, montrer son QR, l'imprimer. Rien d'autre (D-34). */
-export function Equipe({ salle, refuse }: { salle: Salle | null; refuse: string | null }) {
+export function Equipe({ salle, refuse, parLien }: { salle: Salle | null; refuse: string | null; parLien: boolean }) {
   const router = useRouter();
   const [erreur, setErreur] = useState(refuse ?? "");
   const [ouverture, ouvrir] = useTransition();
@@ -48,7 +49,8 @@ export function Equipe({ salle, refuse }: { salle: Salle | null; refuse: string 
             <span aria-hidden className="grid size-11 place-items-center rounded-full bg-jaune font-extrabold">{initiales(salle.nom)}</span>
             <span className="font-extrabold">{salle.nom}</span>
           </Link>
-          <button type="button" onClick={() => void quitterSalle()} className="min-h-11 cursor-pointer font-bold underline">Quitter</button>
+          {parLien ? <button type="button" onClick={() => void quitterSalle()} className="min-h-11 cursor-pointer font-bold underline">Quitter</button>
+            : <Link href="/mon-restaurant" className="inline-flex min-h-11 items-center font-bold">Mon restaurant</Link>}
         </div>
       </header>
       <Service salle={salle} />
@@ -64,6 +66,7 @@ function SansAcces({ erreur, ouverture }: { erreur: string; ouverture: boolean }
         <h1 className={cn(titrePage, "mt-2")}>{ouverture ? "Ouverture…" : "L’écran de la salle"}</h1>
         {!ouverture && <p className="mt-4 max-w-[44ch] text-xl">Ouvrez le lien de la salle donné par le responsable du restaurant. Ce téléphone s’en souviendra.</p>}
         <div className="mt-6 max-w-md"><Erreur>{erreur}</Erreur></div>
+        {!ouverture && <Link href="/mon-restaurant" className="mt-6 inline-flex min-h-11 items-center font-semibold">Je suis le responsable du restaurant</Link>}
       </div>
     </main>
   );
@@ -89,8 +92,26 @@ function Service({ salle }: { salle: Salle }) {
             </li>
           ))}
         </ul>
+        <ValiderCadeau />
       </section>
     </main>
+  );
+}
+
+/** Le client montre le code de son cadeau : la base vérifie qu'il est bien d'ici et ne sert qu'une fois. */
+function ValiderCadeau() {
+  const [code, setCode] = useState("");
+  const [fait, setFait] = useState("");
+  const { erreur, attente, faire } = useOperation();
+  const valider = () => { setFait(""); faire(async () => { const r = await validerCadeau(code); if (r.ok) { setFait(`${r.valeur.recompense}, pour ${r.valeur.client}.`); setCode(""); } return r; }); };
+  return (
+    <form className="mt-10 grid gap-3" onSubmit={(ev) => { ev.preventDefault(); valider(); }}>
+      <h2 className="text-2xl">Un client a un cadeau&nbsp;?</h2>
+      <Ligne label="Son code" value={code} onChange={(ev) => setCode(ev.target.value)} maxLength={20} autoComplete="off" autoCapitalize="characters" required />
+      <Erreur>{erreur}</Erreur>
+      {fait && <p role="status" className="rounded-tuile bg-jaune px-4 py-3 text-lg font-semibold">À offrir&nbsp;: {fait}</p>}
+      <button type="submit" disabled={attente} className={cn(bouton, "w-fit bg-nuit text-white")}>{attente ? "Un instant…" : "Valider le cadeau"}</button>
+    </form>
   );
 }
 
