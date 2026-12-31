@@ -6,6 +6,7 @@ const pause = (s) => page.waitForTimeout(s * 1000);
 const clic = async (nom) => { await page.getByRole("button", { name: nom }).first().click(); await pause(1); };
 const defiler = async (n) => { for (let i = 0; i < n * 25; i++) { await page.mouse.wheel(0, 28); await page.waitForTimeout(16); } await pause(0.8); };
 try {
+  await page.addInitScript(() => sessionStorage.setItem("tp_visiteur", "1"));
   await page.goto("/"); await pause(6); await defiler(3);
   await page.goto("/commentaires"); await pause(1.5); await defiler(1);
   await page.locator('header a[href="/story"]:visible').click({ timeout: 5000 }).catch(() => page.goto("/story")); await pause(7); await defiler(2);

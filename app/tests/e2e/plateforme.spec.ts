@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { saine, surveiller } from "./outils";
 
+// Déjà entré comme visiteur : le premier écran a son propre contrôle (bienvenue.spec.ts).
+test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("tp_visiteur", "1")));
+
 for (const chemin of ["/", "/commentaires", "/story", "/repas", "/restaurants", "/avis", "/regles", "/confidentialite", "/credits", "/r/le-verger-de-koulouba", "/r/la-terrasse-de-gounghin", "/r/la-braise-de-koko"]) {
   test(`${chemin} : sans erreur, sans débordement, accessible`, async ({ page }) => {
     const erreurs = surveiller(page);

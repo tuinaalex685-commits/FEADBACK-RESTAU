@@ -3,6 +3,7 @@ import Link from "next/link";
 import { unParRestaurant } from "@/domain/equite";
 import { organisation, site } from "@/domain/structure";
 import { catalogueReel, lireAvis, lireStories, platsEnPhoto, restaurantsDuMoment, resumerVilles } from "@/donnees/lire";
+import { Bienvenue } from "@/features/bienvenue/Bienvenue";
 import { BandeStory } from "@/features/plateforme/BandeStory";
 import { CarteAvis } from "@/features/plateforme/CarteAvis";
 import { CarteRestaurant, enCarte } from "@/features/plateforme/CarteRestaurant";
@@ -39,6 +40,7 @@ export default async function Page() {
   });
   return (
     <>
+      <Bienvenue />
       <Structure noeuds={[organisation(absolu), site(absolu)]} />
       <header className="overflow-clip bg-jaune text-nuit">
         <div className={cn(cadre, "grid items-center gap-x-14 gap-y-8 pt-22 pb-9 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:pt-24 lg:pb-10")}>

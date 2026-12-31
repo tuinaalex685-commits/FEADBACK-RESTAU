@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Martian_Mono } from "next/font/google";
+import { CHOIX } from "@/features/bienvenue/Bienvenue";
 import { ToucherTot } from "@/features/site/ToucherTot";
 import { URL_SITE } from "@/site";
 import "./globals.css";
@@ -38,9 +39,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
+      suppressHydrationWarning
       className={`${archivo.variable} ${martian.variable}`}
     >
-      <body><ToucherTot />{children}</body>
+      <body><script dangerouslySetInnerHTML={{ __html: CHOIX }} /><ToucherTot />{children}</body>
     </html>
   );
 }

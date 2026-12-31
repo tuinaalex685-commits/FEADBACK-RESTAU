@@ -263,3 +263,19 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Premier écran : visiteur ou client (Bienvenue.tsx) ──────────
+   Deux portes. Elles s'écartent, et le site est déjà derrière. */
+.bienvenue { display: none; }
+html[data-bienvenue] .bienvenue { display: flex; visibility: visible; }
+html[data-bienvenue]:has(.bienvenue) body { overflow: hidden; }
+html[data-bienvenue=""]:has(.bienvenue) body { visibility: hidden; }
+.bienvenue .assiette { animation: assiette 900ms var(--ease-sortie) both; }
+.bienvenue .mots-bienvenue { animation: mots 500ms var(--ease-sortie) 80ms both; }
+.bienvenue .volet + .volet :is(.assiette, .mots-bienvenue) { animation-delay: 160ms; }
+@keyframes assiette { from { transform: translateX(70%) rotate(110deg); } }
+html[data-bienvenue="sort"] .bienvenue { pointer-events: none; }
+html[data-bienvenue="sort"] .bienvenue :is(.bandeau, .volet) { transition: transform 680ms cubic-bezier(0.7, 0, 0.2, 1); }
+html[data-bienvenue="sort"] .bienvenue .bandeau { transform: translateY(-101%); }
+html[data-bienvenue="sort"] .bienvenue .volet { transform: translateX(-101%); }
+html[data-bienvenue="sort"] .bienvenue .volet + .volet { transform: translateX(101%); }

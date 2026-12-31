@@ -31,7 +31,7 @@ export function Acces({ titres, phrases, nom: demandeNom, nouveau: depart = fals
           <button key={mot} type="button" aria-pressed={nouveau === n} onClick={() => setNouveau(n)} className="min-h-12 cursor-pointer rounded-full font-medium transition-colors aria-pressed:bg-nuit aria-pressed:text-white">{mot}</button>
         ))}
       </div>
-      <form className="mt-7 grid gap-5" onSubmit={(ev) => { ev.preventDefault(); faire(() => onEntrer({ nouveau, nom, email, motDePasse }), () => { setEntre(true); onFait(); }); }}>
+      <form className="mt-7 grid gap-5" onSubmit={(ev) => { ev.preventDefault(); faire(() => onEntrer({ nouveau, nom, email, motDePasse }), () => { setEntre(true); delete document.documentElement.dataset.bienvenue; onFait(); }); }}>
         {nouveau && demandeNom && <Ligne {...demandeNom} value={nom} onChange={(ev) => setNom(ev.target.value)} minLength={2} maxLength={40} autoComplete="nickname" required />}
         <Ligne label="Adresse e-mail" type="email" inputMode="email" autoComplete="email" value={email} onChange={(ev) => setEmail(ev.target.value)} maxLength={254} required />
         <Zone label="Mot de passe" aide={nouveau ? "8 caractères au moins." : undefined}>
